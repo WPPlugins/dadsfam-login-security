@@ -1,26 +1,35 @@
 <?php
 /**
- * The core login-protection engine: brute-force lockouts, honeypot bot trap,
- * generic error messages and allow/deny enforcement.
+ * The core login-protection engine: brute-force lockouts, the bot trap,
+ * generic error messages and allow/deny enforcement — with the Brain and the
+ * Autopilot deciding how much each attempt should count.
  *
  * @package DadsFam_Login_Security
  */
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Lockouts and the sign-in gate.
+ */
 class DFLS_Protection {
 
 	/** @var DFLS_Logger */
 	private $logger;
 
+	/** @var array per-request cache of lockout rows, keyed by IP */
+	private $rows = array();
+
+	/** @var string Address locked out during this very request. */
+	private $locked_now = '';
+
 	public function __construct( DFLS_Logger $logger ) {
 		$this->logger = $logger;
 
 		// Cheap early gate: runs INSIDE core's username/password check, before
-		// the (deliberately slow) bcrypt comparison. A locked-out IP hammering
-		// a real account no longer costs a hash per attempt.
+		// the (deliberately slow) password comparison.
 		add_filter( 'wp_authenticate_user', array( $this, 'early_gate' ), 1, 2 );
-		// Enforce lockouts / allow-deny / honeypot — runs AFTER credential check so it has final say.
+		// Enforce lockouts / allow-deny / honeypot after the credential check.
 		add_filter( 'authenticate', array( $this, 'enforce' ), 30, 3 );
 		// Genericise credential errors last (after the spam check at 99).
 		add_filter( 'authenticate', array( $this, 'genericize_errors' ), 100, 3 );
@@ -28,15 +37,25 @@ class DFLS_Protection {
 		add_action( 'wp_login_failed', array( $this, 'on_failed' ), 10, 2 );
 		add_action( 'wp_login', array( $this, 'on_success' ), 10, 2 );
 
-		// Honeypot field + shake.
 		add_action( 'login_form', array( $this, 'honeypot_field' ) );
 		add_action( 'woocommerce_login_form', array( $this, 'honeypot_field' ) );
 		add_filter( 'shake_error_codes', array( $this, 'shake_codes' ) );
+		add_filter( 'wp_login_errors', array( $this, 'announce_lockout' ) );
 	}
 
-	private function table() {
-		global $wpdb;
-		return $wpdb->prefix . 'dfls_lockouts';
+	/**
+	 * Say so straight away when this very attempt caused the lockout, so the
+	 * person sees the time-out and the unlock link instead of a plain
+	 * "incorrect password".
+	 *
+	 * @param WP_Error $errors Errors for the sign-in page.
+	 * @return WP_Error
+	 */
+	public function announce_lockout( $errors ) {
+		if ( '' !== $this->locked_now && is_wp_error( $errors ) && $errors->has_errors() ) {
+			return new WP_Error( 'dfls_locked', $this->lockout_message( $this->locked_now ) );
+		}
+		return $errors;
 	}
 
 	/** True when the wp-config.php recovery constant is set. */
@@ -45,16 +64,16 @@ class DFLS_Protection {
 	}
 
 	/* ──────────────────────────────────────────────────────────────────
-	   Authentication gate
-	   ────────────────────────────────────────────────────────────────── */
+		Authentication gate
+		────────────────────────────────────────────────────────────────── */
 
 	/**
-	 * Skip the password hash entirely for IPs that are already locked out or
-	 * on the deny list. Core hands us the matched user before it verifies the
-	 * password; returning a WP_Error here short-circuits that work.
+	 * Skip the password hash entirely for addresses that are locked out,
+	 * denied, or kept away by the Autopilot — unless this browser has signed
+	 * in to this very account before.
 	 *
-	 * @param WP_User|WP_Error $user
-	 * @param string           $password
+	 * @param WP_User|WP_Error $user     User matched by core.
+	 * @param string           $password Password.
 	 * @return WP_User|WP_Error
 	 */
 	public function early_gate( $user, $password ) {
@@ -66,11 +85,19 @@ class DFLS_Protection {
 			return $user;
 		}
 		if ( DFLS_Plugin::is_blacklisted( $ip ) ) {
-			$this->logger->log( DFLS_Logger::STATUS_BLOCKED, $user->user_login, $ip );
+			$this->logger->log( DFLS_Logger::STATUS_BLOCKED, $user->user_login, $ip, array( 'signals' => 'deny_list' ) );
 			return new WP_Error( 'dfls_blocked', $this->generic_block_message() );
+		}
+		if ( DFLS_Brain::recognised_for( $user ) ) {
+			return $user;
 		}
 		if ( $this->is_locked( $ip ) ) {
 			return new WP_Error( 'dfls_locked', $this->lockout_message( $ip ) );
+		}
+		$gate = DFLS_Autopilot::gate( $ip );
+		if ( $gate ) {
+			$this->logger->log( DFLS_Logger::STATUS_BLOCKED, $user->user_login, $ip, array( 'signals' => $gate['signal'] ) );
+			return new WP_Error( 'dfls_' . $gate['code'], $gate['message'] );
 		}
 		return $user;
 	}
@@ -78,7 +105,7 @@ class DFLS_Protection {
 	/**
 	 * Is this a username only bots try (and nobody on the site actually has)?
 	 *
-	 * @param string $username
+	 * @param string $username Username.
 	 * @return bool
 	 */
 	public function is_bot_username( $username ) {
@@ -94,151 +121,225 @@ class DFLS_Protection {
 		if ( ! in_array( $username, $list, true ) ) {
 			return false;
 		}
-		// A real account with that name? Then it's a normal login attempt.
-		if ( username_exists( $username ) || ( is_email( $username ) && email_exists( $username ) ) ) {
-			return false;
-		}
-		return true;
+		return ! $this->account_exists( $username );
 	}
 
 	/**
-	 * @param WP_User|WP_Error|null $user
-	 * @param string                $username
-	 * @param string                $password
+	 * @param string $username Username or email.
+	 * @return bool
+	 */
+	public function account_exists( $username ) {
+		$username = trim( (string) $username );
+		return '' !== $username && ( username_exists( $username ) || ( is_email( $username ) && email_exists( $username ) ) );
+	}
+
+	/**
+	 * @param WP_User|WP_Error|null $user     Result so far.
+	 * @param string                $username Username.
+	 * @param string                $password Password.
 	 * @return WP_User|WP_Error|null
 	 */
 	public function enforce( $user, $username, $password ) {
-		// Don't interfere with bare page loads / programmatic null checks.
+		// Bare page loads and programmatic checks carry no credentials.
 		if ( '' === (string) $username && '' === (string) $password ) {
 			return $user;
 		}
-		// Recovery valve: define( 'DFLS_DISABLE_LOCKOUTS', true ) in wp-config.php
-		// switches every block off instantly. Attempts are still logged.
+		// Recovery valve: define( 'DFLS_DISABLE_LOCKOUTS', true ) in wp-config.php.
 		if ( self::disabled() ) {
 			return $user;
 		}
-
-		$ip = DFLS_Plugin::get_ip();
-
-		// Whitelisted IPs are never blocked.
-		if ( '' !== $ip && DFLS_Plugin::is_whitelisted( $ip ) ) {
-			return $user;
-		}
-
-		// Honeypot: a real browser never fills this hidden field — but a
-		// password manager sometimes does, and blocking a paying customer
-		// because 1Password was overenthusiastic is worse than missing a bot.
-		// A filled trap only counts when the value isn't a copy of what the
-		// visitor legitimately typed.
-		if ( DFLS_Plugin::get( 'honeypot' ) && ! empty( $_POST['dfls_hp'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
-			$hp = trim( sanitize_text_field( wp_unslash( $_POST['dfls_hp'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
-			if ( ! $this->looks_like_autofill( $hp, $username, $password ) ) {
-				$this->logger->log( DFLS_Logger::STATUS_BLOCKED, $username, $ip );
-				return new WP_Error( 'dfls_blocked', $this->generic_block_message() );
-			}
-		}
-
-		// Denylist.
-		if ( '' !== $ip && DFLS_Plugin::is_blacklisted( $ip ) ) {
-			$this->logger->log( DFLS_Logger::STATUS_BLOCKED, $username, $ip );
-			return new WP_Error( 'dfls_blocked', $this->generic_block_message() );
-		}
-
-		// Active lockout.
-		if ( '' !== $ip && $this->is_locked( $ip ) ) {
-			return new WP_Error( 'dfls_locked', $this->lockout_message( $ip ) );
-		}
-
-		return $user;
-	}
-
-	/**
-	 * Replace credential-failure messages with a single generic one so attackers
-	 * can't tell whether a username exists.
-	 */
-	public function genericize_errors( $user, $username, $password ) {
-		if ( ! DFLS_Plugin::get( 'generic_errors' ) || ! is_wp_error( $user ) ) {
-			return $user;
-		}
-
-		$codes = $user->get_error_codes();
-
-		// Leave our own (and 2FA/captcha) messages intact.
-		foreach ( $codes as $code ) {
-			if ( 0 === strpos( (string) $code, 'dfls' ) || 0 === strpos( (string) $code, 'dflsp' ) ) {
-				return $user;
-			}
-		}
-
-		$cred = array( 'invalid_username', 'incorrect_password', 'invalid_email', 'incorrect_username', 'authentication_failed', 'empty_password', 'empty_username', 'invalidcombo' );
-		if ( array_intersect( $codes, $cred ) ) {
-			return new WP_Error( 'incorrect_password', __( '<strong>Error:</strong> The username or password you entered is incorrect. Please try again.', 'dadsfam-login-security' ) );
-		}
-
-		return $user;
-	}
-
-	/* ──────────────────────────────────────────────────────────────────
-	   Failure / success tracking
-	   ────────────────────────────────────────────────────────────────── */
-
-	/**
-	 * @param string        $username
-	 * @param WP_Error|null $error
-	 */
-	public function on_failed( $username, $error = null ) {
-		// Ignore failures we raised ourselves (lockout / blocked) — avoids self-extending lockouts.
-		// Also ignore any CAPTCHA refusal, whoever raised it: a bot check that
-		// did not pass is not a wrong password, and counting it as one meant a
-		// visitor refused by a CAPTCHA a few times was then locked out here
-		// as well — two plugins compounding one problem.
-		if ( is_wp_error( $error ) ) {
-			foreach ( $error->get_error_codes() as $code ) {
-				$code = (string) $code;
-				if ( 0 === strpos( $code, 'dfls' ) || false !== stripos( $code, 'captcha' ) ) {
-					return;
+		// Already refused by the early gate: say it once, log it once.
+		if ( is_wp_error( $user ) ) {
+			foreach ( $user->get_error_codes() as $code ) {
+				if ( 0 === strpos( (string) $code, 'dfls_' ) ) {
+					return $user;
 				}
 			}
 		}
 
 		$ip = DFLS_Plugin::get_ip();
-
-		// Whitelisted: record for visibility but never lock.
 		if ( '' !== $ip && DFLS_Plugin::is_whitelisted( $ip ) ) {
-			$this->logger->log( DFLS_Logger::STATUS_FAILED, $username, $ip );
-			return;
+			return $user;
 		}
 
-		$this->logger->log( DFLS_Logger::STATUS_FAILED, $username, $ip );
-
-		if ( '' !== $ip ) {
-			$this->register_failure( $ip, $username, $this->is_bot_username( $username ) );
+		// Honeypot: a real browser never fills this hidden field — but a
+		// password manager sometimes does, so a copy of what was typed is fine.
+		if ( DFLS_Plugin::get( 'honeypot' ) && ! empty( $_POST['dfls_hp'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- the sign-in form carries no nonce; this only refuses.
+			$hp = trim( sanitize_text_field( wp_unslash( $_POST['dfls_hp'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- as above.
+			if ( ! $this->looks_like_autofill( $hp, $username, $password ) ) {
+				DFLS_Brain::learn_attack( $username );
+				$this->logger->log(
+					DFLS_Logger::STATUS_BLOCKED,
+					$username,
+					$ip,
+					array(
+						'signals' => 'honeypot',
+						'label'   => 'a',
+					)
+				);
+				return new WP_Error( 'dfls_blocked', $this->generic_block_message() );
+			}
 		}
+
+		if ( '' !== $ip && DFLS_Plugin::is_blacklisted( $ip ) ) {
+			$this->logger->log( DFLS_Logger::STATUS_BLOCKED, $username, $ip, array( 'signals' => 'deny_list' ) );
+			return new WP_Error( 'dfls_blocked', $this->generic_block_message() );
+		}
+
+		if ( '' !== $ip && ! DFLS_Brain::recognised_for_login( $username ) ) {
+			if ( $this->is_locked( $ip ) ) {
+				return new WP_Error( 'dfls_locked', $this->lockout_message( $ip ) );
+			}
+			$gate = DFLS_Autopilot::gate( $ip );
+			if ( $gate ) {
+				$this->logger->log( DFLS_Logger::STATUS_BLOCKED, $username, $ip, array( 'signals' => $gate['signal'] ) );
+				return new WP_Error( 'dfls_' . $gate['code'], $gate['message'] );
+			}
+		}
+		return $user;
 	}
 
 	/**
-	 * @param string  $user_login
-	 * @param WP_User $user
+	 * Replace credential-failure messages with one generic one so attackers
+	 * cannot tell whether a username exists.
+	 *
+	 * A visit to the sign-in page carries no username at all. There is nothing
+	 * to hide then, and turning WordPress's "the fields are empty" answer into
+	 * "incorrect password" is what made every visit count as a failed sign-in
+	 * before version 2.0 — so those answers are left exactly as they are.
+	 *
+	 * @param WP_User|WP_Error|null $user     Result so far.
+	 * @param string                $username Username.
+	 * @param string                $password Password.
+	 * @return WP_User|WP_Error|null
+	 */
+	public function genericize_errors( $user, $username, $password ) {
+		if ( ! DFLS_Plugin::get( 'generic_errors' ) || ! is_wp_error( $user ) ) {
+			return $user;
+		}
+		if ( '' === trim( (string) $username ) ) {
+			return $user;
+		}
+		$codes = $user->get_error_codes();
+		foreach ( $codes as $code ) {
+			if ( 0 === strpos( (string) $code, 'dfls' ) ) {
+				return $user; // Ours (and the Pro add-on's) are already careful.
+			}
+		}
+		$cred = array( 'invalid_username', 'incorrect_password', 'invalid_email', 'incorrect_username', 'authentication_failed', 'invalidcombo' );
+		if ( array_intersect( $codes, $cred ) ) {
+			return new WP_Error( 'incorrect_password', __( '<strong>Error:</strong> The username or password you entered is incorrect. Please try again.', 'dadsfam-login-security' ) );
+		}
+		return $user;
+	}
+
+	/* ──────────────────────────────────────────────────────────────────
+		Failure / success tracking
+		────────────────────────────────────────────────────────────────── */
+
+	/**
+	 * @param string        $username Username tried.
+	 * @param WP_Error|null $error    Why it failed.
+	 */
+	public function on_failed( $username, $error = null ) {
+		// Ignore refusals we raised ourselves (no self-extending lockouts), any
+		// CAPTCHA refusal whoever raised it (a bot check is not a wrong
+		// password), and an expired session (nothing was guessed).
+		if ( is_wp_error( $error ) ) {
+			foreach ( $error->get_error_codes() as $code ) {
+				$code = (string) $code;
+				if ( 0 === strpos( $code, 'dfls' ) || false !== stripos( $code, 'captcha' ) || 'expired_session' === $code ) {
+					return;
+				}
+			}
+		}
+		// No username means nothing was guessed. Never a strike.
+		$username = trim( (string) $username );
+		if ( '' === $username ) {
+			return;
+		}
+
+		$ip      = DFLS_Plugin::get_ip();
+		$exists  = $this->account_exists( $username );
+		$bot     = ! $exists && $this->is_bot_username( $username );
+		$verdict = DFLS_Brain::assess_failure( $username, $exists, $bot );
+
+		$this->logger->log(
+			DFLS_Logger::STATUS_FAILED,
+			$username,
+			$ip,
+			array(
+				'source'  => DFLS_Brain::channel(),
+				'score'   => $verdict['score'],
+				'signals' => $verdict['tokens'],
+				'label'   => $verdict['label'],
+			)
+		);
+
+		if ( '' === $ip || DFLS_Plugin::is_whitelisted( $ip ) ) {
+			return;
+		}
+		$this->register_failure( $ip, $username, $bot, $verdict );
+	}
+
+	/**
+	 * @param string  $user_login Username.
+	 * @param WP_User $user       Person.
 	 */
 	public function on_success( $user_login, $user = null ) {
 		$ip = DFLS_Plugin::get_ip();
+		if ( ! ( $user instanceof WP_User ) ) {
+			$user = get_user_by( 'login', $user_login );
+		}
+		$tokens = $user ? DFLS_Brain::on_success( $user ) : array();
 		if ( '' !== $ip ) {
 			$this->clear( $ip );
 		}
-		$this->logger->log( DFLS_Logger::STATUS_SUCCESS, $user_login, $ip );
+		$this->logger->log(
+			DFLS_Logger::STATUS_SUCCESS,
+			$user_login,
+			$ip,
+			array(
+				'source'  => DFLS_Brain::channel(),
+				'signals' => $tokens,
+				'label'   => 'h',
+			)
+		);
 	}
 
 	/**
 	 * The lockout state machine.
+	 *
+	 * @param string $ip       Address.
+	 * @param string $username Username tried.
+	 * @param bool   $instant  A bot-only username.
+	 * @param array  $verdict  The Brain's judgement.
 	 */
-	private function register_failure( $ip, $username, $instant = false ) {
-		$row  = $this->get_row( $ip, true );
-		$nowt = current_time( 'timestamp' );
+	private function register_failure( $ip, $username, $instant, array $verdict ) {
+		$weight = isset( $verdict['weight'] ) ? (int) $verdict['weight'] : 1;
+		$why    = $instant ? 'bot_username' : '';
+		if ( ! empty( $verdict['instant'] ) ) {
+			$instant = true;
+			$why     = 'brain';
+		}
+		if ( ! $instant && $weight < 1 ) {
+			return; // A recognised browser's typo.
+		}
 
-		$max_retries = max( 1, (int) DFLS_Plugin::get( 'max_retries', 5 ) );
+		$row  = $this->get_row( $ip, true );
+		$nowt = strtotime( current_time( 'mysql' ) );
+
+		$limits      = DFLS_Autopilot::limits(
+			array(
+				'max_retries' => max( 1, (int) DFLS_Plugin::get( 'max_retries', 5 ) ),
+				'duration'    => max( 1, (int) DFLS_Plugin::get( 'lockout_duration', 15 ) ),
+				'extended'    => max( 1, (int) DFLS_Plugin::get( 'extended_duration', 1440 ) ),
+			),
+			$ip,
+			$username
+		);
+		$max_retries = (int) $limits['max_retries'];
 		$max_lock    = max( 1, (int) DFLS_Plugin::get( 'max_lockouts', 3 ) );
-		$dur         = max( 1, (int) DFLS_Plugin::get( 'lockout_duration', 15 ) );
-		$ext_dur     = max( 1, (int) DFLS_Plugin::get( 'extended_duration', 1440 ) );
 		$window      = max( 1, (int) DFLS_Plugin::get( 'retry_window', 60 ) );
 
 		$retries  = $row ? (int) $row->retries : 0;
@@ -248,18 +349,15 @@ class DFLS_Protection {
 		if ( $row && ! empty( $row->retry_reset ) && strtotime( $row->retry_reset ) < $nowt ) {
 			$retries = 0;
 		}
-
-		$retries++;
-
-		// Bot usernames burn every remaining retry in one go.
+		$retries += max( 1, $weight );
 		if ( $instant ) {
 			$retries = $max_retries;
 		}
 
 		if ( $retries >= $max_retries ) {
-			$lockouts++;
+			++$lockouts;
 			$extended     = ( $lockouts >= $max_lock );
-			$minutes      = $extended ? $ext_dur : $dur;
+			$minutes      = $extended ? (int) $limits['extended'] : (int) $limits['duration'];
 			$locked_until = gmdate( 'Y-m-d H:i:s', $nowt + ( $minutes * MINUTE_IN_SECONDS ) );
 
 			$this->upsert(
@@ -271,16 +369,25 @@ class DFLS_Protection {
 					'locked_until' => $locked_until,
 				)
 			);
-
-			$this->logger->log( DFLS_Logger::STATUS_LOCKOUT, $username, $ip );
+			$this->locked_now = $ip;
+			$this->logger->log(
+				DFLS_Logger::STATUS_LOCKOUT,
+				$username,
+				$ip,
+				array(
+					'source'  => DFLS_Brain::channel(),
+					'score'   => $verdict['score'],
+					'signals' => $why,
+				)
+			);
 
 			/**
 			 * Fires when an IP is locked out.
 			 *
-			 * @param string $ip
-			 * @param string $username
-			 * @param string $locked_until  MySQL datetime (site time).
-			 * @param bool   $extended      Whether this is an extended lockout.
+			 * @param string $ip           Address.
+			 * @param string $username     Username tried.
+			 * @param string $locked_until MySQL datetime (site time).
+			 * @param bool   $extended     Whether this is an extended lockout.
 			 */
 			do_action( 'dfls_lockout', $ip, $username, $locked_until, $extended );
 		} else {
@@ -297,88 +404,127 @@ class DFLS_Protection {
 	}
 
 	/* ──────────────────────────────────────────────────────────────────
-	   Lockout helpers (also used by the admin screens)
-	   ────────────────────────────────────────────────────────────────── */
+		Lockout helpers (also used by the admin screens)
+		────────────────────────────────────────────────────────────────── */
 
+	/**
+	 * @param string $ip Address.
+	 * @return bool
+	 */
 	public function is_locked( $ip ) {
 		return $this->remaining( $ip ) > 0;
 	}
 
 	/**
 	 * Seconds left on the current lockout (0 if not locked).
+	 *
+	 * @param string $ip Address.
+	 * @return int
 	 */
 	public function remaining( $ip ) {
 		$row = $this->get_row( $ip );
 		if ( ! $row || empty( $row->locked_until ) ) {
 			return 0;
 		}
-		$diff = strtotime( $row->locked_until ) - current_time( 'timestamp' );
+		$diff = strtotime( $row->locked_until ) - strtotime( current_time( 'mysql' ) );
 		return $diff > 0 ? $diff : 0;
 	}
 
+	/**
+	 * @param string $ip Address.
+	 * @return string
+	 */
 	private function lockout_message( $ip ) {
 		$mins = (int) ceil( $this->remaining( $ip ) / MINUTE_IN_SECONDS );
-		return sprintf(
+		$msg  = sprintf(
 			/* translators: %d: minutes remaining. */
 			__( '<strong>Access temporarily blocked.</strong> Too many failed login attempts. Please try again in %d minute(s).', 'dadsfam-login-security' ),
 			max( 1, $mins )
 		);
+		if ( DFLS_Rescue::enabled() ) {
+			$msg .= ' <a href="' . esc_url( DFLS_Rescue::link() ) . '">' . esc_html__( 'Is this you? Email me an unlock link', 'dadsfam-login-security' ) . '</a>';
+		}
+		return $msg;
 	}
 
+	/** @return string */
 	private function generic_block_message() {
 		return __( '<strong>Access denied.</strong> Your request was blocked for security reasons.', 'dadsfam-login-security' );
 	}
 
-	/** @var array per-request cache of lockout rows, keyed by IP */
-	private $rows = array();
-
+	/**
+	 * @param string $ip    Address.
+	 * @param bool   $fresh Skip the request cache.
+	 * @return object|null
+	 */
 	private function get_row( $ip, $fresh = false ) {
 		global $wpdb;
 		if ( ! $fresh && array_key_exists( $ip, $this->rows ) ) {
 			return $this->rows[ $ip ];
 		}
-		$this->rows[ $ip ] = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$this->table()} WHERE ip = %s", $ip ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$this->rows[ $ip ] = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}dfls_lockouts WHERE ip = %s", $ip ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table; cached for the request in $this->rows.
 		return $this->rows[ $ip ];
 	}
 
+	/**
+	 * @param string $ip   Address.
+	 * @param array  $data Columns.
+	 */
 	private function upsert( $ip, array $data ) {
 		global $wpdb;
 		$data['updated_at'] = current_time( 'mysql' );
-
-		$exists = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$this->table()} WHERE ip = %s", $ip ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$exists             = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}dfls_lockouts WHERE ip = %s", $ip ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table.
 		if ( $exists ) {
-			$wpdb->update( $this->table(), $data, array( 'ip' => $ip ) );
+			$wpdb->update( $wpdb->prefix . 'dfls_lockouts', $data, array( 'ip' => $ip ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table.
 		} else {
 			$data['ip'] = $ip;
-			$wpdb->insert( $this->table(), $data );
+			$wpdb->insert( $wpdb->prefix . 'dfls_lockouts', $data ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- custom table.
 		}
 		unset( $this->rows[ $ip ] );
 	}
 
 	/**
 	 * Clear all lockout state for an IP (on successful login or manual unblock).
+	 *
+	 * @param string $ip Address.
 	 */
 	public function clear( $ip ) {
 		global $wpdb;
-		$wpdb->delete( $this->table(), array( 'ip' => $ip ) );
+		$wpdb->delete( $wpdb->prefix . 'dfls_lockouts', array( 'ip' => $ip ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table.
 		unset( $this->rows[ $ip ] );
 	}
 
-	/**
-	 * Clear every active lockout (the "let everyone back in" button).
-	 */
+	/** Clear every active lockout (the "let everyone back in" button). */
 	public function clear_all() {
 		global $wpdb;
-		$wpdb->query( "DELETE FROM {$this->table()}" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$wpdb->query( "DELETE FROM {$wpdb->prefix}dfls_lockouts" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table, fixed statement.
 		$this->rows = array();
 	}
 
 	/**
-	 * Number of currently locked-out IPs (cheap COUNT for stats).
+	 * Remove lockout records that are finished with: no running time-out, no
+	 * running retry window, and nothing new for a week.
+	 *
+	 * @return int Rows removed.
 	 */
+	public function tidy() {
+		global $wpdb;
+		$now  = current_time( 'mysql' );
+		$week = gmdate( 'Y-m-d H:i:s', strtotime( $now ) - WEEK_IN_SECONDS );
+		return (int) $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table.
+			$wpdb->prepare(
+				"DELETE FROM {$wpdb->prefix}dfls_lockouts WHERE ( locked_until IS NULL OR locked_until < %s ) AND ( retry_reset IS NULL OR retry_reset < %s ) AND updated_at < %s",
+				$now,
+				$now,
+				$week
+			)
+		);
+	}
+
+	/** Number of currently locked-out IPs. */
 	public function active_count() {
 		global $wpdb;
-		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$this->table()} WHERE locked_until IS NOT NULL AND locked_until > %s", current_time( 'mysql' ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}dfls_lockouts WHERE locked_until IS NOT NULL AND locked_until > %s", current_time( 'mysql' ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table.
 	}
 
 	/**
@@ -388,24 +534,15 @@ class DFLS_Protection {
 	 */
 	public function active_lockouts() {
 		global $wpdb;
-		$now = current_time( 'mysql' );
-		return $wpdb->get_results(
-			$wpdb->prepare(
-				"SELECT * FROM {$this->table()} WHERE locked_until IS NOT NULL AND locked_until > %s ORDER BY locked_until DESC LIMIT 50", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is $wpdb->prefix plus a fixed string; all values are prepared.
-				$now
-			)
-		);
+		return (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}dfls_lockouts WHERE locked_until IS NOT NULL AND locked_until > %s ORDER BY locked_until DESC LIMIT 50", current_time( 'mysql' ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table.
 	}
 
 	/* ──────────────────────────────────────────────────────────────────
-	   Front-end bits
-	   ────────────────────────────────────────────────────────────────── */
+		Front-end bits
+		────────────────────────────────────────────────────────────────── */
 
 	/**
 	 * Did a password manager fill the trap rather than a bot?
-	 *
-	 * Managers mirror the username (or occasionally the password) into the
-	 * first text input they find. Bots type junk that matches neither.
 	 *
 	 * @param string $hp       Submitted honeypot value.
 	 * @param string $username Submitted username.
@@ -418,35 +555,30 @@ class DFLS_Protection {
 		}
 		$username = trim( (string) $username );
 		$password = (string) $password;
-
 		if ( '' !== $username && 0 === strcasecmp( $hp, $username ) ) {
 			return true;
 		}
-		if ( '' !== $password && hash_equals( $password, $hp ) ) {
-			return true;
-		}
-		// Managers also fill the email half of an email/username pair.
-		if ( '' !== $username && is_email( $hp ) && is_email( $username ) && 0 === strcasecmp( $hp, $username ) ) {
-			return true;
-		}
-		return false;
+		return '' !== $password && hash_equals( $password, $hp );
 	}
 
 	public function honeypot_field() {
 		if ( ! DFLS_Plugin::get( 'honeypot' ) ) {
 			return;
 		}
-		// tabindex + autocomplete + aria-hidden keep assistive tech and most
-		// password managers away from the trap.
-		echo '<div style="position:absolute!important;left:-9999px!important;top:-9999px!important;height:0;width:0;overflow:hidden;" aria-hidden="true">';
+		echo '<div class="dfls-hp" style="position:absolute!important;left:-9999px!important;top:-9999px!important;height:0;width:0;overflow:hidden;" aria-hidden="true">';
 		echo '<label for="dfls_hp" aria-hidden="true">' . esc_html__( 'Leave this field empty', 'dadsfam-login-security' ) . '</label>';
 		echo '<input type="text" name="dfls_hp" id="dfls_hp" value="" tabindex="-1" autocomplete="off" aria-hidden="true" data-lpignore="true" data-1p-ignore="true" data-form-type="other">';
 		echo '</div>';
 	}
 
+	/**
+	 * @param array $codes Error codes that shake the form.
+	 * @return array
+	 */
 	public function shake_codes( $codes ) {
 		$codes[] = 'dfls_locked';
 		$codes[] = 'dfls_blocked';
+		$codes[] = 'dfls_network';
 		return $codes;
 	}
 }

@@ -1,0 +1,15 @@
+/* DadsFam Login Security — the unlock-by-email page. */
+.dfls-r { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #1f2937; background: radial-gradient(120% 120% at 0% 0%, #1b3f86 0%, #0b1733 55%, #070c19 100%); }
+.dfls-r-card { width: 100%; max-width: 420px; background: #fff; border-radius: 18px; padding: 30px 28px 22px; box-shadow: 0 24px 60px rgba(3, 8, 20, .45), 0 0 0 1px rgba(255, 255, 255, .06); }
+.dfls-r-site { font-size: 13px; font-weight: 600; letter-spacing: .02em; color: #1a4fa0; margin-bottom: 6px; }
+.dfls-r h1 { font-size: 22px; line-height: 1.25; margin: 0 0 12px; color: #0a0f1a; }
+.dfls-r p { font-size: 15px; line-height: 1.6; margin: 0 0 14px; }
+.dfls-r-muted { color: #6b7280; font-size: 14px !important; }
+.dfls-r-error { color: #b3261e; background: #fdeceb; border-radius: 10px; padding: 10px 12px; font-size: 14px !important; }
+.dfls-r label { display: block; font-size: 13px; font-weight: 600; margin: 4px 0 6px; }
+.dfls-r input[type="text"] { width: 100%; box-sizing: border-box; font-size: 16px; padding: 12px 14px; border: 1px solid #d1d5db; border-radius: 10px; margin-bottom: 14px; }
+.dfls-r input[type="text"]:focus, .dfls-r button:focus-visible, .dfls-r a:focus-visible { outline: 3px solid #9ec5fe; outline-offset: 2px; }
+.dfls-r button, .dfls-r-btn { display: inline-block; width: 100%; box-sizing: border-box; text-align: center; border: 0; cursor: pointer; font-size: 16px; font-weight: 700; color: #fff !important; text-decoration: none; padding: 13px 18px; border-radius: 11px; background: linear-gradient(160deg, #3d8bfd, #1a5e9a); box-shadow: 0 10px 24px rgba(26, 94, 154, .35); }
+.dfls-r button:hover, .dfls-r-btn:hover { filter: brightness(1.06); }
+.dfls-r-home { text-align: center; margin: 18px 0 0 !important; font-size: 13px !important; }
+.dfls-r-home a { color: #6b7280; }

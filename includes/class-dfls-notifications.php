@@ -51,8 +51,14 @@ class DFLS_Notifications {
 				update_user_meta( $user->ID, self::KNOWN_META, $known );
 			}
 
-			// Don't alert on the very first recorded login, or on a known IP.
-			if ( $seen_before || count( $known ) <= 1 ) {
+			// The Brain knows better than a list of addresses — phones change
+			// address all day. Only a new browser on a new network is news.
+			$brain = DFLS_Brain::last_success();
+			if ( DFLS_Brain::enabled() && isset( $brain['user'] ) && (int) $brain['user'] === (int) $user->ID ) {
+				if ( empty( $brain['unusual'] ) ) {
+					return;
+				}
+			} elseif ( $seen_before || count( $known ) <= 1 ) {
 				return;
 			}
 
@@ -62,10 +68,8 @@ class DFLS_Notifications {
 
 			wp_mail( $user->user_email, $subject, $this->build_login_email( $user, $ip, $site ), $headers );
 		} catch ( \Throwable $e ) {
-			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-				error_log( 'DadsFam new-login alert error: ' . $e->getMessage() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-			}
 			// Never let an alert problem affect the login itself.
+			unset( $e );
 		}
 	}
 
@@ -92,7 +96,7 @@ class DFLS_Notifications {
 					<tr><td style="padding:8px 14px;border-bottom:1px solid #eef1f6;color:#5b6470;font-size:13px;">Time</td><td style="padding:8px 14px;border-bottom:1px solid #eef1f6;color:#11151c;font-size:13px;font-weight:600;"><?php echo $when; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></td></tr>
 					<tr><td style="padding:8px 14px;color:#5b6470;font-size:13px;">Device</td><td style="padding:8px 14px;color:#11151c;font-size:13px;font-weight:600;"><?php echo $ua ? $ua : '&mdash;'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></td></tr>
 				</table>
-				<p style="margin:18px 0 6px;color:#5b6470;font-size:13px;line-height:1.6;">If this was you, you can ignore this email. If not, change your password right away and review your trusted devices.</p>
+				<p style="margin:18px 0 6px;color:#5b6470;font-size:13px;line-height:1.6;">If this was you, you can ignore this email. If not, <a href="<?php echo esc_url( wp_lostpassword_url() ); ?>" style="color:#1a4fa0;">change your password right away</a>.</p>
 			</td></tr>
 			<tr><td style="padding:14px 28px 22px;border-top:1px solid #eef1f6;"><p style="margin:0;color:#9aa3b0;font-size:12px;line-height:1.6;">You're receiving this because new-sign-in alerts are enabled for your account.</p></td></tr>
 		</table>

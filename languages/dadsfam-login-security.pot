@@ -1,0 +1,2436 @@
+# Copyright (C) 2026 DadsFam
+# This file is distributed under the GPL v2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: DadsFam Login Security 2.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/dadsfam-login-security\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-09-28T14:22:11+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: dadsfam-login-security\n"
+
+#. Plugin Name of the plugin
+#: dadsfam-login-security.php
+#: includes/admin/class-dfls-admin.php:219
+#: includes/admin/class-dfls-admin.php:224
+#: includes/class-dfls-abilities.php:40
+msgid "DadsFam Login Security"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: dadsfam-login-security.php
+msgid "https://plugins.dadsfam.co.za/dadsfam-login-security-free-and-pro/"
+msgstr ""
+
+#. Description of the plugin
+#: dadsfam-login-security.php
+msgid "Keeps the wrong people out of your sign-in page, with its own self-learning Brain that recognises your real people, an Autopilot that raises the shields during attacks, self-repair, unlock-by-email, a full activity log and hardening. All free."
+msgstr ""
+
+#. Author of the plugin
+#: dadsfam-login-security.php
+msgid "DadsFam"
+msgstr ""
+
+#. Author URI of the plugin
+#: dadsfam-login-security.php
+msgid "https://plugins.dadsfam.co.za/"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:40
+#: includes/admin/class-dfls-admin-brain.php:56
+msgid "Support"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:45
+#: includes/admin/class-dfls-admin-brain.php:57
+msgid "What’s new"
+msgstr ""
+
+#. translators: 1: people, 2: browsers.
+#: includes/admin/class-dfls-admin-brain.php:69
+#, php-format
+msgid "The Brain recognises %1$s people and %2$s of their browsers"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:89
+#: includes/admin/class-dfls-admin-brain.php:367
+#: includes/admin/class-dfls-admin-brain.php:543
+#: includes/admin/class-dfls-admin.php:61
+#: includes/admin/class-dfls-admin.php:111
+#: includes/admin/class-dfls-admin.php:976
+msgid "The Brain"
+msgstr ""
+
+#. translators: %s: autopilot level.
+#: includes/admin/class-dfls-admin-brain.php:92
+#, php-format
+msgid "Learning · Autopilot: %s"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:94
+msgid "Switched off"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:113
+msgid "Someone is locked out and I am not around"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:114
+msgid "They can let themselves back in. The lockout message has an “Email me an unlock link” button; the link goes to the account’s own email address, works once, and stops that browser being locked out again."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:115
+msgid "See the Brain"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:128
+msgid "Self-repair finished — everything is healthy."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:129
+msgid "Self-repair finished and fixed what it could. The list below says what it did."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:130
+msgid "Lifted. That network can try again, and will not be blocked again for a week."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:131
+msgid "Done. Those browsers will have to sign in normally again before they are recognised."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:132
+msgid "The Brain now knows only what it knew on day one. It starts learning again from the next sign-in."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:145
+#: includes/admin/class-dfls-admin.php:1245
+#: includes/admin/class-dfls-admin.php:1443
+msgid "Permission denied."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:227
+msgid "Fell into the invisible bot trap."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:228
+msgid "On your deny list."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:229
+msgid "Its whole network is blocked by the Autopilot."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:230
+msgid "Tried the XML-RPC door while the shields were up."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:232
+msgid "Turned away before a password was checked."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:238
+#: includes/admin/class-dfls-admin.php:177
+#: includes/admin/class-dfls-admin.php:886
+#: includes/admin/class-dfls-admin.php:953
+msgid "Blocked"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:241
+#: includes/admin/class-dfls-admin-brain.php:244
+#: includes/admin/class-dfls-admin-brain.php:246
+#: includes/admin/class-dfls-admin.php:176
+#: includes/admin/class-dfls-admin.php:885
+#: includes/admin/class-dfls-admin.php:952
+msgid "Locked out"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:241
+msgid "Locked out on the first try — the Brain was sure it was a bot."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:244
+msgid "Locked out on the first try — it used a username only bots use."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:246
+msgid "Too many wrong passwords."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:248
+#: includes/admin/class-dfls-admin-brain.php:252
+#: includes/class-dfls-brain.php:1231
+msgid "Real person"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:248
+msgid "Signed in with the right password."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:252
+msgid "A typo — the right password followed soon after."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:255
+#: includes/class-dfls-brain.php:1234
+msgid "Attack"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:255
+msgid "Tried a username that does not exist here."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:289
+msgid "The Brain is on duty"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:289
+#: includes/admin/class-dfls-admin-brain.php:346
+msgid "The Brain is switched off"
+msgstr ""
+
+#. translators: 1: autopilot level, 2: people, 3: bots stopped, 4: people spared.
+#: includes/admin/class-dfls-admin-brain.php:294
+#, php-format
+msgid "Autopilot: %1$s · knows %2$s people · stopped %3$s bots on the first try · spared real people %4$s lockouts"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:303
+msgid "Switch it on under Settings → The Brain. It only ever makes lockouts less likely for real people."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:305
+msgid "Open the Brain"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:347
+msgid "Lockouts still work the old way — by counting wrong passwords. Switch the Brain on under Settings and it starts recognising your real people straight away."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:350
+msgid "Shields up — an attack is being held off"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:354
+msgid "Watchful — more knocking than usual"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:358
+msgid "Calm. It knows your people and is watching for bots."
+msgstr ""
+
+#. translators: 1: real sign-ins learned from, 2: attacks learned from.
+#: includes/admin/class-dfls-admin-brain.php:361
+#, php-format
+msgid "It has learned from %1$s real sign-ins and %2$s attacks on this site. A browser that has signed in before is never locked out by its address, and nothing it knows ever leaves this site."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:366
+#: includes/admin/class-dfls-admin-brain.php:371
+#: includes/admin/class-dfls-admin-brain.php:430
+msgid "Off"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:366
+msgid "Learning and acting"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:366
+msgid "Learning, advising only"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:375
+msgid "people it recognises"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:376
+msgid "browsers it trusts"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:377
+msgid "bots stopped on the first try"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:378
+msgid "lockouts real people were spared"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:388
+msgid "What it decided, and why"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:389
+#: includes/admin/class-dfls-admin.php:949
+msgid "Everything"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:391
+msgid "No wrong passwords or blocked attempts yet. When they come, each one is explained here in plain words."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:398
+#: includes/admin/class-dfls-admin.php:174
+#: includes/admin/class-dfls-admin.php:883
+#: includes/admin/class-dfls-admin.php:950
+msgid "Wrong password"
+msgstr ""
+
+#. translators: %s: time ago.
+#: includes/admin/class-dfls-admin-brain.php:399
+#: includes/admin/class-dfls-admin-brain.php:444
+#: includes/admin/class-dfls-admin.php:867
+#, php-format
+msgid "%s ago"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:412
+msgid "What it pays attention to"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:413
+msgid "How strongly each clue points to a bot (red) or to a real person (green) on this site right now. It started with sensible knowledge and sharpens it with every sign-in."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:420
+msgid "bot"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:420
+msgid "person"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:429
+#: includes/admin/class-dfls-admin-brain.php:538
+msgid "Autopilot"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:431
+msgid "Switched off. Turn it on under Settings → The Brain."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:433
+msgid "Networks it is holding back"
+msgstr ""
+
+#. translators: %s: time left.
+#: includes/admin/class-dfls-admin-brain.php:436
+#, php-format
+msgid "for %s more"
+msgstr ""
+
+#. translators: %s: time left.
+#: includes/admin/class-dfls-admin-brain.php:437
+msgid "Let this network try again now?"
+msgstr ""
+
+#. translators: %s: time left.
+#: includes/admin/class-dfls-admin-brain.php:437
+msgid "Lift"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:442
+msgid "What it did lately"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:448
+msgid "Nothing to do so far. It springs into action the moment an attack starts."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:457
+msgid "Self-repair"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:458
+msgid "Switched off — it will not fix anything by itself."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:467
+msgid "Needs you"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:473
+msgid "Check everything now"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:479
+msgid "People it recognises"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:480
+msgid "Everyone who has signed in with the right password. Their browsers are recognised, so their typos never lock them out — even on a shared connection that a bot is also using."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:482
+msgid "Nobody yet. Each person is recognised from their next successful sign-in."
+msgstr ""
+
+#. translators: 1: sign-ins, 2: browsers, 3: time ago.
+#: includes/admin/class-dfls-admin-brain.php:500
+#, php-format
+msgid "%1$s sign-ins · %2$s recognised browsers · last seen %3$s ago"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:512
+msgid "Forget this person’s browsers? They will be recognised again after their next sign-in."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:512
+msgid "Forget browsers"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:520
+msgid "Where this knowledge lives"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:521
+msgid "Make the Brain forget everything it has learned about bots and sign-ins? The people it recognises are kept."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:521
+msgid "Start the Brain afresh"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:522
+msgid "On this site, and nowhere else. No outside service, no AI company, no account. The networks your people sign in from are stored only as scrambled fingerprints that cannot be turned back into addresses, and a recognised browser carries a signed cookie that only this site can read."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:535
+msgid "Switch the Brain on"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:535
+msgid "Learns who your real people are and how bots behave, and explains every sign-in attempt in plain words. Nothing is ever sent anywhere."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:536
+msgid "Never lock out a browser that has signed in here before"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:536
+msgid "A real person’s browser is recognised after they sign in. Their typos do not count against their address, and a lockout on a shared connection does not stop them."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:537
+msgid "Let the Brain lock obvious bots out sooner"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:537
+msgid "When it is almost certain an attempt is a bot — a script, no browser, dozens of usernames — one wrong password is enough. Never applies to recognised browsers or your people’s networks."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:538
+msgid "Raises the shields during an attack and keeps attacking networks away for a while, then lowers everything again once it is quiet. Networks your people use are never blocked."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:539
+msgid "Offer an unlock link by email"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:539
+msgid "The lockout message gets an “Email me an unlock link” button. The link goes to the account’s own email address and only ever unlocks its owner."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:540
+msgid "Fix problems by itself"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:540
+msgid "Checks its own setup every day and after every update, and fixes what is safe to fix — like the Cloudflare setting that lets one bot lock everybody out."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:543
+msgid "See what it knows"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:544
+msgid "The plugin’s own intelligence, running entirely on your site. Everything here is on by default and safe to leave on — each switch makes lockouts smarter, never harsher on real people."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:570
+msgid "Stuck? A real person will help."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:571
+msgid "Most answers are in “If something goes wrong” on the Dashboard. If yours is not, write in — plain words are perfect."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:574
+msgid "Email us"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:575
+msgid "Ask the community"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:576
+msgid "WordPress.org support forum"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:583
+msgid "When you write in, include this line"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:584
+msgid "Copy"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:585
+msgid "It tells us exactly what you are running, so we can help on the first reply instead of the third."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:588
+msgid "DadsFam Backups"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:588
+msgid "Automatic backups to Google Drive or OneDrive, with one-click restore."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:589
+msgid "DadsFam Cache"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:589
+msgid "Makes WordPress lekker fast with plain-English page caching."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:590
+msgid "DadsFam SEO"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:590
+msgid "Scores every page and tells you exactly what to fix."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:591
+msgid "DadsFam Email SMTP"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:591
+msgid "Makes sure your site’s emails actually arrive — lockout alerts included."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:592
+msgid "DadsFam Invoice Manager"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:592
+msgid "Tidy PDF invoices for WooCommerce, done for you."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:593
+msgid "DadsFam AntiSpam"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:593
+msgid "Stops form and comment spam without puzzles, with its own self-learning brain."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:595
+msgid "More from DadsFam"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:596
+msgid "The same plain-English, nothing-held-back approach, for the rest of your site. All free."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:615
+msgid "28 September 2026"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:616
+msgid "Its own Brain"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:618
+msgid "The Brain: the plugin now learns, on your site and nowhere else, who your real people are and how bots behave — and explains every sign-in attempt in plain words (“97% bot: posted straight at the form without opening it, no language setting”)."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:619
+msgid "Recognised browsers: a browser that has signed in before is never locked out by its address again, and its typos do not count against it — so a customer on the same connection as a bot, or a family sharing one line, keeps getting in."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:620
+msgid "Obvious bots are locked out on their first wrong password, but only when the Brain is almost certain and two hard clues agree. Real browsers can never trip it."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:621
+msgid "Autopilot: raises the shields during an attack (strangers get half the tries), keeps attacking networks away for a day, three days, then a week, and lowers everything again once it is quiet. Networks your people use are never touched."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:622
+msgid "Unlock by email: the lockout message now offers an unlock link that goes to the account’s own email address."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:623
+msgid "Self-repair: fixes the Cloudflare and proxy settings that let one bot lock everybody out, rebuilds missing tables, stops the site locking itself out, and says what it did."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:624
+msgid "Smarter new-sign-in emails: only when both the browser and the network are new to that person, not every time a phone changes address."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:625
+msgid "Remote control through WordPress Abilities, a Support tab and this What’s new tab."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:628
+msgid "Opening the sign-in page was being counted as a wrong password. With “Don’t say which part was wrong” switched on (the default), WordPress’s harmless “the fields are empty” answer was turned into “incorrect password”, so every visit to the page cost a strike — enough on its own to lock a real person out on the Strict setting. Fixed at the source, the phantom records are removed on update, and anyone who signed in successfully and was still locked out is let back in."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:633
+msgid "13 September 2026"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:634
+msgid "Review fixes"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:637
+msgid "Removed our branding from the emails the plugin sends to your users, and fixed the plugin’s homepage link."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:642
+msgid "10 September 2026"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:643
+msgid "Find any setting"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:645
+msgid "A search box that filters every setting, and a save bar that lights up when something has changed."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:651
+msgid "1 September 2026"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:652
+msgid "New dashboard"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:654
+msgid "The DadsFam dashboard, “Never lock me out”, instant lockout for bot usernames, protection levels, Cloudflare and proxy support, and the DFLS_DISABLE_LOCKOUTS recovery switch."
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:664
+msgid "New"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:671
+msgid "Fixed"
+msgstr ""
+
+#: includes/admin/class-dfls-admin-brain.php:679
+msgid "Older versions are listed on the plugin’s WordPress.org page."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:56
+#: includes/admin/class-dfls-admin.php:110
+msgid "Dashboard"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:66
+#: includes/admin/class-dfls-admin.php:112
+#: includes/admin/class-dfls-admin.php:708
+msgid "Activity"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:71
+#: includes/admin/class-dfls-admin.php:113
+#: includes/admin/class-dfls-admin.php:716
+#: includes/class-dfls-plugin.php:379
+msgid "Settings"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:102
+#: includes/admin/class-dfls-admin.php:103
+#: includes/admin/class-dfls-admin.php:1490
+msgid "Login Security"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:160
+msgid "Let this IP try again now?"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:161
+msgid "Delete the entire activity log? This cannot be undone."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:162
+msgid "Block this IP from signing in, permanently? You can remove it from the deny list later."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:163
+#: includes/admin/class-dfls-admin.php:635
+msgid "Let them back in"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:164
+#: includes/admin/class-dfls-admin.php:640
+msgid "Block for good"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:165
+#: includes/admin/class-dfls-admin.php:612
+msgid "Nobody is locked out right now."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:166
+#: includes/admin/class-dfls-admin.php:674
+msgid "No failed sign-ins in the last 7 days."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:167
+#: includes/admin/class-dfls-admin.php:655
+msgid "Nothing has happened yet. Sign-in attempts will show here as they happen."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:168
+msgid "Copied"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:169
+msgid "Added — click Save changes below."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:170
+msgid "You have unsaved changes"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:171
+msgid "Already on the list."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:172
+#: includes/admin/class-dfls-admin.php:849
+#: includes/admin/class-dfls-admin.php:1088
+msgid "Custom"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:175
+#: includes/admin/class-dfls-admin.php:884
+#: includes/admin/class-dfls-admin.php:951
+msgid "Signed in"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:225
+msgid "Keeps the wrong people out of your sign-in page — and tells you what it did."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:229
+msgid "Pro"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:235
+msgid "Login Security sections"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:252
+msgid "DadsFam Login Security · Built in South Africa."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:263
+msgid "Settings saved."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:264
+msgid "Protection level updated."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:265
+msgid "Activity log cleared."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:266
+msgid "Done — that IP can try again."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:267
+msgid "Done — everyone can try again."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:268
+msgid "Blocked. That IP can no longer reach the sign-in page."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:269
+msgid "Done — your current IP can never be locked out."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:270
+msgid "Could not work out your IP address, so nothing was changed."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:340
+msgid "Lockouts are switched off"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:341
+msgid "wp-config.php contains DFLS_DISABLE_LOCKOUTS. Bots can try passwords as often as they like. Remove that line once you are back in."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:344
+msgid "Lockouts may hit the wrong people"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:345
+msgid "Your site is behind Cloudflare, but the plugin is reading Cloudflare’s address instead of the visitor’s. One bot could lock everyone out — including you. Fix it in Settings → “Where visitors’ addresses come from”."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:348
+msgid "Bots are knocking — and being turned away"
+msgstr ""
+
+#. translators: 1: failed attempts, 2: lockouts.
+#: includes/admin/class-dfls-admin.php:351
+#, php-format
+msgid "%1$s wrong passwords and %2$s lockouts in the last 24 hours. That is the protection doing its job. Nothing to do, unless one of the locked-out addresses below is someone you know."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:357
+msgid "Your sign-in page is protected"
+msgstr ""
+
+#. translators: %s: failed attempts.
+#: includes/admin/class-dfls-admin.php:361
+#, php-format
+msgid "All quiet. %s wrong password in the last 24 hours, and nobody unexpected got in."
+msgid_plural "All quiet. %s wrong passwords in the last 24 hours, and nobody unexpected got in."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/admin/class-dfls-admin.php:364
+msgid "All quiet. No wrong passwords in the last 24 hours, and nobody unexpected got in."
+msgstr ""
+
+#. translators: %s: number.
+#: includes/admin/class-dfls-admin.php:381
+#, php-format
+msgid "%s address locked out right now"
+msgid_plural "%s addresses locked out right now"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: username, 2: time ago.
+#: includes/admin/class-dfls-admin.php:386
+#, php-format
+msgid "Last sign-in: %1$s, %2$s ago"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:387
+msgid "someone"
+msgstr ""
+
+#. translators: %s: preset name.
+#: includes/admin/class-dfls-admin.php:393
+#, php-format
+msgid "Protection level: %s"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:404
+msgid "Protected"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:405
+msgid "Under attack, holding"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:406
+msgid "Needs attention"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:410
+msgid "Protection status"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:433
+msgid "Your address could not be detected."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:435
+msgid "You can never be locked out"
+msgstr ""
+
+#. translators: %s: IP.
+#: includes/admin/class-dfls-admin.php:436
+#, php-format
+msgid "Your address %s is on the allow list."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:439
+#: includes/admin/class-dfls-admin.php:472
+msgid "Never lock me out"
+msgstr ""
+
+#. translators: %s: IP.
+#: includes/admin/class-dfls-admin.php:441
+#, php-format
+msgid "Puts your current address (%s) on the allow list."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:460
+msgid "Get told when someone is locked out"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:461
+msgid "One email per attacker, at most every 15 minutes. You will know about an attack without checking this page."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:462
+msgid "Done — you will get an email."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:463
+msgid "Turn on alerts"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:469
+msgid "Make sure you can never lock yourself out"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:470
+msgid "Mistype your password a few times and the plugin cannot tell you from a bot. Put your own address on the allow list and it will always let you through."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:471
+msgid "Done — your address is on the allow list."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:478
+msgid "Retire the username “admin”"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:479
+msgid "Every bot on earth tries “admin” first. Create a new administrator with a different name, sign in as them, then delete “admin” (WordPress will ask who should keep its posts)."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:480
+msgid "Done — there is no “admin” account to guess."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:481
+msgid "Open Users"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:487
+msgid "Slam the door on bot usernames"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:488
+msgid "Anyone trying “admin”, “root” or “test” when no such account exists is a bot. Lock them out on the first try instead of the fifth."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:489
+msgid "Done — bot usernames are locked out instantly."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:490
+msgid "Turn it on"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:496
+msgid "Close the pingback side door"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:497
+msgid "An old WordPress feature lets strangers use your site to attack other sites, and to guess passwords very fast. Almost nobody needs it."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:498
+msgid "Done — pingbacks are off."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:499
+msgid "Close it"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:525
+msgid "Finish setting up"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:528
+msgid "Finish locking things down"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:529
+msgid "A few one-click things and you are properly covered. Do them in any order — this list keeps track for you."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:531
+msgid "done"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:556
+msgid "Wrong passwords today"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:556
+msgid "Since midnight"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:557
+#: includes/admin/class-dfls-admin.php:598
+msgid "Locked out right now"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:557
+msgid "Time-outs still running"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:558
+msgid "Lockouts this week"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:558
+msgid "Last 7 days"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:559
+msgid "Blocked outright"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:559
+msgid "Deny list, bot traps · 7 days"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:581
+msgid "Wrong passwords, last 14 days"
+msgstr ""
+
+#. translators: %s: number.
+#: includes/admin/class-dfls-admin.php:582
+#, php-format
+msgid "%s in total"
+msgstr ""
+
+#. translators: %s: number.
+#: includes/admin/class-dfls-admin.php:583
+msgid "Bar chart of failed sign-ins per day"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:600
+#: includes/class-dfls-abilities.php:98
+msgid "Let everyone back in"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:603
+msgid "Addresses serving a time-out for too many wrong passwords. If one of them is a real person, let them back in."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:616
+#: includes/admin/class-dfls-admin.php:973
+msgid "Address"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:617
+msgid "Times locked"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:618
+msgid "Free again"
+msgstr ""
+
+#. translators: %s: time.
+#: includes/admin/class-dfls-admin.php:626
+#, php-format
+msgid "in %s"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:645
+msgid "Happening now"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:645
+msgid "Refreshes on its own"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:645
+msgid "Live"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:649
+msgid "See everything"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:665
+msgid "Worst offenders, 7 days"
+msgstr ""
+
+#. translators: %s: number.
+#: includes/admin/class-dfls-admin.php:686
+#, php-format
+msgid "%s try"
+msgid_plural "%s tries"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/admin/class-dfls-admin.php:689
+msgid "Blocked for good"
+msgstr ""
+
+#. translators: %s: number.
+#: includes/admin/class-dfls-admin.php:709
+#, php-format
+msgid "%s sign-in attempt today"
+msgid_plural "%s sign-in attempts today"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: preset.
+#: includes/admin/class-dfls-admin.php:717
+#, php-format
+msgid "%s protection · alerts · lists"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:726
+msgid "Two-factor & hidden login"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:727
+msgid "Part of Pro"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:735
+msgid "Get help"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:736
+msgid "A real person, not a robot"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:768
+msgid "I have locked myself out"
+msgstr ""
+
+#. translators: %d: minutes.
+#: includes/admin/class-dfls-admin.php:771
+#, php-format
+msgid "Wait %d minutes and try again with the right password — the time-out ends on its own. In a hurry? Over FTP or your host’s file manager, add this line to wp-config.php and every lockout is switched off until you remove it: define( 'DFLS_DISABLE_LOCKOUTS', true );"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:779
+msgid "A real person got locked out"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:780
+msgid "Find their address under “Locked out right now” above and press “Let them back in”. If it keeps happening (an office that shares one connection, say), put that address on the allow list in Settings."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:781
+msgid "Open Settings"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:786
+msgid "Everyone got locked out at once"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:787
+msgid "Your site is almost certainly behind Cloudflare or a proxy, so every visitor looks like the same address. Tell the plugin where the real address lives in Settings → “Where visitors’ addresses come from”, then press “Let everyone back in”."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:788
+msgid "Fix the address setting"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:793
+msgid "I want to hide my login page completely"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:795
+msgid "Pro can move your sign-in page to a secret address so bots cannot even find it. Turn it on under Pro → Login address — you will be emailed the new address, and there is a one-line rescue for wp-config.php if you ever forget it."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:796
+msgid "The free plugin keeps the door locked; Pro hides the door. It moves your sign-in page to a secret address, adds two-factor codes and CAPTCHA, and emails you a weekly report."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:797
+msgid "Open Pro settings"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:797
+#: includes/admin/class-dfls-admin.php:843
+msgid "See Pro"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:809
+msgid "If something goes wrong"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:810
+msgid "The things people actually ask about, with the fix right here."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:829
+msgid "Two-factor codes (authenticator app, email, backup codes)"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:830
+msgid "Passkeys — Face ID, Touch ID, Windows Hello"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:831
+msgid "A secret sign-in address that bots cannot find"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:832
+msgid "CAPTCHA, country blocking, breached-password checks"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:833
+msgid "Sign in with Google, Microsoft, GitHub and more"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:834
+msgid "A weekly report in your inbox"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:837
+msgid "DadsFam Login Security Pro"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:838
+msgid "Free keeps the door locked. Pro hides the door."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:843
+msgid "Everything in Free stays free."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:887
+msgid "Two-factor turned on"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:888
+msgid "Two-factor turned off"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:889
+msgid "Device trusted"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:890
+msgid "Device removed"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:891
+msgid "All devices cleared"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:892
+msgid "Backup codes reset"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:893
+msgid "Passkey added"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:894
+msgid "Passkey removed"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:895
+msgid "Signed in with passkey"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:896
+msgid "Signed in with email link"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:897
+msgid "Unlocked by email"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:898
+msgid "Asked for an email code"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:930
+msgid "Signed in (24h)"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:931
+msgid "Wrong passwords (24h)"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:932
+msgid "Lockouts (7d)"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:933
+msgid "Everything on record"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:941
+msgid "Every sign-in attempt"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:943
+msgid "Download CSV"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:944
+msgid "Clear log"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:966
+msgid "Search address or username"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:967
+msgid "Search"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:971
+msgid "When"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:972
+msgid "What happened"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:974
+#: includes/class-dfls-notifications.php:167
+msgid "Username tried"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:975
+msgid "Browser"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:981
+msgid "Nothing matches. Try “Everything” or a different search."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1028
+msgid "Unknown browser"
+msgstr ""
+
+#. translators: 1: browser, 2: OS.
+#. translators: 1: browser, 2: operating system.
+#: includes/admin/class-dfls-admin.php:1044
+#: includes/class-dfls-brain.php:533
+#, php-format
+msgid "%1$s on %2$s"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1062
+msgid "Find a setting"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1064
+msgid "Find a setting… e.g. XML-RPC, allow list, email"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1065
+msgid "No setting matches that. Try another word."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1074
+msgid "How strict should it be?"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1075
+msgid "Pick one. Each level decides how many wrong passwords are allowed and how long the time-out lasts. You can fine-tune the numbers underneath if you really want to."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1081
+msgid "Recommended"
+msgstr ""
+
+#. translators: 1: tries, 2: minutes.
+#: includes/admin/class-dfls-admin.php:1082
+#: includes/admin/class-dfls-admin.php:1089
+#, php-format
+msgid "%1$d tries · %2$s time-out"
+msgstr ""
+
+#. translators: 1: tries, 2: minutes.
+#: includes/admin/class-dfls-admin.php:1090
+msgid "Your own numbers, set below."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1094
+msgid "The actual numbers"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1096
+msgid "Wrong passwords allowed"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1096
+msgid "before the first time-out"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1097
+msgid "Time-out length"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1097
+msgid "minutes"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1098
+msgid "Time-outs before the long ban"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1098
+msgid "repeat offenders get the ban below"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1099
+msgid "Long ban length"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1099
+msgid "minutes (1440 = a day)"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1100
+msgid "Forget wrong passwords after"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1100
+msgid "minutes of quiet"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1106
+msgid "Bot traps"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1107
+msgid "Cheap tricks that catch most automated attacks before they even get to try a password. Safe to leave on."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1108
+msgid "Invisible trap field"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1108
+msgid "A hidden box on the sign-in form. People never see it; bots fill it in and get blocked."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1109
+msgid "Don’t say which part was wrong"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1109
+msgid "Shows “username or password is incorrect” instead of telling attackers whether the username exists."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1110
+msgid "Instant lockout for bot usernames"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1110
+msgid "If nobody on the site has that username, one try is enough. Real accounts with these names are never affected."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1112
+msgid "Usernames only bots try"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1112
+msgid "One per line."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1118
+msgid "Close the side doors"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1119
+msgid "WordPress has a few old features that leak usernames or let bots guess passwords very fast. Most sites can close them all."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1120
+msgid "Hide the list of usernames"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1120
+msgid "Stops ?author=1 and the users API from revealing who has an account."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1121
+msgid "Turn off pingbacks"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1121
+msgid "Closes the pingback trick used for password-guessing floods and for attacking other sites. Safe for almost everyone."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1122
+msgid "Turn off XML-RPC completely"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1122
+msgid "Leave this OFF if you use the WordPress mobile app or Jetpack — they need it."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1127
+msgid "Always let in · never let in"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1130
+msgid "You are signing in from"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1132
+msgid "On the allow list — you can never be locked out."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1134
+msgid "Add my address to the allow list"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1137
+msgid "Your address could not be detected on this request."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1141
+msgid "Allow list — never locked out"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1141
+msgid "Your home or office. These skip every check, so keep it short. One per line: 1.2.3.4, 1.2.3.* or 1.2.3.0/24. IPv6 works too."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1142
+msgid "Deny list — never allowed in"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1142
+msgid "Addresses that can never reach the sign-in page. “Block for good” on the dashboard adds to this list."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1149
+msgid "Where visitors’ addresses come from"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1150
+msgid "If your site sits behind Cloudflare or a proxy, every visitor arrives from the proxy’s address. Left alone, one bot could get everyone locked out. Only change this if you know you use one — the wrong choice lets attackers fake their address."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1152
+msgid "This request came through Cloudflare. Choose “Cloudflare” below so lockouts hit the right people."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1156
+msgid "Plain hosting (most sites)"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1156
+msgid "Use the address the server sees. Cannot be faked."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1157
+msgid "Cloudflare"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1157
+msgid "Read the real address from Cloudflare — only when the request genuinely came from Cloudflare."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1158
+msgid "Another proxy or load balancer"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1158
+msgid "Trust the X-Forwarded-For header, but only from the proxy addresses you list below."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1165
+msgid "Your proxy’s addresses"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1165
+msgid "One per line, CIDR allowed. Required for the “Another proxy” option."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1173
+msgid "Emails"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1174
+msgid "Email me when someone is locked out"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1174
+msgid "At most one email per address every 15 minutes, so an attack cannot flood your inbox."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1175
+msgid "Email people when their account is used from a new place"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1175
+msgid "Each user gets a heads-up the first time their account signs in from an address it has not seen before."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1176
+msgid "Send my alerts to"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1176
+msgid "Leave blank to use the site admin email."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1181
+msgid "Keeping records"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1182
+msgid "Keep activity for"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1182
+msgid "days (0 = forever). Older entries are tidied up once a day."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1185
+msgid "Save changes"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1186
+msgid "Changes only take effect when you save."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1187
+msgid "Reset to recommended"
+msgstr ""
+
+#. translators: %d: days.
+#: includes/admin/class-dfls-admin.php:1197
+#, php-format
+msgid "%d day"
+msgid_plural "%d days"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: hours.
+#: includes/admin/class-dfls-admin.php:1201
+#, php-format
+msgid "%d hour"
+msgid_plural "%d hours"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: minutes.
+#: includes/admin/class-dfls-admin.php:1204
+#, php-format
+msgid "%d minute"
+msgid_plural "%d minutes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/admin/class-dfls-admin.php:1448
+msgid "Invalid IP."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1471
+msgid "Heads-up:"
+msgstr ""
+
+#. translators: %s: plugin names.
+#: includes/admin/class-dfls-admin.php:1474
+#, php-format
+msgid "%s is also active. Two login-security plugins at once can break sign-in. Deactivate one of them."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1500
+msgid "All quiet — nobody unexpected got in."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1503
+msgid "Lockouts are switched off in wp-config.php."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1506
+msgid "Bots are knocking and being turned away."
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1512
+msgid "wrong passwords, 24h"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1513
+msgid "locked out now"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1514
+msgid "lockouts, 7 days"
+msgstr ""
+
+#: includes/admin/class-dfls-admin.php:1516
+msgid "Open Login Security"
+msgstr ""
+
+#: includes/class-dfls-abilities.php:41
+msgid "Sign-in protection: lockouts, the Brain, the Autopilot and self-repair."
+msgstr ""
+
+#: includes/class-dfls-abilities.php:72
+msgid "An IP address."
+msgstr ""
+
+#: includes/class-dfls-abilities.php:75
+msgid "Login security status"
+msgstr ""
+
+#: includes/class-dfls-abilities.php:75
+msgid "Whether the sign-in page is safe right now, in plain English, with the numbers behind it, what the Brain knows, the Autopilot level and what self-repair last did."
+msgstr ""
+
+#: includes/class-dfls-abilities.php:77
+msgid "Sign-in activity"
+msgstr ""
+
+#: includes/class-dfls-abilities.php:78
+msgid "Recent sign-in attempts with the Brain’s verdict and reasons."
+msgstr ""
+
+#: includes/class-dfls-abilities.php:95
+msgid "Who is locked out"
+msgstr ""
+
+#: includes/class-dfls-abilities.php:95
+msgid "Addresses serving a time-out right now, and networks the Autopilot is holding back."
+msgstr ""
+
+#: includes/class-dfls-abilities.php:96
+msgid "What the Brain has learned"
+msgstr ""
+
+#: includes/class-dfls-abilities.php:96
+msgid "People and browsers it recognises, the signals it weighs most, and how many bots it stopped early."
+msgstr ""
+
+#: includes/class-dfls-abilities.php:97
+msgid "Let an address back in"
+msgstr ""
+
+#: includes/class-dfls-abilities.php:97
+msgid "Ends the lockout for one address."
+msgstr ""
+
+#: includes/class-dfls-abilities.php:98
+msgid "Ends every lockout and lifts every Autopilot network block."
+msgstr ""
+
+#: includes/class-dfls-abilities.php:99
+msgid "Block an address for good"
+msgstr ""
+
+#: includes/class-dfls-abilities.php:99
+msgid "Adds an address to the deny list. Refuses the address the request came from and anything on the allow list."
+msgstr ""
+
+#: includes/class-dfls-abilities.php:100
+msgid "Never lock an address out"
+msgstr ""
+
+#: includes/class-dfls-abilities.php:100
+msgid "Adds an address to the allow list."
+msgstr ""
+
+#: includes/class-dfls-abilities.php:102
+msgid "Lift an Autopilot network block"
+msgstr ""
+
+#: includes/class-dfls-abilities.php:103
+msgid "Lets a network the Autopilot blocked try again. It will not be blocked again for a week."
+msgstr ""
+
+#: includes/class-dfls-abilities.php:108
+msgid "The blocked range, e.g. 203.0.113.0/24."
+msgstr ""
+
+#: includes/class-dfls-abilities.php:115
+msgid "Run self-repair now"
+msgstr ""
+
+#: includes/class-dfls-abilities.php:115
+msgid "Checks the setup and fixes what is safe to fix, then says what it did."
+msgstr ""
+
+#: includes/class-dfls-abilities.php:116
+msgid "Login security settings"
+msgstr ""
+
+#: includes/class-dfls-abilities.php:116
+msgid "Every setting that can be changed remotely, with its current value."
+msgstr ""
+
+#: includes/class-dfls-abilities.php:118
+msgid "Change login security settings"
+msgstr ""
+
+#: includes/class-dfls-abilities.php:119
+msgid "Changes one or more settings. Unknown keys are ignored; numbers are kept within safe limits."
+msgstr ""
+
+#: includes/class-dfls-abilities.php:132
+msgid "Choose a protection level"
+msgstr ""
+
+#: includes/class-dfls-abilities.php:133
+msgid "Relaxed, Balanced (recommended) or Strict."
+msgstr ""
+
+#: includes/class-dfls-abilities.php:192
+msgid "Lockouts are switched off by DFLS_DISABLE_LOCKOUTS in wp-config.php."
+msgstr ""
+
+#. translators: 1: level name, 2: explanation.
+#: includes/class-dfls-abilities.php:195
+#, php-format
+msgid "%1$s. %2$s"
+msgstr ""
+
+#: includes/class-dfls-abilities.php:197
+msgid "Protected and calm."
+msgstr ""
+
+#: includes/class-dfls-abilities.php:308
+msgid "That is not a valid IP address."
+msgstr ""
+
+#. translators: %s: IP address.
+#: includes/class-dfls-abilities.php:319
+#, php-format
+msgid "%s can try again now."
+msgstr ""
+
+#. translators: %s: number of network blocks.
+#: includes/class-dfls-abilities.php:326
+#, php-format
+msgid "Every lockout ended, and %s network blocks lifted."
+msgstr ""
+
+#: includes/class-dfls-abilities.php:335
+msgid "Refused: that is the address this request came from."
+msgstr ""
+
+#: includes/class-dfls-abilities.php:338
+msgid "Refused: that address is on the allow list."
+msgstr ""
+
+#. translators: %s: IP address.
+#: includes/class-dfls-abilities.php:346
+#, php-format
+msgid "%s is on the deny list."
+msgstr ""
+
+#. translators: %s: IP address.
+#: includes/class-dfls-abilities.php:360
+#, php-format
+msgid "%s can never be locked out now."
+msgstr ""
+
+#: includes/class-dfls-abilities.php:366
+msgid "There is no Autopilot block on that network."
+msgstr ""
+
+#. translators: %s: network.
+#: includes/class-dfls-abilities.php:369
+#, php-format
+msgid "Lifted the block on %s."
+msgstr ""
+
+#: includes/class-dfls-abilities.php:423
+msgid "Choose relaxed, balanced or strict."
+msgstr ""
+
+#. translators: %s: level name.
+#: includes/class-dfls-abilities.php:427
+#, php-format
+msgid "Protection level set to %s."
+msgstr ""
+
+#: includes/class-dfls-autopilot.php:68
+msgid "Calm"
+msgstr ""
+
+#: includes/class-dfls-autopilot.php:68
+msgid "Normal traffic. Nothing extra is switched on."
+msgstr ""
+
+#: includes/class-dfls-autopilot.php:69
+msgid "Watchful"
+msgstr ""
+
+#: includes/class-dfls-autopilot.php:69
+msgid "More knocking than usual. Every attempt is still being turned away — it is keeping a closer eye."
+msgstr ""
+
+#: includes/class-dfls-autopilot.php:70
+msgid "Shields up"
+msgstr ""
+
+#: includes/class-dfls-autopilot.php:70
+msgid "An attack is under way. Strangers get half the usual tries and a longer time-out until it has been quiet for an hour. Your own people are not affected."
+msgstr ""
+
+#. translators: 1: attempts in ten minutes, 2: attempts in the last hour.
+#: includes/class-dfls-autopilot.php:143
+#, php-format
+msgid "Shields up: %1$s attempts in ten minutes, %2$s in the last hour. Strangers now get half the tries and a longer time-out."
+msgstr ""
+
+#. translators: %s: attempts in the last hour.
+#: includes/class-dfls-autopilot.php:145
+#, php-format
+msgid "Watchful: %s attempts in the last hour — well above normal for this site."
+msgstr ""
+
+#: includes/class-dfls-autopilot.php:156
+msgid "All quiet for an hour — shields lowered, everything back to normal."
+msgstr ""
+
+#: includes/class-dfls-autopilot.php:156
+msgid "Quieter now — dropped back to Watchful."
+msgstr ""
+
+#: includes/class-dfls-autopilot.php:214
+msgid "<strong>Access paused.</strong> Sign-ins from your network are paused for a while because of attacks coming from it."
+msgstr ""
+
+#: includes/class-dfls-autopilot.php:216
+#: includes/class-dfls-protection.php:445
+msgid "Is this you? Email me an unlock link"
+msgstr ""
+
+#: includes/class-dfls-autopilot.php:227
+msgid "Sign-ins through XML-RPC are paused while this site is under attack."
+msgstr ""
+
+#. translators: 1: address range, 2: number of networks.
+#: includes/class-dfls-autopilot.php:529
+#, php-format
+msgid "Blocked the range %1$s for a day — %2$s networks inside it were already blocked for attacking."
+msgstr ""
+
+#. translators: 1: network, 2: days, 3: addresses, 4: attempts.
+#: includes/class-dfls-autopilot.php:532
+#, php-format
+msgid "Blocked the network %1$s for %2$s day — %3$s of its addresses made %4$s attacks."
+msgid_plural "Blocked the network %1$s for %2$s days — %3$s of its addresses made %4$s attacks."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: network.
+#: includes/class-dfls-autopilot.php:557
+#, php-format
+msgid "You lifted the block on %s. It will not be blocked again for a week."
+msgstr ""
+
+#: includes/class-dfls-brain.php:174
+msgid "no browser name at all"
+msgstr ""
+
+#: includes/class-dfls-brain.php:175
+msgid "a script or hacking tool, not a web browser"
+msgstr ""
+
+#: includes/class-dfls-brain.php:176
+msgid "an invisible robot browser"
+msgstr ""
+
+#: includes/class-dfls-brain.php:177
+msgid "a browser version years out of date"
+msgstr ""
+
+#: includes/class-dfls-brain.php:178
+msgid "another web server, not a person"
+msgstr ""
+
+#: includes/class-dfls-brain.php:179
+msgid "no cookies at all"
+msgstr ""
+
+#: includes/class-dfls-brain.php:180
+msgid "posted straight at the sign-in form without opening it"
+msgstr ""
+
+#: includes/class-dfls-brain.php:181
+msgid "no language setting (every real browser sends one)"
+msgstr ""
+
+#: includes/class-dfls-brain.php:182
+msgid "did not come from your sign-in page"
+msgstr ""
+
+#: includes/class-dfls-brain.php:183
+msgid "came from another website"
+msgstr ""
+
+#: includes/class-dfls-brain.php:184
+msgid "an old-fashioned connection only tools still use"
+msgstr ""
+
+#: includes/class-dfls-brain.php:185
+msgid "tries seconds apart, faster than anyone types"
+msgstr ""
+
+#: includes/class-dfls-brain.php:186
+msgid "one address trying many different usernames"
+msgstr ""
+
+#: includes/class-dfls-brain.php:187
+msgid "the same username tried from many addresses at once"
+msgstr ""
+
+#: includes/class-dfls-brain.php:188
+msgid "used the old XML-RPC back door"
+msgstr ""
+
+#: includes/class-dfls-brain.php:189
+msgid "this address was locked out or blocked this week"
+msgstr ""
+
+#: includes/class-dfls-brain.php:190
+msgid "a network none of your people use"
+msgstr ""
+
+#: includes/class-dfls-brain.php:191
+msgid "the human check thought it looked robotic"
+msgstr ""
+
+#: includes/class-dfls-brain.php:192
+msgid "a browser that has signed in to this account before"
+msgstr ""
+
+#: includes/class-dfls-brain.php:193
+msgid "a browser that has signed in here before"
+msgstr ""
+
+#: includes/class-dfls-brain.php:194
+msgid "a network your real people sign in from"
+msgstr ""
+
+#: includes/class-dfls-brain.php:195
+msgid "the same provider your real people use"
+msgstr ""
+
+#: includes/class-dfls-brain.php:196
+msgid "used the normal sign-in page"
+msgstr ""
+
+#: includes/class-dfls-brain.php:197
+msgid "used the shop account page"
+msgstr ""
+
+#: includes/class-dfls-brain.php:198
+msgid "signed in with an email address"
+msgstr ""
+
+#: includes/class-dfls-brain.php:199
+msgid "passed the human check"
+msgstr ""
+
+#: includes/class-dfls-brain.php:200
+msgid "came in through the website API"
+msgstr ""
+
+#: includes/class-dfls-brain.php:201
+msgid "used a custom sign-in form"
+msgstr ""
+
+#. translators: %s: browser and system, e.g. "Chrome on Windows".
+#: includes/class-dfls-brain.php:208
+#, php-format
+msgid "the browser (%s)"
+msgstr ""
+
+#. translators: %s: two-letter country code.
+#: includes/class-dfls-brain.php:212
+#, php-format
+msgid "the country (%s)"
+msgstr ""
+
+#: includes/class-dfls-brain.php:215
+msgid "the time of day"
+msgstr ""
+
+#: includes/class-dfls-brain.php:530
+msgid "An unknown browser"
+msgstr ""
+
+#: includes/class-dfls-brain.php:845
+msgid "a browser and a network this person has never signed in from"
+msgstr ""
+
+#: includes/class-dfls-brain.php:849
+msgid "the request looks automated"
+msgstr ""
+
+#. translators: %d: percent.
+#: includes/class-dfls-brain.php:1242
+#, php-format
+msgid "%d%% bot"
+msgstr ""
+
+#: includes/class-dfls-brain.php:1245
+msgid "Probably a bot"
+msgstr ""
+
+#: includes/class-dfls-brain.php:1248
+msgid "Can’t tell yet"
+msgstr ""
+
+#: includes/class-dfls-brain.php:1250
+msgid "Looks like a person"
+msgstr ""
+
+#. translators: %s: reasons it looks like a person.
+#: includes/class-dfls-brain.php:1285
+#, php-format
+msgid "but %s"
+msgstr ""
+
+#. translators: 1: verdict, 2: reasons.
+#: includes/class-dfls-brain.php:1291
+#, php-format
+msgid "%1$s: %2$s."
+msgstr ""
+
+#: includes/class-dfls-doctor.php:84
+msgid "Your Login Security settings had been damaged and could not be read, so they were put back to the safe defaults."
+msgstr ""
+
+#. translators: %s: table names.
+#: includes/class-dfls-doctor.php:101
+#, php-format
+msgid "Rebuilt a missing database table (%s)."
+msgstr ""
+
+#: includes/class-dfls-doctor.php:109
+msgid "Your site is behind Cloudflare, but the plugin was reading Cloudflare’s address instead of each visitor’s — so one bot could have locked everybody out. Switched to “Cloudflare”, which only believes Cloudflare itself."
+msgstr ""
+
+#. translators: %s: address range.
+#: includes/class-dfls-doctor.php:116
+#, php-format
+msgid "Every visitor was arriving through your host’s own proxy (%s), so they all looked like one address. The plugin now reads the real address that proxy passes on — and only from that proxy."
+msgstr ""
+
+#. translators: %s: addresses.
+#: includes/class-dfls-doctor.php:138
+#, php-format
+msgid "Took %s off the deny list — it was also on your allow list, and the allow list always wins."
+msgstr ""
+
+#: includes/class-dfls-doctor.php:140
+msgid "Tidied duplicate entries out of your deny list."
+msgstr ""
+
+#. translators: %s: usernames.
+#: includes/class-dfls-doctor.php:157
+#, php-format
+msgid "Took “%s” off the bot-username list, because a real account on this site uses that name."
+msgstr ""
+
+#. translators: %s: IP address.
+#: includes/class-dfls-doctor.php:175
+#, php-format
+msgid "Lifted a lockout on this server’s own address (%s) — a site must never lock itself out."
+msgstr ""
+
+#: includes/class-dfls-doctor.php:183
+msgid "Re-scheduled the plugin’s background jobs (daily tidy-up, self-repair and the Autopilot), which were missing."
+msgstr ""
+
+#: includes/class-dfls-doctor.php:190
+msgid "The Brain’s memory had been damaged, so it was started afresh from what it knew on day one. The people it recognises were kept."
+msgstr ""
+
+#. translators: %s: number of records.
+#: includes/class-dfls-doctor.php:199
+#, php-format
+msgid "Removed %s “wrong password” record with no username — nothing was guessed, so it never was one."
+msgid_plural "Removed %s “wrong password” records with no username — nothing was guessed, so they never were."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of records.
+#: includes/class-dfls-doctor.php:203
+#, php-format
+msgid "Cleared %s expired lockout record."
+msgid_plural "Cleared %s expired lockout records."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of blocks.
+#: includes/class-dfls-doctor.php:211
+#, php-format
+msgid "Lifted %s Autopilot block that covered an address on your allow list."
+msgid_plural "Lifted %s Autopilot blocks that covered addresses on your allow list."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-dfls-doctor.php:217
+msgid "The recovery line DFLS_DISABLE_LOCKOUTS is in wp-config.php, so nobody is being locked out. Remove it once you are back in."
+msgstr ""
+
+#. translators: %s: plugin names.
+#: includes/class-dfls-doctor.php:222
+#, php-format
+msgid "%s is also limiting sign-ins. Two plugins doing the same job can lock people out twice over — switch that feature off in one of them."
+msgstr ""
+
+#: includes/class-dfls-doctor.php:225
+msgid "There is an account called “admin” — the first username every bot tries. Create a new administrator with a different name, then delete “admin”."
+msgstr ""
+
+#: includes/class-dfls-doctor.php:228
+msgid "The plugin cannot work out visitors’ addresses on this server, so it cannot lock anyone out. Ask your host which header carries the visitor’s address."
+msgstr ""
+
+#: includes/class-dfls-doctor.php:340
+msgid "It will check itself for the first time within the day."
+msgstr ""
+
+#. translators: %s: time since the last check.
+#: includes/class-dfls-doctor.php:343
+#, php-format
+msgid "Checked itself %s ago — everything healthy, nothing needed fixing."
+msgstr ""
+
+#. translators: 1: number of fixes, 2: time since the last check.
+#: includes/class-dfls-doctor.php:347
+#, php-format
+msgid "Fixed %1$s thing by itself this week. Last checked %2$s ago."
+msgid_plural "Fixed %1$s things by itself this week. Last checked %2$s ago."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-dfls-hardening.php:111
+msgid "User listing is not available."
+msgstr ""
+
+#. translators: %s: number of records.
+#: includes/class-dfls-install.php:153
+#, php-format
+msgid "Removed %s false “wrong password” record. Older versions counted simply opening the sign-in page as a failed sign-in; that is fixed."
+msgid_plural "Removed %s false “wrong password” records. Older versions counted simply opening the sign-in page as a failed sign-in; that is fixed."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of addresses.
+#: includes/class-dfls-install.php:162
+#, php-format
+msgid "Let %s real person back in — they had signed in successfully before and were most likely locked out by that counting mistake."
+msgid_plural "Let %s real people back in — they had signed in successfully before and were most likely locked out by that counting mistake."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: people, 2: sign-ins.
+#: includes/class-dfls-install.php:171
+#, php-format
+msgid "The Brain read %2$s past sign-ins in your activity log, so it already recognises %1$s person and the networks they sign in from."
+msgid_plural "The Brain read %2$s past sign-ins in your activity log, so it already recognises %1$s people and the networks they sign in from."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: site name.
+#: includes/class-dfls-notifications.php:66
+#, php-format
+msgid "[%s] New sign-in to your account"
+msgstr ""
+
+#: includes/class-dfls-notifications.php:77
+#: includes/class-dfls-notifications.php:150
+msgid "Unknown"
+msgstr ""
+
+#. translators: %s: site name.
+#: includes/class-dfls-notifications.php:134
+#, php-format
+msgid "[%s] Login lockout triggered"
+msgstr ""
+
+#: includes/class-dfls-notifications.php:151
+msgid "(empty)"
+msgstr ""
+
+#: includes/class-dfls-notifications.php:160
+msgid "REPEAT OFFENDER"
+msgstr ""
+
+#: includes/class-dfls-notifications.php:161
+msgid "LOCKOUT"
+msgstr ""
+
+#: includes/class-dfls-notifications.php:166
+msgid "IP address"
+msgstr ""
+
+#: includes/class-dfls-notifications.php:168
+msgid "Time"
+msgstr ""
+
+#: includes/class-dfls-notifications.php:169
+msgid "Locked until"
+msgstr ""
+
+#: includes/class-dfls-notifications.php:170
+msgid "User agent"
+msgstr ""
+
+#: includes/class-dfls-plugin.php:324
+msgid "Relaxed"
+msgstr ""
+
+#: includes/class-dfls-plugin.php:325
+msgid "For sites where people often mistype. Bots still get shut out, just a little later."
+msgstr ""
+
+#: includes/class-dfls-plugin.php:329
+msgid "Balanced"
+msgstr ""
+
+#: includes/class-dfls-plugin.php:330
+msgid "Recommended. Five wrong tries, a 15-minute time-out, and a 24-hour ban for repeat offenders."
+msgstr ""
+
+#: includes/class-dfls-plugin.php:334
+msgid "Strict"
+msgstr ""
+
+#: includes/class-dfls-plugin.php:335
+msgid "For sites under regular attack. Three wrong tries and a long time-out. Put your own IP on the allow list first."
+msgstr ""
+
+#: includes/class-dfls-plugin.php:383
+msgid "Go Pro"
+msgstr ""
+
+#: includes/class-dfls-protection.php:231
+msgid "<strong>Error:</strong> The username or password you entered is incorrect. Please try again."
+msgstr ""
+
+#. translators: %d: minutes remaining.
+#: includes/class-dfls-protection.php:441
+#, php-format
+msgid "<strong>Access temporarily blocked.</strong> Too many failed login attempts. Please try again in %d minute(s)."
+msgstr ""
+
+#: includes/class-dfls-protection.php:452
+msgid "<strong>Access denied.</strong> Your request was blocked for security reasons."
+msgstr ""
+
+#: includes/class-dfls-protection.php:569
+msgid "Leave this field empty"
+msgstr ""
+
+#: includes/class-dfls-rescue.php:52
+msgid "Unlock links are switched off"
+msgstr ""
+
+#: includes/class-dfls-rescue.php:52
+msgid "The owner of this site has switched unlock links off. Wait for the time-out to end, then try again."
+msgstr ""
+
+#: includes/class-dfls-rescue.php:59
+msgid "That form had expired. Please try again."
+msgstr ""
+
+#: includes/class-dfls-rescue.php:63
+msgid "Type your username or email address."
+msgstr ""
+
+#: includes/class-dfls-rescue.php:73
+msgid "Check your email"
+msgstr ""
+
+#: includes/class-dfls-rescue.php:74
+msgid "If that account exists, an unlock link is on its way to the email address it uses. The link works once, for 30 minutes."
+msgstr ""
+
+#: includes/class-dfls-rescue.php:75
+msgid "Nothing arrived after a few minutes? Look in your spam folder, or simply wait for the time-out to end."
+msgstr ""
+
+#: includes/class-dfls-rescue.php:79
+msgid "Locked out after a few wrong passwords? Type your username or email address and we will email you a link that lets you straight back in."
+msgstr ""
+
+#: includes/class-dfls-rescue.php:83
+msgid "Username or email address"
+msgstr ""
+
+#: includes/class-dfls-rescue.php:85
+msgid "Email me an unlock link"
+msgstr ""
+
+#: includes/class-dfls-rescue.php:87
+msgid "Locked out? Let’s get you back in"
+msgstr ""
+
+#. translators: %s: site name.
+#: includes/class-dfls-rescue.php:133
+#, php-format
+msgid "[%s] Your unlock link"
+msgstr ""
+
+#: includes/class-dfls-rescue.php:137
+msgid "Account security"
+msgstr ""
+
+#: includes/class-dfls-rescue.php:139
+msgid "Let yourself back in"
+msgstr ""
+
+#. translators: 1: username, 2: IP address.
+#: includes/class-dfls-rescue.php:141
+#, php-format
+msgid "Someone — hopefully you — was locked out while signing in as %1$s from %2$s and asked for an unlock link."
+msgstr ""
+
+#. translators: 1: username, 2: IP address.
+#: includes/class-dfls-rescue.php:141
+msgid "an unknown address"
+msgstr ""
+
+#: includes/class-dfls-rescue.php:142
+msgid "Unlock and sign in"
+msgstr ""
+
+#: includes/class-dfls-rescue.php:143
+msgid "The link works once, for 30 minutes. Not you? Ignore this email — nothing changes, and nobody gets in without your password."
+msgstr ""
+
+#: includes/class-dfls-rescue.php:154
+msgid "That link has expired"
+msgstr ""
+
+#: includes/class-dfls-rescue.php:154
+msgid "Unlock links work once, for 30 minutes. Ask for a new one from the sign-in page, or wait for the time-out to end."
+msgstr ""
+
+#: includes/class-dfls-rescue.php:154
+msgid "Get a new link"
+msgstr ""
+
+#: includes/class-dfls-rescue.php:170
+msgid "You’re unlocked"
+msgstr ""
+
+#: includes/class-dfls-rescue.php:171
+msgid "The lockout is lifted and this browser is now recognised, so a mistyped password here will not lock you out again. Sign in whenever you are ready."
+msgstr ""
+
+#: includes/class-dfls-rescue.php:172
+msgid "Sign in now"
+msgstr ""
+
+#: includes/class-dfls-rescue.php:217
+msgid "Back to the website"
+msgstr ""

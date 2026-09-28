@@ -2036,3 +2036,151 @@
 .dfls-savebar-hint { margin-left: 14px; font-size: 13px; color: #6b7a8c; }
 .dfls-savebar.is-dirty { box-shadow: 0 -6px 22px rgba(224,122,18,.2); border-top: 2px solid #e07a12; }
 .dfls-savebar.is-dirty .dfls-savebar-hint { color: #e07a12; font-weight: 700; }
+
+/* ═══════════════════════════════════════════════════════════════════
+   2.0 — The Brain, Autopilot, self-repair, Support, What's new
+   ═══════════════════════════════════════════════════════════════════ */
+
+.dfls-neural { width: 100%; height: 100%; overflow: visible; }
+.dfls-neural .dfls-n-halo { fill: none; stroke: rgba(120, 175, 255, .16); stroke-width: 1; stroke-dasharray: 2 6; transform-origin: 100px 100px; animation: dfls-spin 60s linear infinite; }
+.dfls-neural .dfls-n-halo.is-2 { stroke: rgba(120, 175, 255, .22); animation-duration: 38s; animation-direction: reverse; }
+.dfls-neural .dfls-n-links line { stroke: rgba(130, 180, 255, .42); stroke-width: 1.3; stroke-linecap: round; stroke-dasharray: 3 9; animation: dfls-flow 2.8s linear infinite; }
+.dfls-neural .dfls-n-links line.is-mesh { stroke: rgba(130, 180, 255, .18); stroke-dasharray: none; animation: none; }
+.dfls-neural .dfls-n-nodes circle { fill: #8ec2ff; transform-box: fill-box; transform-origin: center; animation: dfls-node 2.6s ease-in-out infinite; filter: drop-shadow(0 0 6px rgba(120, 180, 255, .9)); }
+.dfls-neural .dfls-n-nodes circle:nth-child(2) { animation-delay: .3s; }
+.dfls-neural .dfls-n-nodes circle:nth-child(3) { animation-delay: .6s; }
+.dfls-neural .dfls-n-nodes circle:nth-child(4) { animation-delay: .9s; }
+.dfls-neural .dfls-n-nodes circle:nth-child(5) { animation-delay: 1.2s; }
+.dfls-neural .dfls-n-nodes circle:nth-child(6) { animation-delay: 1.5s; }
+.dfls-neural .dfls-n-nodes circle:nth-child(7) { animation-delay: 1.8s; }
+.dfls-neural .dfls-n-nodes circle:nth-child(8) { animation-delay: 2.1s; }
+.dfls-neural .dfls-n-core { fill: url(#dfls-core-g); transform-box: fill-box; transform-origin: center; animation: dfls-breathe 3.6s ease-in-out infinite; filter: drop-shadow(0 0 16px rgba(80, 150, 255, .95)); }
+.is-watchful .dfls-neural .dfls-n-nodes circle { fill: #fcd34d; filter: drop-shadow(0 0 6px rgba(252, 211, 77, .9)); }
+.is-watchful .dfls-neural .dfls-n-links line { stroke: rgba(252, 211, 77, .45); }
+.is-shields .dfls-neural .dfls-n-nodes circle { fill: #fca5a5; filter: drop-shadow(0 0 7px rgba(248, 113, 113, .95)); }
+.is-shields .dfls-neural .dfls-n-links line { stroke: rgba(248, 113, 113, .5); animation-duration: 1.2s; }
+.is-off .dfls-neural * { animation: none !important; filter: none !important; opacity: .45; }
+
+@keyframes dfls-flow { to { stroke-dashoffset: -24; } }
+@keyframes dfls-node { 0%, 100% { opacity: .55; transform: scale(.82); } 50% { opacity: 1; transform: scale(1.18); } }
+@keyframes dfls-breathe { 0%, 100% { transform: scale(.94); } 50% { transform: scale(1.06); } }
+@keyframes dfls-spin { to { transform: rotate(360deg); } }
+@keyframes dfls-drift { from { transform: translate(0, 0); } to { transform: translate(-60px, 40px); } }
+
+.dfls-brain-hero { position: relative; overflow: hidden; isolation: isolate; display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 30px; align-items: center; padding: 30px 32px; margin: 0 0 22px; border-radius: var(--dfls-radius); color: #dbe6f8; background: radial-gradient(130% 150% at 0% 0%, #1d4592 0%, #0d1a3a 46%, #070c19 100%); box-shadow: var(--dfls-lift-2), inset 0 0 0 1px rgba(255, 255, 255, .06); }
+.dfls-brain-hero::before { content: ''; position: absolute; inset: auto -120px -160px auto; width: 460px; height: 460px; border-radius: 50%; background: radial-gradient(circle, rgba(77, 148, 255, .30), transparent 64%); z-index: -1; animation: dfls-drift 16s ease-in-out infinite alternate; }
+.dfls-brain-hero.is-watchful::before { background: radial-gradient(circle, rgba(245, 158, 11, .30), transparent 64%); }
+.dfls-brain-hero.is-shields::before { background: radial-gradient(circle, rgba(239, 68, 68, .34), transparent 64%); }
+.dfls-brain-art { width: 190px; height: 190px; }
+.dfls-brain-copy h2 { color: #fff; font-size: 24px; line-height: 1.25; margin: 10px 0 8px; letter-spacing: -.01em; }
+.dfls-brain-copy p { color: #b8c7e3; font-size: 14.5px; line-height: 1.65; margin: 0 0 18px; max-width: 64ch; }
+.dfls-brain-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.dfls-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; color: #cfe0ff; background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
+.dfls-pill.is-level::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 10px #34d399; }
+.is-watchful .dfls-pill.is-level::before { background: #fbbf24; box-shadow: 0 0 10px #fbbf24; }
+.is-shields .dfls-pill.is-level::before { background: #f87171; box-shadow: 0 0 10px #f87171; }
+.is-off .dfls-pill.is-level::before { background: #9ca3af; box-shadow: none; }
+.dfls-brain-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.dfls-brain-stats div { padding: 12px 14px; border-radius: 14px; background: linear-gradient(160deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .03)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
+.dfls-brain-stats strong { display: block; font-size: 24px; font-weight: 700; color: #fff; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.dfls-brain-stats span { display: block; font-size: 12px; color: #a9bbdb; margin-top: 3px; line-height: 1.35; }
+
+.dfls-brainstrip { display: flex; align-items: center; gap: 16px; padding: 14px 18px; margin: 0 0 20px; border-radius: 16px; color: #dbe6f8; background: linear-gradient(120deg, #0d1a3a, #15306b 60%, #1d4592); box-shadow: var(--dfls-lift-1), inset 0 0 0 1px rgba(255, 255, 255, .06); }
+.dfls-brainstrip .dfls-neural.is-mini { width: 54px; height: 54px; flex: 0 0 54px; }
+.dfls-brainstrip-copy { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dfls-brainstrip-copy strong { color: #fff; font-size: 14.5px; }
+.dfls-brainstrip-copy span { font-size: 13px; color: #b8c7e3; }
+.dfls-brainstrip-doc { color: #8fe3c0 !important; }
+.dfls-brainstrip-go { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; padding: 9px 14px; border-radius: 10px; color: #fff; font-weight: 600; text-decoration: none; background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .15); }
+.dfls-brainstrip-go:hover, .dfls-brainstrip-go:focus { color: #fff; background: rgba(255, 255, 255, .18); }
+
+.dfls-verdict { display: inline-block; white-space: nowrap; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #eef2f7; color: #475467; }
+.dfls-verdict.is-person { background: var(--dfls-safe-soft); color: var(--dfls-safe); }
+.dfls-verdict.is-unsure { background: var(--dfls-info-soft); color: var(--dfls-info); }
+.dfls-verdict.is-likely { background: var(--dfls-warn-soft); color: var(--dfls-warn); }
+.dfls-verdict.is-bot { background: var(--dfls-risk-soft); color: var(--dfls-risk); }
+
+.dfls-decisions { list-style: none; margin: 0; padding: 0; }
+.dfls-decisions li { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 12px; align-items: start; padding: 12px 0; border-top: 1px solid var(--dfls-line); }
+.dfls-decisions li:first-child { border-top: 0; }
+.dfls-decisions .dfls-verdict { justify-self: start; }
+.dfls-decision-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; }
+.dfls-decision-top time { margin-left: auto; color: var(--dfls-muted); font-size: 12px; }
+.dfls-decision-body p { margin: 4px 0 0; font-size: 13px; color: #475467; line-height: 1.5; }
+
+.dfls-signals { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 10px; }
+.dfls-signals li { display: grid; grid-template-columns: minmax(0, 1fr) 140px 52px; gap: 12px; align-items: center; font-size: 13px; }
+.dfls-signal-track { height: 8px; border-radius: 99px; background: #eef1f6; overflow: hidden; }
+.dfls-signal-track span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #f59e0b, #dc2626); }
+.dfls-signals li.is-person .dfls-signal-track span { background: linear-gradient(90deg, #34d399, #0f9d6f); }
+.dfls-signal-side { font-size: 11.5px; font-weight: 600; color: var(--dfls-risk); text-align: right; }
+.dfls-signals li.is-person .dfls-signal-side { color: var(--dfls-safe); }
+
+.dfls-ap-level { padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--dfls-safe-soft); color: var(--dfls-safe); }
+.dfls-ap-level.is-watchful { background: var(--dfls-warn-soft); color: var(--dfls-warn); }
+.dfls-ap-level.is-shields { background: var(--dfls-risk-soft); color: var(--dfls-risk); }
+.dfls-ap-level.is-off { background: #eef1f6; color: #6b7280; }
+.dfls-mini-h { font-size: 12.5px; font-weight: 700; color: #344054; margin: 16px 0 8px; }
+.dfls-bans, .dfls-journal, .dfls-doc-list { list-style: none; margin: 0; padding: 0; }
+.dfls-bans li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--dfls-line); font-size: 13px; }
+.dfls-bans li span { color: var(--dfls-muted); flex: 1; }
+.dfls-journal li { position: relative; padding: 6px 0 6px 16px; font-size: 12.5px; color: #475467; line-height: 1.5; }
+.dfls-journal li::before { content: ''; position: absolute; left: 0; top: 12px; width: 7px; height: 7px; border-radius: 50%; background: var(--dfls-info); }
+.dfls-journal li.is-raise::before, .dfls-journal li.is-block::before { background: var(--dfls-risk); }
+.dfls-journal li.is-lower::before, .dfls-journal li.is-lift::before { background: var(--dfls-safe); }
+.dfls-journal time { display: block; font-size: 11px; color: var(--dfls-muted); }
+.dfls-doc-line { margin: 0 0 12px; padding: 11px 13px; border-radius: 12px; font-size: 13px; background: var(--dfls-info-soft); color: var(--dfls-info); }
+.dfls-doc-line.is-ok { background: var(--dfls-safe-soft); color: var(--dfls-safe); }
+.dfls-doc-list li { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.5; padding: 5px 0; color: #344054; }
+.dfls-doc-list .dashicons { color: var(--dfls-safe); flex: 0 0 20px; }
+.dfls-doc-list.is-advice .dashicons { color: var(--dfls-warn); }
+.dfls-doccard .dfls-btn { margin-top: 12px; }
+.dfls-empty.is-small { padding: 14px; font-size: 13px; }
+
+.dfls-people { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+.dfls-people li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: #f8fafc; box-shadow: inset 0 0 0 1px var(--dfls-line); }
+.dfls-avatar { flex: 0 0 38px; width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; font-weight: 700; color: #fff; background: linear-gradient(160deg, #3d8bfd, #1a5e9a); }
+.dfls-person { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 12.5px; color: var(--dfls-muted); }
+.dfls-person strong { font-size: 14px; color: #111827; }
+.dfls-person em { font-style: normal; color: #475467; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dfls-privacy p { margin: 0; font-size: 13.5px; line-height: 1.65; color: #475467; max-width: 90ch; }
+
+.dfls-support-routes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.dfls-route { display: flex; flex-direction: column; gap: 3px; padding: 16px; border-radius: 14px; text-decoration: none; color: #111827; background: #f8fafc; box-shadow: inset 0 0 0 1px var(--dfls-line); transition: box-shadow .15s ease, transform .15s ease; }
+.dfls-route:hover { transform: translateY(-1px); box-shadow: inset 0 0 0 1px #9ec5fe, var(--dfls-lift-1); }
+.dfls-route .dashicons { color: #1a5e9a; margin-bottom: 4px; }
+.dfls-route em { font-style: normal; font-size: 12.5px; color: var(--dfls-muted); }
+.dfls-envline { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.dfls-envline code { padding: 10px 12px; border-radius: 10px; background: #0d1a3a; color: #cfe0ff; font-size: 12.5px; }
+.dfls-more-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.dfls-more-item { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 14px; text-decoration: none; color: #111827; background: #fff; box-shadow: inset 0 0 0 1px var(--dfls-line); }
+.dfls-more-item:focus { outline: 3px solid #9ec5fe; outline-offset: 2px; }
+.dfls-more-item:hover { box-shadow: inset 0 0 0 1px #9ec5fe, var(--dfls-lift-1); }
+.dfls-more-icon { flex: 0 0 38px; width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; color: #fff; background: linear-gradient(160deg, #3d8bfd, #1a5e9a); }
+.dfls-more-item strong { display: block; font-size: 14px; }
+.dfls-more-item em { display: block; font-style: normal; font-size: 12.5px; color: var(--dfls-muted); line-height: 1.45; margin-top: 2px; }
+
+.dfls-changelog { display: grid; gap: 16px; }
+.dfls-cl-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 6px; }
+.dfls-cl-num { font-size: 20px; font-weight: 800; color: #0a0f1a; }
+.dfls-cl-date { color: var(--dfls-muted); font-size: 13px; }
+.dfls-cl-tag { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #fff; background: linear-gradient(160deg, #3d8bfd, #1a5e9a); }
+.dfls-cl-group { font-size: 12px; font-weight: 700; margin: 12px 0 6px; }
+.dfls-cl-group.is-new { color: var(--dfls-info); }
+.dfls-cl-group.is-fixed { color: var(--dfls-safe); }
+.dfls-cl ul { margin: 0; padding-left: 18px; }
+.dfls-cl li { font-size: 13.5px; line-height: 1.6; color: #344054; margin: 4px 0; }
+
+.dfls-td-brain .dfls-verdict { font-size: 11.5px; }
+
+@media (max-width: 960px) {
+	.dfls-brain-hero { grid-template-columns: 1fr; }
+	.dfls-brain-art { width: 150px; height: 150px; }
+	.dfls-brain-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.dfls-decisions li { grid-template-columns: 1fr; }
+	.dfls-brainstrip { flex-wrap: wrap; }
+	.dfls-signals li { grid-template-columns: minmax(0, 1fr) 90px 48px; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.dfls-neural *, .dfls-brain-hero::before { animation: none !important; }
+}

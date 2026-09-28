@@ -1,37 +1,40 @@
 <?php
 /**
- * Fires when the user deletes the plugin from the WordPress admin.
- * Removes all data created by DadsFam Login Security.
+ * Removes everything DadsFam Login Security created, each item by name.
  *
  * @package DadsFam_Login_Security
  */
 
-// Exit if not called by WordPress uninstall.
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
 }
 
 global $wpdb;
 
-// Drop our tables.
-$tables = array(
-	$wpdb->prefix . 'dfls_lockouts',
-	$wpdb->prefix . 'dfls_log',
-);
-foreach ( $tables as $table ) {
-	// Table name is built from a trusted prefix + fixed string; safe to interpolate.
-	$wpdb->query( "DROP TABLE IF EXISTS {$table}" ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery -- table name is $wpdb->prefix plus a fixed string.
-}
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- removing this plugin's own two tables on uninstall.
+$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}dfls_lockouts" );
+$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}dfls_log" );
+// phpcs:enable
 
-// Delete options.
 delete_option( 'dfls_settings' );
 delete_option( 'dfls_version' );
+delete_option( 'dfls_brain_model' );
+delete_option( 'dfls_brain_nets' );
+delete_option( 'dfls_brain_stats' );
+delete_option( 'dfls_brain_seeded' );
+delete_option( 'dfls_ap_state' );
+delete_option( 'dfls_ap_bans' );
+delete_option( 'dfls_ap_journal' );
+delete_option( 'dfls_ap_passes' );
+delete_option( 'dfls_doctor' );
+delete_option( 'dfls_doctor_ver' );
+delete_transient( 'dfls_ap_level' );
+delete_transient( 'dfls_ap_review_lock' );
 
-// Clear scheduled prune.
-wp_clear_scheduled_hook( 'dfls_prune_logs' );
+foreach ( array( 'dfls_prune_logs', 'dfls_autopilot_tick', 'dfls_doctor_daily' ) as $dfls_hook ) {
+	wp_clear_scheduled_hook( $dfls_hook );
+}
 
-// Clean up any transient alert throttles (best effort).
-$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_dfls_alert_%' OR option_name LIKE '_transient_timeout_dfls_alert_%'" ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery
-
-// Remove per-user known-login IP history.
+// Per-person records: sign-in addresses seen and the Brain's recognition data.
 delete_metadata( 'user', 0, 'dfls_known_ips', '', true );
+delete_metadata( 'user', 0, 'dfls_profile', '', true );

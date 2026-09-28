@@ -445,3 +445,14 @@
 		}
 	}() );
 } )();
+
+/* The Brain screens: confirm before anything that cannot be undone. */
+( function () {
+	'use strict';
+	document.addEventListener( 'click', function ( e ) {
+		var el = e.target && e.target.closest ? e.target.closest( '[data-dfls-confirm]' ) : null;
+		if ( el && ! window.confirm( el.getAttribute( 'data-dfls-confirm' ) ) ) {
+			e.preventDefault();
+		}
+	} );
+} )();

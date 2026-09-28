@@ -34,18 +34,35 @@ class DFLS_Plugin {
 
 		new DFLS_Hardening();
 		new DFLS_Notifications();
+		DFLS_Autopilot::init();
+		DFLS_Doctor::init();
+		DFLS_Rescue::init();
+		DFLS_Abilities::init();
 
 		if ( is_admin() ) {
 			new DFLS_Admin();
+			DFLS_Admin_Brain::init();
 		}
 
-		add_action( DFLS_Install::CRON_PRUNE, array( $this->logger, 'prune' ) );
+		add_action( DFLS_Install::CRON_PRUNE, array( $this, 'daily' ) );
 		add_filter( 'plugin_action_links_' . DFLS_BASENAME, array( $this, 'action_links' ) );
 	}
 
+	/** Once a day: tidy the log, let the Brain slowly forget, re-learn "normal". */
+	public function daily() {
+		$this->logger->prune();
+		DFLS_Brain::decay();
+		DFLS_Autopilot::daily();
+	}
+
 	/* ──────────────────────────────────────────────────────────────────
-	   Settings
-	   ────────────────────────────────────────────────────────────────── */
+		Settings
+		────────────────────────────────────────────────────────────────── */
+
+	/** Forget the cached settings (after they are written outside save()). */
+	public static function flush_settings() {
+		self::$settings = null;
+	}
 
 	/**
 	 * Get the full, defaults-merged settings array.
@@ -85,8 +102,8 @@ class DFLS_Plugin {
 	}
 
 	/* ──────────────────────────────────────────────────────────────────
-	   Client IP
-	   ────────────────────────────────────────────────────────────────── */
+		Client IP
+		────────────────────────────────────────────────────────────────── */
 
 	/**
 	 * Resolve the visitor IP.
@@ -119,7 +136,7 @@ class DFLS_Plugin {
 			if ( '' !== trim( $trusted ) && self::ip_in_list( $remote, $trusted ) ) {
 				// Walk X-Forwarded-For from the right: the first address that
 				// is NOT a trusted proxy is the real client.
-				$xff = isset( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ? (string) wp_unslash( $_SERVER['HTTP_X_FORWARDED_FOR'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+				$xff  = isset( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ? (string) wp_unslash( $_SERVER['HTTP_X_FORWARDED_FOR'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 				$hops = array_reverse( array_map( 'trim', explode( ',', $xff ) ) );
 				foreach ( $hops as $hop ) {
 					$hop = self::clean_ip( $hop );
@@ -156,11 +173,28 @@ class DFLS_Plugin {
 	 */
 	public static function cloudflare_ranges() {
 		$ranges = array(
-			'173.245.48.0/20', '103.21.244.0/22', '103.22.200.0/22', '103.31.4.0/22', '141.101.64.0/18',
-			'108.162.192.0/18', '190.93.240.0/20', '188.114.96.0/20', '197.234.240.0/22', '198.41.128.0/17',
-			'162.158.0.0/15', '104.16.0.0/13', '104.24.0.0/14', '172.64.0.0/13', '131.0.72.0/22',
-			'2400:cb00::/32', '2606:4700::/32', '2803:f800::/32', '2405:b500::/32', '2405:8100::/32',
-			'2a06:98c0::/29', '2c0f:f248::/32',
+			'173.245.48.0/20',
+			'103.21.244.0/22',
+			'103.22.200.0/22',
+			'103.31.4.0/22',
+			'141.101.64.0/18',
+			'108.162.192.0/18',
+			'190.93.240.0/20',
+			'188.114.96.0/20',
+			'197.234.240.0/22',
+			'198.41.128.0/17',
+			'162.158.0.0/15',
+			'104.16.0.0/13',
+			'104.24.0.0/14',
+			'172.64.0.0/13',
+			'131.0.72.0/22',
+			'2400:cb00::/32',
+			'2606:4700::/32',
+			'2803:f800::/32',
+			'2405:b500::/32',
+			'2405:8100::/32',
+			'2a06:98c0::/29',
+			'2c0f:f248::/32',
 		);
 		/**
 		 * Filter the Cloudflare IP ranges used to validate CF-Connecting-IP.
@@ -204,8 +238,8 @@ class DFLS_Plugin {
 	}
 
 	/* ──────────────────────────────────────────────────────────────────
-	   IP list matching (single IP, wildcard, or CIDR — IPv4 + IPv6)
-	   ────────────────────────────────────────────────────────────────── */
+		IP list matching (single IP, wildcard, or CIDR — IPv4 + IPv6)
+		────────────────────────────────────────────────────────────────── */
 
 	/**
 	 * Does $ip match any entry in a newline-separated list?
@@ -261,10 +295,13 @@ class DFLS_Plugin {
 	 */
 	public static function cidr_match( $ip, $cidr ) {
 		list( $subnet, $mask ) = array_pad( explode( '/', $cidr, 2 ), 2, null );
-		$mask = (int) $mask;
+		$mask                  = (int) $mask;
 
-		$ip_bin     = @inet_pton( $ip );
-		$subnet_bin = @inet_pton( trim( $subnet ) );
+		if ( ! filter_var( $ip, FILTER_VALIDATE_IP ) || ! filter_var( trim( (string) $subnet ), FILTER_VALIDATE_IP ) ) {
+			return false;
+		}
+		$ip_bin     = inet_pton( $ip );
+		$subnet_bin = inet_pton( trim( $subnet ) );
 		if ( false === $ip_bin || false === $subnet_bin ) {
 			return false;
 		}
@@ -301,19 +338,37 @@ class DFLS_Plugin {
 	public static function presets() {
 		return array(
 			'relaxed'  => array(
-				'label' => __( 'Relaxed', 'dadsfam-login-security' ),
-				'blurb' => __( 'For sites where people often mistype. Bots still get shut out, just a little later.', 'dadsfam-login-security' ),
-				'values' => array( 'max_retries' => 8, 'lockout_duration' => 10, 'max_lockouts' => 4, 'extended_duration' => 720, 'retry_window' => 30 ),
+				'label'  => __( 'Relaxed', 'dadsfam-login-security' ),
+				'blurb'  => __( 'For sites where people often mistype. Bots still get shut out, just a little later.', 'dadsfam-login-security' ),
+				'values' => array(
+					'max_retries'       => 8,
+					'lockout_duration'  => 10,
+					'max_lockouts'      => 4,
+					'extended_duration' => 720,
+					'retry_window'      => 30,
+				),
 			),
 			'balanced' => array(
-				'label' => __( 'Balanced', 'dadsfam-login-security' ),
-				'blurb' => __( 'Recommended. Five wrong tries, a 15-minute time-out, and a 24-hour ban for repeat offenders.', 'dadsfam-login-security' ),
-				'values' => array( 'max_retries' => 5, 'lockout_duration' => 15, 'max_lockouts' => 3, 'extended_duration' => 1440, 'retry_window' => 60 ),
+				'label'  => __( 'Balanced', 'dadsfam-login-security' ),
+				'blurb'  => __( 'Recommended. Five wrong tries, a 15-minute time-out, and a 24-hour ban for repeat offenders.', 'dadsfam-login-security' ),
+				'values' => array(
+					'max_retries'       => 5,
+					'lockout_duration'  => 15,
+					'max_lockouts'      => 3,
+					'extended_duration' => 1440,
+					'retry_window'      => 60,
+				),
 			),
 			'strict'   => array(
-				'label' => __( 'Strict', 'dadsfam-login-security' ),
-				'blurb' => __( 'For sites under regular attack. Three wrong tries and a long time-out. Put your own IP on the allow list first.', 'dadsfam-login-security' ),
-				'values' => array( 'max_retries' => 3, 'lockout_duration' => 60, 'max_lockouts' => 2, 'extended_duration' => 4320, 'retry_window' => 240 ),
+				'label'  => __( 'Strict', 'dadsfam-login-security' ),
+				'blurb'  => __( 'For sites under regular attack. Three wrong tries and a long time-out. Put your own IP on the allow list first.', 'dadsfam-login-security' ),
+				'values' => array(
+					'max_retries'       => 3,
+					'lockout_duration'  => 60,
+					'max_lockouts'      => 2,
+					'extended_duration' => 4320,
+					'retry_window'      => 240,
+				),
 			),
 		);
 	}
@@ -347,8 +402,8 @@ class DFLS_Plugin {
 	}
 
 	/* ──────────────────────────────────────────────────────────────────
-	   Misc
-	   ────────────────────────────────────────────────────────────────── */
+		Misc
+		────────────────────────────────────────────────────────────────── */
 
 	public static function user_agent() {
 		$ua = isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '';

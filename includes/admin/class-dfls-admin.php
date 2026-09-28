@@ -41,8 +41,8 @@ class DFLS_Admin {
 	}
 
 	/* ──────────────────────────────────────────────────────────────────
-	   Tabs + menus
-	   ────────────────────────────────────────────────────────────────── */
+		Tabs + menus
+		────────────────────────────────────────────────────────────────── */
 
 	/**
 	 * The tab bar. Each entry is a real admin page so the WordPress menu
@@ -56,6 +56,11 @@ class DFLS_Admin {
 				'label' => __( 'Dashboard', 'dadsfam-login-security' ),
 				'page'  => self::PARENT,
 				'icon'  => 'dashicons-shield',
+			),
+			'brain'     => array(
+				'label' => __( 'The Brain', 'dadsfam-login-security' ),
+				'page'  => DFLS_Admin_Brain::PAGE_BRAIN,
+				'icon'  => 'dashicons-lightbulb',
 			),
 			'activity'  => array(
 				'label' => __( 'Activity', 'dadsfam-login-security' ),
@@ -103,6 +108,7 @@ class DFLS_Admin {
 			76
 		);
 		add_submenu_page( self::PARENT, __( 'Dashboard', 'dadsfam-login-security' ), __( 'Dashboard', 'dadsfam-login-security' ), $cap, self::PARENT, array( $this, 'render_dashboard' ) );
+		add_submenu_page( self::PARENT, __( 'The Brain', 'dadsfam-login-security' ), __( 'The Brain', 'dadsfam-login-security' ), $cap, DFLS_Admin_Brain::PAGE_BRAIN, array( 'DFLS_Admin_Brain', 'render_brain' ) );
 		add_submenu_page( self::PARENT, __( 'Activity', 'dadsfam-login-security' ), __( 'Activity', 'dadsfam-login-security' ), $cap, self::PAGE_ACTIVITY, array( $this, 'render_activity' ) );
 		add_submenu_page( self::PARENT, __( 'Settings', 'dadsfam-login-security' ), __( 'Settings', 'dadsfam-login-security' ), $cap, self::PAGE_SETTINGS, array( $this, 'render_settings' ) );
 
@@ -115,8 +121,8 @@ class DFLS_Admin {
 	}
 
 	/* ──────────────────────────────────────────────────────────────────
-	   Assets
-	   ────────────────────────────────────────────────────────────────── */
+		Assets
+		────────────────────────────────────────────────────────────────── */
 
 	/** Is the current admin request one of our pages? Returns the page slug or ''. */
 	public static function current_page() {
@@ -196,8 +202,8 @@ class DFLS_Admin {
 	}
 
 	/* ──────────────────────────────────────────────────────────────────
-	   The shell (shared with Pro)
-	   ────────────────────────────────────────────────────────────────── */
+		The shell (shared with Pro)
+		────────────────────────────────────────────────────────────────── */
 
 	/**
 	 * Open the branded screen: masthead, tab bar, body. Call shell_close()
@@ -254,14 +260,14 @@ class DFLS_Admin {
 			return;
 		}
 		$map = array(
-			'saved'       => array( 'ok', __( 'Settings saved.', 'dadsfam-login-security' ) ),
-			'preset'      => array( 'ok', __( 'Protection level updated.', 'dadsfam-login-security' ) ),
-			'cleared'     => array( 'ok', __( 'Activity log cleared.', 'dadsfam-login-security' ) ),
-			'unblocked'   => array( 'ok', __( 'Done — that IP can try again.', 'dadsfam-login-security' ) ),
+			'saved'         => array( 'ok', __( 'Settings saved.', 'dadsfam-login-security' ) ),
+			'preset'        => array( 'ok', __( 'Protection level updated.', 'dadsfam-login-security' ) ),
+			'cleared'       => array( 'ok', __( 'Activity log cleared.', 'dadsfam-login-security' ) ),
+			'unblocked'     => array( 'ok', __( 'Done — that IP can try again.', 'dadsfam-login-security' ) ),
 			'unblocked_all' => array( 'ok', __( 'Done — everyone can try again.', 'dadsfam-login-security' ) ),
-			'blocked'     => array( 'ok', __( 'Blocked. That IP can no longer reach the sign-in page.', 'dadsfam-login-security' ) ),
-			'allowed'     => array( 'ok', __( 'Done — your current IP can never be locked out.', 'dadsfam-login-security' ) ),
-			'allow_noip'  => array( 'err', __( 'Could not work out your IP address, so nothing was changed.', 'dadsfam-login-security' ) ),
+			'blocked'       => array( 'ok', __( 'Blocked. That IP can no longer reach the sign-in page.', 'dadsfam-login-security' ) ),
+			'allowed'       => array( 'ok', __( 'Done — your current IP can never be locked out.', 'dadsfam-login-security' ) ),
+			'allow_noip'    => array( 'err', __( 'Could not work out your IP address, so nothing was changed.', 'dadsfam-login-security' ) ),
 		);
 		/**
 		 * Filter the inline result messages so add-ons can add their own.
@@ -277,8 +283,8 @@ class DFLS_Admin {
 	}
 
 	/* ──────────────────────────────────────────────────────────────────
-	   Dashboard
-	   ────────────────────────────────────────────────────────────────── */
+		Dashboard
+		────────────────────────────────────────────────────────────────── */
 
 	public function render_dashboard() {
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -291,6 +297,7 @@ class DFLS_Admin {
 		self::shell_open( self::PARENT );
 
 		$this->hero( $stats, $locks );
+		DFLS_Admin_Brain::dashboard_strip();
 		$this->setup_steps( $stats );
 		$this->stat_tiles( $stats, count( $locks ) );
 
@@ -336,7 +343,7 @@ class DFLS_Admin {
 			$state    = 'risk';
 			$headline = __( 'Lockouts may hit the wrong people', 'dadsfam-login-security' );
 			$detail   = __( 'Your site is behind Cloudflare, but the plugin is reading Cloudflare’s address instead of the visitor’s. One bot could lock everyone out — including you. Fix it in Settings → “Where visitors’ addresses come from”.', 'dadsfam-login-security' );
-		} elseif ( $failed >= 25 || $active >= 3 ) {
+		} elseif ( $failed >= 25 || $active >= 3 || DFLS_Autopilot::level() >= 1 ) {
 			$state    = 'warn';
 			$headline = __( 'Bots are knocking — and being turned away', 'dadsfam-login-security' );
 			$detail   = sprintf(
@@ -363,7 +370,14 @@ class DFLS_Admin {
 		 * @param array $hero array( 'state', 'headline', 'detail' ).
 		 * @param array $ctx  array( 'stats', 'active' ).
 		 */
-		$hero = (array) apply_filters( 'dfls_protection_state', compact( 'state', 'headline', 'detail' ), array( 'stats' => $stats, 'active' => $active ) );
+		$hero     = (array) apply_filters(
+			'dfls_protection_state',
+			compact( 'state', 'headline', 'detail' ),
+			array(
+				'stats'  => $stats,
+				'active' => $active,
+			)
+		);
 		$state    = isset( $hero['state'] ) ? (string) $hero['state'] : 'safe';
 		$headline = isset( $hero['headline'] ) ? (string) $hero['headline'] : '';
 		$detail   = isset( $hero['detail'] ) ? (string) $hero['detail'] : '';
@@ -393,7 +407,7 @@ class DFLS_Admin {
 		 */
 		$facts = (array) apply_filters( 'dfls_hero_facts', $facts );
 
-		$meta = array(
+		$meta   = array(
 			'safe' => array( __( 'Protected', 'dadsfam-login-security' ), 'dashicons-shield-alt' ),
 			'warn' => array( __( 'Under attack, holding', 'dadsfam-login-security' ), 'dashicons-flag' ),
 			'risk' => array( __( 'Needs attention', 'dadsfam-login-security' ), 'dashicons-warning' ),
@@ -501,7 +515,14 @@ class DFLS_Admin {
 		 * @param array $steps
 		 * @param array $ctx   array( 'settings', 'stats' ).
 		 */
-		$steps = (array) apply_filters( 'dfls_setup_steps', $steps, array( 'settings' => $s, 'stats' => $stats ) );
+		$steps = (array) apply_filters(
+			'dfls_setup_steps',
+			$steps,
+			array(
+				'settings' => $s,
+				'stats'    => $stats,
+			)
+		);
 
 		$total = count( $steps );
 		$done  = 0;
@@ -800,7 +821,7 @@ class DFLS_Admin {
 		?>
 		<section class="dfls-card dfls-whatif">
 			<div class="dfls-card-head"><h2><span class="dashicons dashicons-editor-help"></span><?php esc_html_e( 'If something goes wrong', 'dadsfam-login-security' ); ?></h2></div>
-			<p class="dfls-muted"><?php esc_html_e( 'The four things people actually ask about, with the fix right here.', 'dadsfam-login-security' ); ?></p>
+			<p class="dfls-muted"><?php esc_html_e( 'The things people actually ask about, with the fix right here.', 'dadsfam-login-security' ); ?></p>
 			<div class="dfls-whatif-grid">
 				<?php foreach ( $cases as $c ) : ?>
 					<div class="dfls-whatif-item">
@@ -847,7 +868,12 @@ class DFLS_Admin {
 	 */
 	private function recent_events( $n = 8 ) {
 		$plugin = DFLS_Plugin::instance();
-		$rows   = $plugin->logger->query( array( 'per_page' => (int) $n * 4, 'paged' => 1 ) );
+		$rows   = $plugin->logger->query(
+			array(
+				'per_page' => (int) $n * 4,
+				'paged'    => 1,
+			)
+		);
 		$login  = array( DFLS_Logger::STATUS_FAILED, DFLS_Logger::STATUS_SUCCESS, DFLS_Logger::STATUS_LOCKOUT, DFLS_Logger::STATUS_BLOCKED );
 		$labels = $this->event_labels();
 		$now    = strtotime( current_time( 'mysql' ) );
@@ -887,12 +913,14 @@ class DFLS_Admin {
 			'passkey_removed'           => array( __( 'Passkey removed', 'dadsfam-login-security' ), 'slate' ),
 			'passkey_login'             => array( __( 'Signed in with passkey', 'dadsfam-login-security' ), 'safe' ),
 			'magic_login'               => array( __( 'Signed in with email link', 'dadsfam-login-security' ), 'safe' ),
+			'rescued'                   => array( __( 'Unlocked by email', 'dadsfam-login-security' ), 'safe' ),
+			'smart_check'               => array( __( 'Asked for an email code', 'dadsfam-login-security' ), 'blue' ),
 		);
 	}
 
 	/* ──────────────────────────────────────────────────────────────────
-	   Activity
-	   ────────────────────────────────────────────────────────────────── */
+		Activity
+		────────────────────────────────────────────────────────────────── */
 
 	public function render_activity() {
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -907,7 +935,12 @@ class DFLS_Admin {
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
 		$per_page = 25;
-		$args     = array( 'status' => $status, 'search' => $search, 'paged' => $paged, 'per_page' => $per_page );
+		$args     = array(
+			'status'   => $status,
+			'search'   => $search,
+			'paged'    => $paged,
+			'per_page' => $per_page,
+		);
 		$rows     = $plugin->logger->query( $args );
 		$total    = $plugin->logger->count( $args );
 		$pages    = max( 1, (int) ceil( $total / $per_page ) );
@@ -946,7 +979,15 @@ class DFLS_Admin {
 		echo '<div class="dfls-filterbar">';
 		echo '<div class="dfls-pills">';
 		foreach ( $filters as $val => $label ) {
-			$url = self::page_url( self::PAGE_ACTIVITY, array_filter( array( 'status' => $val, 's' => $search ) ) );
+			$url = self::page_url(
+				self::PAGE_ACTIVITY,
+				array_filter(
+					array(
+						'status' => $val,
+						's'      => $search,
+					)
+				)
+			);
 			echo '<a href="' . esc_url( $url ) . '" class="dfls-pill' . ( $status === $val ? ' is-active' : '' ) . '">' . esc_html( $label ) . '</a>';
 		}
 		echo '</div>';
@@ -964,11 +1005,12 @@ class DFLS_Admin {
 		echo '<th>' . esc_html__( 'Address', 'dadsfam-login-security' ) . '</th>';
 		echo '<th>' . esc_html__( 'Username tried', 'dadsfam-login-security' ) . '</th>';
 		echo '<th>' . esc_html__( 'Browser', 'dadsfam-login-security' ) . '</th>';
+		echo '<th>' . esc_html__( 'The Brain', 'dadsfam-login-security' ) . '</th>';
 		echo '<th class="dfls-th-actions"></th>';
 		echo '</tr></thead><tbody>';
 
 		if ( empty( $rows ) ) {
-			echo '<tr><td colspan="6"><div class="dfls-empty"><span class="dashicons dashicons-search"></span>' . esc_html__( 'Nothing matches. Try “Everything” or a different search.', 'dadsfam-login-security' ) . '</div></td></tr>';
+			echo '<tr><td colspan="7"><div class="dfls-empty"><span class="dashicons dashicons-search"></span>' . esc_html__( 'Nothing matches. Try “Everything” or a different search.', 'dadsfam-login-security' ) . '</div></td></tr>';
 		} else {
 			$bad = array( DFLS_Logger::STATUS_FAILED, DFLS_Logger::STATUS_LOCKOUT, DFLS_Logger::STATUS_BLOCKED );
 			foreach ( $rows as $r ) {
@@ -979,6 +1021,7 @@ class DFLS_Admin {
 				echo '<td><code>' . esc_html( $r->ip ) . '</code></td>';
 				echo '<td>' . esc_html( $r->username ) . '</td>';
 				echo '<td class="dfls-td-ua" title="' . esc_attr( $r->user_agent ) . '">' . esc_html( $this->short_ua( $r->user_agent ) ) . '</td>';
+				echo '<td class="dfls-td-brain">' . DFLS_Admin_Brain::verdict_cell( $r ) . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
 				echo '<td class="dfls-td-actions">';
 				if ( $r->ip && in_array( $r->status, $bad, true ) && ! DFLS_Plugin::is_blacklisted( $r->ip ) && ! DFLS_Plugin::is_whitelisted( $r->ip ) ) {
 					echo $this->deny_button( $r->ip ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
@@ -993,7 +1036,15 @@ class DFLS_Admin {
 			echo '<div class="dfls-pagination">';
 			echo paginate_links( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 				array(
-					'base'      => add_query_arg( array( 'page' => self::PAGE_ACTIVITY, 'status' => $status ? $status : false, 's' => $search ? $search : false, 'paged' => '%#%' ), admin_url( 'admin.php' ) ),
+					'base'      => add_query_arg(
+						array(
+							'page'   => self::PAGE_ACTIVITY,
+							'status' => $status ? $status : false,
+							's'      => $search ? $search : false,
+							'paged'  => '%#%',
+						),
+						admin_url( 'admin.php' )
+					),
 					'format'    => '',
 					'current'   => $paged,
 					'total'     => $pages,
@@ -1015,15 +1066,35 @@ class DFLS_Admin {
 			return '—';
 		}
 		$browser = __( 'Unknown browser', 'dadsfam-login-security' );
-		$pairs   = array( 'Edg/' => 'Edge', 'OPR/' => 'Opera', 'Firefox/' => 'Firefox', 'Chrome/' => 'Chrome', 'Safari/' => 'Safari', 'curl' => 'curl', 'python' => 'Python script', 'Go-http' => 'Go script', 'WordPress/' => 'WordPress', 'MSIE' => 'Internet Explorer', 'Trident' => 'Internet Explorer' );
+		$pairs   = array(
+			'Edg/'       => 'Edge',
+			'OPR/'       => 'Opera',
+			'Firefox/'   => 'Firefox',
+			'Chrome/'    => 'Chrome',
+			'Safari/'    => 'Safari',
+			'curl'       => 'curl',
+			'python'     => 'Python script',
+			'Go-http'    => 'Go script',
+			'WordPress/' => 'WordPress',
+			'MSIE'       => 'Internet Explorer',
+			'Trident'    => 'Internet Explorer',
+		);
 		foreach ( $pairs as $needle => $name ) {
 			if ( false !== stripos( $ua, $needle ) ) {
 				$browser = $name;
 				break;
 			}
 		}
-		$os    = '';
-		$oses  = array( 'Windows' => 'Windows', 'Android' => 'Android', 'iPhone' => 'iPhone', 'iPad' => 'iPad', 'Mac OS' => 'Mac', 'CrOS' => 'ChromeOS', 'Linux' => 'Linux' );
+		$os   = '';
+		$oses = array(
+			'Windows' => 'Windows',
+			'Android' => 'Android',
+			'iPhone'  => 'iPhone',
+			'iPad'    => 'iPad',
+			'Mac OS'  => 'Mac',
+			'CrOS'    => 'ChromeOS',
+			'Linux'   => 'Linux',
+		);
 		foreach ( $oses as $needle => $name ) {
 			if ( false !== stripos( $ua, $needle ) ) {
 				$os = $name;
@@ -1034,8 +1105,8 @@ class DFLS_Admin {
 	}
 
 	/* ──────────────────────────────────────────────────────────────────
-	   Settings
-	   ────────────────────────────────────────────────────────────────── */
+		Settings
+		────────────────────────────────────────────────────────────────── */
 
 	public function render_settings() {
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -1155,6 +1226,8 @@ class DFLS_Admin {
 		echo '</div>';
 		echo '</section>';
 
+		DFLS_Admin_Brain::settings_card( $s );
+
 		// ── Alerts ──
 		echo '<section class="dfls-card" id="alerts">';
 		echo '<div class="dfls-card-head"><h2><span class="dashicons dashicons-email-alt"></span>' . esc_html__( 'Emails', 'dadsfam-login-security' ) . '</h2></div>';
@@ -1224,8 +1297,8 @@ class DFLS_Admin {
 	}
 
 	/* ──────────────────────────────────────────────────────────────────
-	   Action handlers
-	   ────────────────────────────────────────────────────────────────── */
+		Action handlers
+		────────────────────────────────────────────────────────────────── */
 
 	private function guard( $nonce_action ) {
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -1254,7 +1327,7 @@ class DFLS_Admin {
 			$out = array_merge( $out, $presets[ $pick ]['values'] );
 		}
 
-		foreach ( array( 'generic_errors', 'honeypot', 'block_user_enum', 'disable_xmlrpc', 'disable_pingback', 'notify_admin', 'notify_new_login', 'block_bad_usernames' ) as $flag ) {
+		foreach ( array( 'generic_errors', 'honeypot', 'block_user_enum', 'disable_xmlrpc', 'disable_pingback', 'notify_admin', 'notify_new_login', 'block_bad_usernames', 'brain_enabled', 'trusted_browsers', 'brain_act', 'autopilot', 'rescue_email', 'self_repair' ) as $flag ) {
 			$out[ $flag ] = empty( $in[ $flag ] ) ? 0 : 1;
 		}
 
@@ -1330,18 +1403,16 @@ class DFLS_Admin {
 	public function handle_export_log() {
 		$this->guard( 'dfls_export_log' );
 
-		global $wpdb;
-		$table = $wpdb->prefix . 'dfls_log';
-		$rows  = $wpdb->get_results( "SELECT log_time, status, username, ip, user_agent FROM {$table} ORDER BY log_time DESC LIMIT 50000" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
+		$rows = DFLS_Plugin::instance()->logger->export_rows();
 
 		nocache_headers();
 		header( 'Content-Type: text/csv; charset=utf-8' );
 		header( 'Content-Disposition: attachment; filename=login-activity-' . gmdate( 'Y-m-d' ) . '.csv' );
 
 		$out = fopen( 'php://output', 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
-		fputcsv( $out, array( 'Time', 'Status', 'Username', 'IP', 'User agent' ) );
+		fputcsv( $out, array( 'Time', 'Status', 'Username', 'IP', 'User agent', 'Brain score', 'Signals' ), ',', '"', '' );
 		foreach ( (array) $rows as $r ) {
-			fputcsv( $out, array( $r->log_time, $r->status, $r->username, $r->ip, $r->user_agent ) );
+			fputcsv( $out, array( $r->log_time, $r->status, $r->username, $r->ip, $r->user_agent, $r->score, $r->signals ), ',', '"', '' );
 		}
 		fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 		exit;
@@ -1359,6 +1430,7 @@ class DFLS_Admin {
 	public function handle_unblock_all() {
 		$this->guard( 'dfls_unblock_all' );
 		DFLS_Plugin::instance()->protection->clear_all();
+		DFLS_Autopilot::lift_all();
 		$this->redirect_back( self::PARENT, 'unblocked_all' );
 	}
 
@@ -1445,8 +1517,8 @@ class DFLS_Admin {
 	}
 
 	/* ──────────────────────────────────────────────────────────────────
-	   Notices
-	   ────────────────────────────────────────────────────────────────── */
+		Notices
+		────────────────────────────────────────────────────────────────── */
 
 	public function notices() {
 		if ( '' === self::current_page() ) {
@@ -1468,8 +1540,8 @@ class DFLS_Admin {
 	}
 
 	/* ──────────────────────────────────────────────────────────────────
-	   WordPress dashboard widget
-	   ────────────────────────────────────────────────────────────────── */
+		WordPress dashboard widget
+		────────────────────────────────────────────────────────────────── */
 
 	public function dashboard_widget() {
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -1489,7 +1561,7 @@ class DFLS_Admin {
 		if ( DFLS_Protection::disabled() ) {
 			$dot  = '#b3261e';
 			$line = __( 'Lockouts are switched off in wp-config.php.', 'dadsfam-login-security' );
-		} elseif ( $failed >= 25 || $active >= 3 ) {
+		} elseif ( $failed >= 25 || $active >= 3 || DFLS_Autopilot::level() >= 1 ) {
 			$dot  = '#a4620a';
 			$line = __( 'Bots are knocking and being turned away.', 'dadsfam-login-security' );
 		}
