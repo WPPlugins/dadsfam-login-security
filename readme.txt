@@ -4,7 +4,7 @@ Tags: login, security, brute force, lockout, limit login attempts
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.0.0
+Stable tag: 2.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,7 +18,15 @@ Most login plugins count wrong passwords and lock out whoever hits the number. T
 
 = The Brain (free, and it never phones home) =
 
+* **Ask the Brain.** Type a question the way you would ask a person — "is my site safe?", "why can't Sarah sign in?", then "unlock her"; "how many attacks this month?", then "and last month?" — and it answers from your own site's data with the numbers, a small chart and the fix as one button. It forgives typos, understands Afrikaans as well as English, explains every feature, and lives on your dashboard and the WordPress dashboard. Its own language engine runs on your site; nothing is sent to an AI service.
+* **Lost phone? One sentence.** "Who is signed in right now?" or "sign Sarah out of every device".
+* **A heat-map of when attacks come**, and a diary of everything the Brain did by itself.
+* **The Brain's weekly letter** (optional): its plain-English story of the week, emailed every Monday.
 * **It learns your real people.** Every correct password teaches it what a real sign-in on your site looks like. Every attempt on a username that does not exist teaches it what a bot looks like. It only learns from facts, never from its own guesses.
+* **It checks its own work.** When a real person it had doubted signs in, it notes the mistake; twice in a month and it demands more certainty before it acts.
+* **It learns which usernames only bots use.** Once several different addresses try a name nobody on your site has, one try is enough to lock them out — never on a network your people use.
+* **It learns from DadsFam AntiSpam.** An address caught spamming your forms is treated with suspicion if it then tries to sign in.
+* **It shows which real accounts are being guessed**, and tells the week's story in plain English.
 * **A browser that has signed in before is never locked out by its address.** Its typos do not count, even on a shared connection that is being attacked. (After a generous number of misses the normal rules apply again, in case a laptop is stolen.)
 * **Obvious bots are locked out on the first try** — but only when it is almost certain and two hard clues agree, like a script with no browser posting straight at the form. A real browser cannot trip it.
 * **Every attempt is explained in plain words:** "97% bot: posted straight at the sign-in form without opening it, no language setting."
@@ -74,7 +82,7 @@ Either way, thanks for using something I built. — Zak, DadsFam
 
 = Does the Brain send my data to an AI company? =
 
-No. It is not a connection to ChatGPT, Claude or anything else. It is a small learning engine written into the plugin, and it runs on your own server. Nothing leaves your site.
+No. It is not a connection to ChatGPT, Claude or anything else. It is a small learning engine written into the plugin, and it runs on your own server. Ask the Brain works the same way: it understands your question with its own language engine and answers from your site's data. Nothing leaves your site.
 
 = Will this lock me out of my own site? =
 
@@ -102,8 +110,24 @@ Only apps that still use XML-RPC, such as the old WordPress mobile app or some r
 2. The Brain: what it decided and why, the clues it weighs, the Autopilot and self-repair.
 3. The activity log with the Brain's verdict on every attempt.
 4. Settings, with the Brain's switches and plain-English explanations.
+5. Ask the Brain: plain-English questions, answered from your own site with numbers, a chart and the fix as one button.
+6. The Brain on the WordPress dashboard: ask a question without leaving it.
 
 == Changelog ==
+
+= 2.2.0 =
+* New: Ask the Brain is on your Login Security dashboard and on the WordPress dashboard too.
+* New: it holds a real conversation — forgives typos, understands Afrikaans, remembers what you were talking about ("unlock her", "and last month?").
+* New: answers with numbers, the trend and a small chart; the last attack, when attacks come, which usernames bots try, your own IP; plain-English explanations of every feature and how-tos with a button.
+* New: "who is signed in right now?" and "sign Sarah out of every device" for lost or stolen phones.
+* New: a heat-map of when attacks come, the Brain's diary, and an optional weekly letter by email.
+
+= 2.1.0 =
+* New: Ask the Brain. Ask in plain English and it answers from your site's own data, with the fix as one button. It runs on your site; nothing is sent to an AI service.
+* New: it checks its own work and demands more certainty after doubting a real person, easing back after a clean month.
+* New: it learns which usernames only bots use and locks them out on the first try (never on your people's networks).
+* New: it learns from DadsFam AntiSpam, shows which accounts are being guessed, and tells the week's story in plain English.
+* Fix: bots stopped by a CAPTCHA were never shown, so an attacked site could look quiet. They are now counted, never as a strike.
 
 = 2.0.0 =
 * New: the Brain. The plugin learns, on your site only, who your real people are and how bots behave, and explains every attempt in plain words.
@@ -126,23 +150,15 @@ Only apps that still use XML-RPC, such as the old WordPress mobile app or some r
 * Fixed: cleared every WordPress.org Plugin Check violation — six request values read without sanitising, a discouraged text-domain call, and a set of table-name and nonce false positives now carry the justification the checker needs. Zero violations.
 * Fixed: a CAPTCHA refusal raised by another plugin was counted as a failed password. A visitor turned away by a bot check a few times was then locked out here as well — two plugins compounding one problem. Any error whose code mentions a CAPTCHA is now ignored when counting failed attempts, whichever plugin raised it. Wrong passwords still count exactly as before.
 
-= 1.6.0 =
-* New: the whole admin screen has been rebuilt in the DadsFam house style — one calm, tabbed screen (Dashboard · Activity · Settings) that leads with what is true right now and what to do about it, in plain English. Protection status at a glance, a “finish locking things down” checklist that disappears once you're done, big tap-tiles, and an “if something goes wrong” panel with the fix written right there.
-* New: “Never lock me out” — one click puts your own address on the allow list, from the dashboard or the checklist.
-* New: instant lockout for bot usernames. Anyone trying “admin”, “root”, “test” and friends when no such account exists is a bot; they're locked out on the first try instead of the fifth. Real accounts with those names are never affected. The list is editable.
-* New: protection levels. Pick Relaxed, Balanced (recommended) or Strict instead of juggling five numbers — the numbers are still there for people who want them.
-* New: Cloudflare and proxy support. Behind Cloudflare, every visitor used to look like the same address, so one bot could lock out your whole site. Choose “Cloudflare” or “Another proxy” under Settings → Where visitors' addresses come from; forwarded headers are only ever trusted when the request genuinely came from the proxy, so nobody can fake their address. The dashboard warns you if it spots Cloudflare and the setting is still on “plain hosting”.
-* New: a recovery valve for the free plugin. Add `define( 'DFLS_DISABLE_LOCKOUTS', true );` to wp-config.php and every lockout is switched off until you remove it. The dashboard shows a red warning while it is in place.
-* New: “Let everyone back in” clears every active lockout at once; “Block for good” on any row moves an address to the deny list.
-* New: the activity log shows “Chrome on Windows” instead of a 200-character user agent, filters with pills, and lets you block an attacker straight from the row.
-* Improved: locked-out addresses hammering a real account no longer cost a password-hash check per attempt — the lockout is now applied before the (deliberately slow) password comparison.
-* Improved: dashboard statistics come from one query instead of five, and are memoised per request.
-* Improved: the live dashboard pauses when the tab is hidden and refreshes the moment you come back.
-* Changed: minimum WordPress version is now 6.0. Tested up to 7.0.
-
 Older versions are listed in changelog.txt.
 
 == Upgrade Notice ==
+= 2.2.0 =
+Ask the Brain everywhere: on your dashboards, typo-proof, English and Afrikaans, with memory, numbers and charts. Plus a heat-map, a diary and an optional weekly letter.
+
+
+= 2.1.0 =
+Ask the Brain in plain English, a Brain that checks its own work and learns bot usernames by itself, and bots stopped by a CAPTCHA now shown. Everything stays on your site.
 
 = 2.0.0 =
 Important fix: simply opening the sign-in page no longer counts as a wrong password. Adds the self-learning Brain, Autopilot, unlock by email and self-repair. Everything stays on your site.

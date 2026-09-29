@@ -41,6 +41,9 @@ class DFLS_Brain {
 	const OPT_NETS   = 'dfls_brain_nets';
 	const OPT_STATS  = 'dfls_brain_stats';
 	const OPT_SEEDED = 'dfls_brain_seeded';
+	const OPT_TUNING = 'dfls_brain_tuning';
+	const OPT_NAMES  = 'dfls_brain_names';
+	const OPT_SPAM   = 'dfls_brain_spam_ips';
 	const META       = 'dfls_profile';
 	const COOKIE     = 'dfls_tb';
 
@@ -66,7 +69,7 @@ class DFLS_Brain {
 	const HARD = array( 'ua_empty', 'ua_script', 'ua_headless', 'no_cookie', 'no_test_cookie', 'no_lang', 'http10', 'sprayer' );
 
 	/** Circumstantial bot signals. */
-	const MEDIUM = array( 'xmlrpc', 'fast', 'no_ref', 'ref_away', 'ua_ancient', 'ua_wp', 'swarm', 'repeat_offender', 'captcha_low' );
+	const MEDIUM = array( 'xmlrpc', 'fast', 'no_ref', 'ref_away', 'ua_ancient', 'ua_wp', 'swarm', 'repeat_offender', 'captcha_low', 'spam_source' );
 
 	/** Signs of a real person that a bot cannot fake. */
 	const PERSON = array( 'known_browser', 'seen_browser', 'known_net', 'known_wide', 'captcha_ok' );
@@ -132,6 +135,7 @@ class DFLS_Brain {
 			'repeat_offender' => array( 0.5, 8 ),
 			'new_net'         => array( 1, 2 ),
 			'captcha_low'     => array( 1, 5 ),
+			'spam_source'     => array( 0.5, 6 ),
 			'known_browser'   => array( 25, 0.2 ),
 			'seen_browser'    => array( 6, 1 ),
 			'known_net'       => array( 8, 1 ),
@@ -189,6 +193,7 @@ class DFLS_Brain {
 			'repeat_offender' => __( 'this address was locked out or blocked this week', 'dadsfam-login-security' ),
 			'new_net'         => __( 'a network none of your people use', 'dadsfam-login-security' ),
 			'captcha_low'     => __( 'the human check thought it looked robotic', 'dadsfam-login-security' ),
+			'spam_source'     => __( 'this address sent spam to your forms (caught by DadsFam AntiSpam)', 'dadsfam-login-security' ),
 			'known_browser'   => __( 'a browser that has signed in to this account before', 'dadsfam-login-security' ),
 			'seen_browser'    => __( 'a browser that has signed in here before', 'dadsfam-login-security' ),
 			'known_net'       => __( 'a network your real people sign in from', 'dadsfam-login-security' ),
@@ -335,6 +340,8 @@ class DFLS_Brain {
 			}
 		}
 		self::save_model( $m );
+		self::tidy_names();
+		self::relax();
 	}
 
 	/**
@@ -676,6 +683,9 @@ class DFLS_Brain {
 		if ( $cu > 0 ) {
 			$t[] = ( $target_uid > 0 && $cu === (int) $target_uid ) ? 'known_browser' : 'seen_browser';
 		}
+		if ( 'success' !== $context && self::is_spam_source( $ip ) ) {
+			$t[] = 'spam_source';
+		}
 		if ( 'fail' === $context ) {
 			$t = array_merge( $t, self::history_tokens( $ip, (string) $username ) );
 		}
@@ -726,6 +736,7 @@ class DFLS_Brain {
 
 		$out['tokens'] = $tokens;
 		$out['score']  = $score['p'];
+		self::bump( 'judged' );
 
 		if ( 'a' === $out['label'] ) {
 			self::learn( $tokens, 'a' );
@@ -748,10 +759,10 @@ class DFLS_Brain {
 
 		if ( self::acting() && ! $bot_user && ! in_array( 'known_net', $tokens, true ) && ! in_array( 'seen_browser', $tokens, true ) ) {
 			$hard = count( array_intersect( $tokens, self::HARD ) );
-			if ( $score['p'] >= self::SURE && $hard >= 2 ) {
+			if ( $score['p'] >= self::sure_line() && $hard >= 2 ) {
 				$out['instant'] = true;
 				self::bump( 'sure' );
-			} elseif ( $score['p'] >= self::LIKELY && $hard >= 1 ) {
+			} elseif ( $score['p'] >= self::likely_line() && $hard >= 1 ) {
 				$out['weight'] = 2;
 				self::bump( 'likely' );
 			}
@@ -844,9 +855,19 @@ class DFLS_Brain {
 		if ( $unusual ) {
 			$reasons[] = __( 'a browser and a network this person has never signed in from', 'dadsfam-login-security' );
 		}
-		if ( $score['p'] >= self::LIKELY && ! in_array( 'known_browser', $tokens, true ) ) {
+		if ( $score['p'] >= self::likely_line() && ! in_array( 'known_browser', $tokens, true ) ) {
 			$unusual   = true;
 			$reasons[] = __( 'the request looks automated', 'dadsfam-login-security' );
+		}
+		$guess = self::recent_guesses( $user, $ip );
+		if ( ! in_array( 'known_browser', $tokens, true ) && $guess['tries'] >= 5 && $guess['ips'] >= 3 ) {
+			$unusual   = true;
+			$reasons[] = sprintf(
+				/* translators: 1: tries, 2: addresses. */
+				__( 'someone has been guessing this account’s password today (%1$s tries from %2$s addresses)', 'dadsfam-login-security' ),
+				number_format_i18n( $guess['tries'] ),
+				number_format_i18n( $guess['ips'] )
+			);
 		}
 		return array(
 			'unusual' => $unusual,
@@ -869,7 +890,7 @@ class DFLS_Brain {
 		$since = gmdate( 'Y-m-d H:i:s', strtotime( current_time( 'mysql' ) ) - ( 30 * MINUTE_IN_SECONDS ) );
 		$rows  = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table.
 			$wpdb->prepare(
-				"SELECT id, signals FROM {$wpdb->prefix}dfls_log WHERE ip = %s AND status = 'failed' AND label = '' AND log_time >= %s AND ( username = %s OR username = %s ) ORDER BY id DESC LIMIT 10",
+				"SELECT id, signals, score FROM {$wpdb->prefix}dfls_log WHERE ip = %s AND status = 'failed' AND label = '' AND log_time >= %s AND ( username = %s OR username = %s ) ORDER BY id DESC LIMIT 10",
 				$ip,
 				$since,
 				$user->user_login,
@@ -879,6 +900,10 @@ class DFLS_Brain {
 		foreach ( (array) $rows as $r ) {
 			if ( '' !== (string) $r->signals ) {
 				self::learn( explode( ',', (string) $r->signals ), 'h', false );
+			}
+			self::bump( 'forgiven' );
+			if ( null !== $r->score && '' !== $r->score && (int) $r->score >= self::likely_line() ) {
+				self::false_alarm( (int) $r->score );
 			}
 			$wpdb->update( $wpdb->prefix . 'dfls_log', array( 'label' => 'h' ), array( 'id' => (int) $r->id ), array( '%s' ), array( '%d' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table.
 		}
@@ -1237,11 +1262,11 @@ class DFLS_Brain {
 			return array( 'none', '' );
 		}
 		$p = (int) $p;
-		if ( $p >= self::SURE ) {
+		if ( $p >= self::sure_line() ) {
 			/* translators: %d: percent. */
 			return array( 'bot', sprintf( __( '%d%% bot', 'dadsfam-login-security' ), $p ) );
 		}
-		if ( $p >= self::LIKELY ) {
+		if ( $p >= self::likely_line() ) {
 			return array( 'likely', __( 'Probably a bot', 'dadsfam-login-security' ) );
 		}
 		if ( $p >= 40 ) {
@@ -1268,10 +1293,14 @@ class DFLS_Brain {
 			if ( preg_match( '/^(form|woo|rest|other|email_login|h[0-7]|ua:.*)$/', $t ) || ( 'new_net' === $t && $w < 0 ) ) {
 				continue; // Background detail, not a reason a person would recognise.
 			}
+			$say = self::describe( $t );
+			if ( $say === $t ) {
+				continue; // Never show a raw code.
+			}
 			if ( $w >= 0.7 && count( $bot ) < 3 ) {
-				$bot[] = self::describe( $t );
+				$bot[] = $say;
 			} elseif ( $w <= -0.7 ) {
-				$human[] = self::describe( $t );
+				$human[] = $say;
 			}
 		}
 		$human           = array_slice( $human, 0, 2 );
@@ -1474,11 +1503,725 @@ class DFLS_Brain {
 	public static function reset( $forget_people = false ) {
 		delete_option( self::OPT_MODEL );
 		delete_option( self::OPT_STATS );
+		delete_option( self::OPT_TUNING );
+		delete_option( self::OPT_NAMES );
+		delete_transient( 'dfls_rhythm' );
 		self::$model = null;
 		if ( $forget_people ) {
 			delete_option( self::OPT_NETS );
 			delete_metadata( 'user', 0, self::META, '', true );
 			self::$cookie_uid = null;
 		}
+	}
+
+	/* ──────────────────────────────────────────────────────────────────
+		It checks its own work (self-calibration)
+		────────────────────────────────────────────────────────────────── */
+
+	/** @return array The Brain's own lines, and the mistakes behind them. */
+	public static function tuning() {
+		$t = get_option( self::OPT_TUNING, array() );
+		$t = is_array( $t ) ? $t : array();
+		return wp_parse_args(
+			$t,
+			array(
+				'likely'  => self::LIKELY,
+				'sure'    => self::SURE,
+				'alarms'  => array(),
+				'changed' => 0,
+			)
+		);
+	}
+
+	/** Percent at or above which it counts an attempt double. */
+	public static function likely_line() {
+		$t = self::tuning();
+		return max( self::LIKELY, min( 95, (int) $t['likely'] ) );
+	}
+
+	/** Percent at or above which it may lock out on the first try. */
+	public static function sure_line() {
+		$t = self::tuning();
+		return max( self::SURE, min( 99, (int) $t['sure'] ) );
+	}
+
+	/**
+	 * A real person had been judged "probably a bot" (they signed in right
+	 * after). Twice in a month, and it demands more certainty before acting.
+	 *
+	 * @param int $score What it had said.
+	 */
+	private static function false_alarm( $score ) {
+		$t             = self::tuning();
+		$now           = time();
+		$old           = array( (int) $t['likely'], (int) $t['sure'] );
+		$t['alarms'][] = $now;
+		$t['alarms']   = array_values(
+			array_filter(
+				array_map( 'intval', (array) $t['alarms'] ),
+				function ( $x ) use ( $now ) {
+					return $x > $now - ( 30 * DAY_IN_SECONDS );
+				}
+			)
+		);
+		if ( $score >= self::sure_line() ) {
+			$t['sure'] = min( 99, (int) $t['sure'] + 1 );
+		}
+		if ( count( $t['alarms'] ) >= 2 ) {
+			$t['likely'] = min( 95, (int) $t['likely'] + 3 );
+			$t['alarms'] = array();
+		}
+		self::bump( 'false_alarms' );
+		if ( array( (int) $t['likely'], (int) $t['sure'] ) !== $old ) {
+			$t['changed'] = $now;
+			DFLS_Doctor::note(
+				sprintf(
+					/* translators: 1: new percent, 2: old percent. */
+					__( 'The Brain checked its own work and found it had doubted a real person, so it now needs to be %1$s%% sure before it acts (it was %2$s%%).', 'dadsfam-login-security' ),
+					number_format_i18n( min( 95, max( self::LIKELY, (int) $t['likely'] ) ) ),
+					number_format_i18n( $old[0] )
+				)
+			);
+		}
+		update_option( self::OPT_TUNING, $t, false );
+	}
+
+	/** Daily: after a clean month, ease back towards the normal lines. */
+	private static function relax() {
+		$t = self::tuning();
+		if ( empty( $t['changed'] ) || (int) $t['changed'] > time() - ( 30 * DAY_IN_SECONDS ) || ! empty( $t['alarms'] ) ) {
+			return;
+		}
+		$t['likely'] = max( self::LIKELY, (int) $t['likely'] - 1 );
+		$t['sure']   = max( self::SURE, (int) $t['sure'] - 1 );
+		if ( self::LIKELY === $t['likely'] && self::SURE === $t['sure'] ) {
+			$t['changed'] = 0;
+		}
+		update_option( self::OPT_TUNING, $t, false );
+	}
+
+	/** Its own report card, in one sentence. */
+	public static function self_check() {
+		$s      = self::stats();
+		$judged = (int) ( isset( $s['judged'] ) ? $s['judged'] : 0 );
+		$wrong  = (int) ( isset( $s['false_alarms'] ) ? $s['false_alarms'] : 0 );
+		$line   = self::likely_line();
+		if ( 0 === $judged ) {
+			$sentence = __( 'I check my own work: no wrong password has needed judging yet.', 'dadsfam-login-security' );
+		} elseif ( 0 === $wrong ) {
+			$sentence = sprintf(
+				/* translators: %s: number of attempts. */
+				_n( 'I check my own work: of %s wrong password I judged, I never mistook a real person for a bot.', 'I check my own work: of %s wrong passwords I judged, I never mistook a real person for a bot.', $judged, 'dadsfam-login-security' ),
+				number_format_i18n( $judged )
+			);
+		} else {
+			$sentence = sprintf(
+				/* translators: 1: mistakes, 2: attempts, 3: percent. */
+				__( 'I check my own work: I doubted a real person %1$s times out of %2$s, so I now need to be %3$s%% sure before I act.', 'dadsfam-login-security' ),
+				number_format_i18n( $wrong ),
+				number_format_i18n( $judged ),
+				number_format_i18n( $line )
+			);
+		}
+		return array(
+			'judged'       => $judged,
+			'false_alarms' => $wrong,
+			'likely'       => $line,
+			'sure'         => self::sure_line(),
+			'sentence'     => $sentence,
+		);
+	}
+
+	/* ──────────────────────────────────────────────────────────────────
+		Usernames it works out only bots use
+		────────────────────────────────────────────────────────────────── */
+
+	/**
+	 * A username that does not exist was tried. Once four different
+	 * addresses have tried it six times, only bots use it.
+	 *
+	 * @param string $username Username.
+	 * @param string $ip       Address.
+	 */
+	public static function note_unknown_name( $username, $ip ) {
+		if ( ! self::enabled() ) {
+			return;
+		}
+		$name = strtolower( trim( (string) $username ) );
+		if ( '' === $name || strlen( $name ) > 60 ) {
+			return;
+		}
+		$all = get_option( self::OPT_NAMES, array() );
+		$all = is_array( $all ) ? $all : array();
+		$now = time();
+		$row = isset( $all[ $name ] ) && is_array( $all[ $name ] ) ? $all[ $name ] : array(
+			'n'       => 0,
+			'ips'     => array(),
+			'first'   => $now,
+			'last'    => 0,
+			'learned' => 0,
+		);
+		++$row['n'];
+		$row['last'] = $now;
+		if ( count( $row['ips'] ) < 12 ) {
+			$row['ips'][ substr( md5( (string) $ip ), 0, 8 ) ] = 1;
+		}
+		$fresh = false;
+		if ( empty( $row['learned'] ) && $row['n'] >= 6 && count( $row['ips'] ) >= 4 && ! self::name_is_risky( $name ) ) {
+			$row['learned'] = $now;
+			$fresh          = true;
+		}
+		$all[ $name ] = $row;
+		if ( count( $all ) > 400 ) {
+			uasort(
+				$all,
+				function ( $x, $y ) {
+					return (int) $y['last'] <=> (int) $x['last'];
+				}
+			);
+			$all = array_slice( $all, 0, 300, true );
+		}
+		update_option( self::OPT_NAMES, $all, false );
+		if ( $fresh ) {
+			DFLS_Doctor::note(
+				sprintf(
+					/* translators: 1: username, 2: number of addresses. */
+					__( 'Worked out that only bots use the username “%1$s”: %2$s different addresses tried it and nobody here has it. From now on one try is enough to lock them out.', 'dadsfam-login-security' ),
+					$name,
+					number_format_i18n( count( $row['ips'] ) )
+				)
+			);
+		}
+	}
+
+	/**
+	 * Never learn a name one of your people might mistype into.
+	 *
+	 * @param string $name Username.
+	 * @return bool
+	 */
+	private static function name_is_risky( $name ) {
+		if ( self::user_for( $name ) ) {
+			return true;
+		}
+		$host = strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+		$host = preg_replace( '/^www\./', '', $host );
+		if ( '' !== $host && false !== strpos( $name, '@' ) && substr( $name, -strlen( $host ) ) === $host ) {
+			return true; // Someone at your own domain.
+		}
+		$near = get_users(
+			array(
+				'search'         => '*' . $name . '*',
+				'search_columns' => array( 'user_login', 'user_email', 'user_nicename', 'display_name' ),
+				'number'         => 1,
+				'fields'         => 'ID',
+			)
+		);
+		return ! empty( $near );
+	}
+
+	/**
+	 * @param string $username Username.
+	 * @return bool Whether it has learned that only bots use it.
+	 */
+	public static function is_learned_name( $username ) {
+		$name = strtolower( trim( (string) $username ) );
+		$all  = get_option( self::OPT_NAMES, array() );
+		return '' !== $name && is_array( $all ) && ! empty( $all[ $name ]['learned'] ) && (int) $all[ $name ]['last'] > time() - ( 90 * DAY_IN_SECONDS );
+	}
+
+	/** @return array name => row, for the names it has learned. */
+	public static function learned_names() {
+		$all = get_option( self::OPT_NAMES, array() );
+		$out = array();
+		foreach ( is_array( $all ) ? $all : array() as $name => $row ) {
+			if ( ! empty( $row['learned'] ) && (int) $row['last'] > time() - ( 90 * DAY_IN_SECONDS ) ) {
+				$out[ $name ] = $row;
+			}
+		}
+		uasort(
+			$out,
+			function ( $x, $y ) {
+				return (int) $y['n'] <=> (int) $x['n'];
+			}
+		);
+		return $out;
+	}
+
+	/** Forget names nobody has tried for two months. */
+	private static function tidy_names() {
+		$all = get_option( self::OPT_NAMES, array() );
+		if ( ! is_array( $all ) || empty( $all ) ) {
+			return;
+		}
+		$cut = time() - ( 60 * DAY_IN_SECONDS );
+		foreach ( $all as $name => $row ) {
+			if ( (int) $row['last'] < $cut ) {
+				unset( $all[ $name ] );
+			}
+		}
+		update_option( self::OPT_NAMES, $all, false );
+	}
+
+	/* ──────────────────────────────────────────────────────────────────
+		What DadsFam AntiSpam caught (when both are installed)
+		────────────────────────────────────────────────────────────────── */
+
+	/**
+	 * DadsFam AntiSpam blocked a form submission: remember the sender for
+	 * two weeks. A spammer's address that then tries to sign in is suspicious.
+	 *
+	 * @param int   $log_id AntiSpam log row.
+	 * @param array $data   What AntiSpam recorded.
+	 */
+	public static function note_spam_source( $log_id = 0, $data = array() ) {
+		if ( ! self::enabled() || ! is_array( $data ) ) {
+			return;
+		}
+		$ip = isset( $data['ip_address'] ) ? (string) $data['ip_address'] : ( isset( $data['ip'] ) ? (string) $data['ip'] : '' );
+		if ( '' === $ip || ! filter_var( $ip, FILTER_VALIDATE_IP ) ) {
+			return;
+		}
+		$all = get_option( self::OPT_SPAM, array() );
+		$all = is_array( $all ) ? $all : array();
+		$now = time();
+		if ( isset( $all[ $ip ] ) && $now - (int) $all[ $ip ] < HOUR_IN_SECONDS ) {
+			return; // Already known; no need to write again.
+		}
+		$all[ $ip ] = $now;
+		foreach ( $all as $k => $when ) {
+			if ( (int) $when < $now - ( 14 * DAY_IN_SECONDS ) ) {
+				unset( $all[ $k ] );
+			}
+		}
+		if ( count( $all ) > 2000 ) {
+			arsort( $all );
+			$all = array_slice( $all, 0, 1500, true );
+		}
+		update_option( self::OPT_SPAM, $all, false );
+	}
+
+	/**
+	 * @param string $ip Address.
+	 * @return bool Caught sending spam in the last two weeks.
+	 */
+	public static function is_spam_source( $ip ) {
+		static $all = null;
+		if ( null === $all ) {
+			$all = get_option( self::OPT_SPAM, array() );
+			$all = is_array( $all ) ? $all : array();
+		}
+		return '' !== (string) $ip && isset( $all[ $ip ] ) && (int) $all[ $ip ] > time() - ( 14 * DAY_IN_SECONDS );
+	}
+
+	/** @return int Spam addresses known from DadsFam AntiSpam. */
+	public static function spam_count() {
+		$all = get_option( self::OPT_SPAM, array() );
+		return is_array( $all ) ? count( $all ) : 0;
+	}
+
+	/* ──────────────────────────────────────────────────────────────────
+		Accounts under attack
+		────────────────────────────────────────────────────────────────── */
+
+	/**
+	 * Real accounts whose passwords strangers have been guessing.
+	 *
+	 * @param int $days  Span.
+	 * @param int $limit How many.
+	 * @return array list of name, user, tries, ips, last
+	 */
+	public static function targeted_accounts( $days = 7, $limit = 5 ) {
+		global $wpdb;
+		$since = gmdate( 'Y-m-d H:i:s', strtotime( current_time( 'mysql' ) ) - ( max( 1, (int) $days ) * DAY_IN_SECONDS ) );
+		$rows  = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table, on request.
+			$wpdb->prepare(
+				"SELECT username, COUNT(*) AS c, COUNT(DISTINCT ip) AS ips, MAX(log_time) AS last_try FROM {$wpdb->prefix}dfls_log WHERE status = 'failed' AND label <> 'h' AND username <> '' AND log_time >= %s GROUP BY username ORDER BY c DESC LIMIT 40",
+				$since
+			)
+		);
+		$out   = array();
+		foreach ( (array) $rows as $r ) {
+			$u = self::user_for( (string) $r->username );
+			if ( ! $u ) {
+				continue;
+			}
+			$id = (int) $u->ID;
+			if ( ! isset( $out[ $id ] ) ) {
+				$out[ $id ] = array(
+					'user'  => $u,
+					'name'  => $u->display_name ? $u->display_name : $u->user_login,
+					'tries' => 0,
+					'ips'   => 0,
+					'last'  => '',
+				);
+			}
+			$out[ $id ]['tries'] += (int) $r->c;
+			$out[ $id ]['ips']   += (int) $r->ips;
+			$out[ $id ]['last']   = max( $out[ $id ]['last'], (string) $r->last_try );
+		}
+		usort(
+			$out,
+			function ( $x, $y ) {
+				return $y['tries'] <=> $x['tries'];
+			}
+		);
+		return array_slice( $out, 0, max( 1, (int) $limit ) );
+	}
+
+	/**
+	 * Wrong passwords for this account in the last day, from anywhere but here.
+	 *
+	 * @param WP_User $user Account.
+	 * @param string  $ip   Address to leave out.
+	 * @return array tries, ips
+	 */
+	private static function recent_guesses( WP_User $user, $ip ) {
+		global $wpdb;
+		$since = gmdate( 'Y-m-d H:i:s', strtotime( current_time( 'mysql' ) ) - DAY_IN_SECONDS );
+		$row   = $wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table; one small read per risky sign-in.
+			$wpdb->prepare(
+				"SELECT COUNT(*) AS tries, COUNT(DISTINCT ip) AS ips FROM {$wpdb->prefix}dfls_log WHERE status = 'failed' AND label <> 'h' AND ( username = %s OR username = %s ) AND ip <> %s AND log_time >= %s",
+				$user->user_login,
+				$user->user_email,
+				(string) $ip,
+				$since
+			)
+		);
+		return array(
+			'tries' => $row ? (int) $row->tries : 0,
+			'ips'   => $row ? (int) $row->ips : 0,
+		);
+	}
+
+	/* ──────────────────────────────────────────────────────────────────
+		Plain-English stories
+		────────────────────────────────────────────────────────────────── */
+
+	/**
+	 * What one activity-log row means, in plain words.
+	 *
+	 * @param object $r Log row.
+	 * @return array array( band, badge, sentence )
+	 */
+	public static function row_story( $r ) {
+		$signals = '' !== (string) $r->signals ? explode( ',', (string) $r->signals ) : array();
+		$score   = ( isset( $r->score ) && null !== $r->score && '' !== $r->score ) ? (int) $r->score : null;
+		switch ( (string) $r->status ) {
+			case DFLS_Logger::STATUS_BLOCKED:
+				$why = array(
+					'honeypot'       => __( 'Fell into the invisible bot trap.', 'dadsfam-login-security' ),
+					'deny_list'      => __( 'On your deny list.', 'dadsfam-login-security' ),
+					'network_block'  => __( 'Its whole network is blocked by the Autopilot.', 'dadsfam-login-security' ),
+					'shields_xmlrpc' => __( 'Tried the XML-RPC door while the shields were up.', 'dadsfam-login-security' ),
+					'captcha'        => __( 'Stopped by the human check (CAPTCHA) before a password was checked.', 'dadsfam-login-security' ),
+				);
+				$say = __( 'Turned away before a password was checked.', 'dadsfam-login-security' );
+				foreach ( $signals as $s ) {
+					if ( isset( $why[ $s ] ) ) {
+						$say = $why[ $s ];
+					}
+				}
+				return array( 'bot', __( 'Blocked', 'dadsfam-login-security' ), $say );
+			case DFLS_Logger::STATUS_LOCKOUT:
+				if ( in_array( 'brain', $signals, true ) ) {
+					return array( 'bot', __( 'Locked out', 'dadsfam-login-security' ), __( 'Locked out on the first try — the Brain was sure it was a bot.', 'dadsfam-login-security' ) );
+				}
+				if ( in_array( 'learned_name', $signals, true ) ) {
+					return array( 'bot', __( 'Locked out', 'dadsfam-login-security' ), __( 'Locked out on the first try — it used a username the Brain worked out only bots use.', 'dadsfam-login-security' ) );
+				}
+				if ( in_array( 'bot_username', $signals, true ) ) {
+					return array( 'bot', __( 'Locked out', 'dadsfam-login-security' ), __( 'Locked out on the first try — it used a username only bots use.', 'dadsfam-login-security' ) );
+				}
+				return array( 'likely', __( 'Locked out', 'dadsfam-login-security' ), __( 'Too many wrong passwords.', 'dadsfam-login-security' ) );
+			case DFLS_Logger::STATUS_SUCCESS:
+				return array( 'person', __( 'Real person', 'dadsfam-login-security' ), __( 'Signed in with the right password.', 'dadsfam-login-security' ) );
+			case DFLS_Logger::STATUS_RESCUED:
+				return array( 'person', __( 'Unlocked', 'dadsfam-login-security' ), __( 'Let themselves back in with the emailed unlock link.', 'dadsfam-login-security' ) );
+		}
+		if ( 'h' === (string) $r->label ) {
+			return array( 'person', __( 'Real person', 'dadsfam-login-security' ), __( 'A typo — the right password followed soon after.', 'dadsfam-login-security' ) );
+		}
+		if ( 'a' === (string) $r->label ) {
+			return array( 'bot', __( 'Attack', 'dadsfam-login-security' ), __( 'Tried a username that does not exist here.', 'dadsfam-login-security' ) . ( $signals ? ' ' . self::explain( $signals ) : '' ) );
+		}
+		$v = self::verdict( $score, (string) $r->label );
+		return array( $v[0], $v[1], $signals ? self::explain( $signals ) : '' );
+	}
+
+	/**
+	 * The last few days, told like a person would tell it.
+	 *
+	 * @param int $days Span.
+	 * @return array text, numbers
+	 */
+	public static function story( $days = 7 ) {
+		global $wpdb;
+		$days          = max( 1, (int) $days );
+		$since         = gmdate( 'Y-m-d H:i:s', strtotime( current_time( 'mysql' ) ) - ( $days * DAY_IN_SECONDS ) );
+		$n             = $wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table, on request.
+			$wpdb->prepare(
+				"SELECT SUM(CASE WHEN status IN ('failed','lockout','blocked') AND label <> 'h' THEN 1 ELSE 0 END) AS attacks,
+					COUNT(DISTINCT CASE WHEN status IN ('failed','lockout','blocked') AND label <> 'h' THEN ip END) AS ips,
+					SUM(CASE WHEN status = 'lockout' AND signals IN ('brain','bot_username','learned_name') THEN 1 ELSE 0 END) AS first_try,
+					SUM(CASE WHEN status = 'blocked' AND signals = 'captcha' THEN 1 ELSE 0 END) AS captcha,
+					SUM(CASE WHEN status = 'success' THEN 1 ELSE 0 END) AS ok,
+					SUM(CASE WHEN status = 'failed' AND label = 'h' THEN 1 ELSE 0 END) AS forgiven,
+					SUM(CASE WHEN status = 'rescued' THEN 1 ELSE 0 END) AS rescued
+				FROM {$wpdb->prefix}dfls_log WHERE log_time >= %s",
+				$since
+			)
+		);
+		$people_locked = (int) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table, on request.
+			$wpdb->prepare(
+				"SELECT COUNT(DISTINCT l.ip) FROM {$wpdb->prefix}dfls_log l WHERE l.status = 'lockout' AND l.log_time >= %s AND EXISTS ( SELECT 1 FROM {$wpdb->prefix}dfls_log s WHERE s.ip = l.ip AND s.status = 'success' AND s.log_time >= %s )",
+				$since,
+				$since
+			)
+		);
+		$names         = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table, on request.
+			$wpdb->prepare( "SELECT username FROM {$wpdb->prefix}dfls_log WHERE status = 'failed' AND label = 'a' AND log_time >= %s GROUP BY username ORDER BY COUNT(*) DESC LIMIT 3", $since )
+		);
+		$times         = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table, on request.
+			$wpdb->prepare( "SELECT log_time FROM {$wpdb->prefix}dfls_log WHERE status IN ('failed','lockout','blocked') AND label <> 'h' AND log_time >= %s ORDER BY id DESC LIMIT 3000", $since )
+		);
+		$attacks       = $n ? (int) $n->attacks : 0;
+		$ok            = $n ? (int) $n->ok : 0;
+		$forgiven      = $n ? (int) $n->forgiven : 0;
+		$rescued       = $n ? (int) $n->rescued : 0;
+		$first_try     = $n ? (int) $n->first_try : 0;
+		$captcha       = $n ? (int) $n->captcha : 0;
+		$bans          = 0;
+		$journal       = get_option( 'dfls_ap_journal', array() );
+		foreach ( is_array( $journal ) ? $journal : array() as $j ) {
+			if ( isset( $j['kind'], $j['t'] ) && 'block' === $j['kind'] && (int) $j['t'] >= time() - ( $days * DAY_IN_SECONDS ) ) {
+				++$bans;
+			}
+		}
+		$span = 1 === $days ? __( 'In the last 24 hours', 'dadsfam-login-security' ) : ( 2 === $days ? __( 'Since yesterday', 'dadsfam-login-security' ) : sprintf(
+			/* translators: %s: number of days. */
+			__( 'In the last %s days', 'dadsfam-login-security' ),
+			number_format_i18n( $days )
+		) );
+		$out = array();
+		if ( 0 === $attacks ) {
+			/* translators: %s: time span. */
+			$out[] = sprintf( __( '%s nobody tried to break in. Quiet is good.', 'dadsfam-login-security' ), $span );
+		} else {
+			$from  = $n ? (int) $n->ips : 0;
+			$out[] = sprintf(
+				/* translators: 1: time span, 2: attempts, 3: "from 24 addresses". */
+				_n( '%1$s there was %2$s break-in attempt %3$s.', '%1$s there were %2$s break-in attempts %3$s.', $attacks, 'dadsfam-login-security' ),
+				$span,
+				number_format_i18n( $attacks ),
+				/* translators: %s: number of addresses. */
+				sprintf( _n( 'from %s address', 'from %s addresses', $from, 'dadsfam-login-security' ), number_format_i18n( $from ) )
+			);
+			if ( $first_try > 0 ) {
+				/* translators: %s: number of bots. */
+				$out[] = sprintf( _n( 'I stopped %s bot on its very first try.', 'I stopped %s bots on their very first try.', $first_try, 'dadsfam-login-security' ), number_format_i18n( $first_try ) );
+			}
+			if ( $captcha > 0 ) {
+				/* translators: %s: number of attempts. */
+				$out[] = sprintf( _n( '%s was stopped by the human check before a password was even checked.', '%s were stopped by the human check before a password was even checked.', $captcha, 'dadsfam-login-security' ), number_format_i18n( $captcha ) );
+			}
+			if ( $bans > 0 ) {
+				/* translators: %s: number of networks. */
+				$out[] = sprintf( _n( 'The Autopilot kept %s attacking network away.', 'The Autopilot kept %s attacking networks away.', $bans, 'dadsfam-login-security' ), number_format_i18n( $bans ) );
+			}
+			if ( $names ) {
+				/* translators: %s: usernames. */
+				$out[] = sprintf( __( 'The usernames bots tried most: %s.', 'dadsfam-login-security' ), implode( ', ', array_map( 'strval', $names ) ) );
+			}
+			if ( count( $times ) >= 20 ) {
+				$hours = array_fill( 0, 24, 0 );
+				foreach ( $times as $t ) {
+					++$hours[ (int) gmdate( 'G', (int) strtotime( (string) $t ) ) ];
+				}
+				arsort( $hours );
+				$hour  = (int) key( $hours );
+				$out[] = sprintf(
+					/* translators: %s: time of day, e.g. "3am". */
+					__( 'They come most around %s.', 'dadsfam-login-security' ),
+					date_i18n( 'ga', mktime( $hour, 0, 0, 1, 1, 2026 ) )
+				);
+			}
+		}
+		if ( $ok > 0 || $forgiven > 0 ) {
+			$people = sprintf(
+				/* translators: %s: number of sign-ins. */
+				_n( 'Your people signed in %s time', 'Your people signed in %s times', $ok, 'dadsfam-login-security' ),
+				number_format_i18n( $ok )
+			);
+			if ( $forgiven > 0 ) {
+				/* translators: %s: number of typos. */
+				$people .= sprintf( _n( ', and I forgave %s typo', ', and I forgave %s typos', $forgiven, 'dadsfam-login-security' ), number_format_i18n( $forgiven ) );
+			}
+			$out[] = $people . '.';
+		}
+		if ( $rescued > 0 ) {
+			/* translators: %s: number of people. */
+			$out[] = sprintf( _n( '%s person let themselves back in with the emailed unlock link.', '%s people let themselves back in with the emailed unlock link.', $rescued, 'dadsfam-login-security' ), number_format_i18n( $rescued ) );
+		}
+		if ( $attacks > 0 ) {
+			$out[] = 0 === $people_locked
+				? __( 'No real person was locked out.', 'dadsfam-login-security' )
+				/* translators: %s: number of addresses. */
+				: sprintf( _n( '%s address that later signed in properly was locked out for a while.', '%s addresses that later signed in properly were locked out for a while.', $people_locked, 'dadsfam-login-security' ), number_format_i18n( $people_locked ) );
+		}
+		return array(
+			'text'    => implode( ' ', $out ),
+			'numbers' => array(
+				'attacks'   => $attacks,
+				'first_try' => $first_try,
+				'captcha'   => $captcha,
+				'ok'        => $ok,
+				'forgiven'  => $forgiven,
+				'rescued'   => $rescued,
+				'locked'    => $people_locked,
+			),
+		);
+	}
+
+	/* ──────────────────────────────────────────────────────────────────
+		Numbers, rhythm and diary (for Ask the Brain, the heat-map and the
+		weekly letter)
+		────────────────────────────────────────────────────────────────── */
+
+	/**
+	 * Counts for a window $days long that ended $offset days ago.
+	 *
+	 * @param int $days   Length.
+	 * @param int $offset How long ago it ended.
+	 * @return array attacks, first_try, captcha, lockouts, ok, forgiven, rescued
+	 */
+	public static function numbers( $days, $offset = 0 ) {
+		global $wpdb;
+		$now  = strtotime( current_time( 'mysql' ) );
+		$to   = gmdate( 'Y-m-d H:i:s', $now - ( max( 0, (int) $offset ) * DAY_IN_SECONDS ) );
+		$from = gmdate( 'Y-m-d H:i:s', $now - ( ( max( 0, (int) $offset ) + max( 1, (int) $days ) ) * DAY_IN_SECONDS ) );
+		$n    = $wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table, on request.
+			$wpdb->prepare(
+				"SELECT SUM(CASE WHEN status IN ('failed','lockout','blocked') AND label <> 'h' THEN 1 ELSE 0 END) AS attacks,
+					SUM(CASE WHEN status = 'lockout' AND signals IN ('brain','bot_username','learned_name') THEN 1 ELSE 0 END) AS first_try,
+					SUM(CASE WHEN status = 'blocked' AND signals = 'captcha' THEN 1 ELSE 0 END) AS captcha,
+					SUM(CASE WHEN status = 'lockout' THEN 1 ELSE 0 END) AS lockouts,
+					SUM(CASE WHEN status = 'success' THEN 1 ELSE 0 END) AS ok,
+					SUM(CASE WHEN status = 'failed' AND label = 'h' THEN 1 ELSE 0 END) AS forgiven,
+					SUM(CASE WHEN status = 'rescued' THEN 1 ELSE 0 END) AS rescued
+				FROM {$wpdb->prefix}dfls_log WHERE log_time >= %s AND log_time <= %s",
+				$from,
+				$to
+			)
+		);
+		$out  = array();
+		foreach ( array( 'attacks', 'first_try', 'captcha', 'lockouts', 'ok', 'forgiven', 'rescued' ) as $k ) {
+			$out[ $k ] = $n ? (int) $n->$k : 0;
+		}
+		return $out;
+	}
+
+	/**
+	 * When the attacks come: a week-by-hour grid for the last four weeks and a
+	 * count per day for the last 30 days. Cached for ten minutes.
+	 *
+	 * @return array grid, daily, total, max, cell, peak_hour, quiet_hour, peak_day
+	 */
+	public static function rhythm() {
+		$cached = get_transient( 'dfls_rhythm' );
+		if ( is_array( $cached ) && isset( $cached['grid'], $cached['daily'] ) ) {
+			return $cached;
+		}
+		global $wpdb;
+		$now   = strtotime( current_time( 'mysql' ) );
+		$since = gmdate( 'Y-m-d H:i:s', $now - ( 30 * DAY_IN_SECONDS ) );
+		$times = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table; cached below.
+			$wpdb->prepare( "SELECT log_time FROM {$wpdb->prefix}dfls_log WHERE status IN ('failed','lockout','blocked') AND label <> 'h' AND log_time >= %s ORDER BY id DESC LIMIT 30000", $since )
+		);
+		$grid  = array_fill( 0, 7, array_fill( 0, 24, 0 ) );
+		$daily = array();
+		for ( $i = 29; $i >= 0; $i-- ) {
+			$daily[ gmdate( 'Y-m-d', $now - ( $i * DAY_IN_SECONDS ) ) ] = 0;
+		}
+		$cut = $now - ( 28 * DAY_IN_SECONDS );
+		foreach ( (array) $times as $t ) {
+			$ts = strtotime( (string) $t );
+			if ( ! $ts ) {
+				continue;
+			}
+			$d = gmdate( 'Y-m-d', $ts );
+			if ( isset( $daily[ $d ] ) ) {
+				++$daily[ $d ];
+			}
+			if ( $ts >= $cut ) {
+				++$grid[ (int) gmdate( 'N', $ts ) - 1 ][ (int) gmdate( 'G', $ts ) ];
+			}
+		}
+		$hours = array_fill( 0, 24, 0 );
+		$days  = array_fill( 0, 7, 0 );
+		$max   = 0;
+		$cell  = array( -1, -1 );
+		foreach ( $grid as $d => $row ) {
+			foreach ( $row as $h => $n ) {
+				$hours[ $h ] += $n;
+				$days[ $d ]  += $n;
+				if ( $n > $max ) {
+					$max  = $n;
+					$cell = array( $d, $h );
+				}
+			}
+		}
+		$out = array(
+			'grid'       => $grid,
+			'daily'      => $daily,
+			'total'      => array_sum( $days ),
+			'max'        => $max,
+			'cell'       => $cell,
+			'peak_hour'  => (int) array_search( max( $hours ), $hours, true ),
+			'quiet_hour' => (int) array_search( min( $hours ), $hours, true ),
+			'peak_day'   => (int) array_search( max( $days ), $days, true ),
+		);
+		set_transient( 'dfls_rhythm', $out, 10 * MINUTE_IN_SECONDS );
+		return $out;
+	}
+
+	/**
+	 * Everything it did by itself: self-repairs, things it learned and
+	 * re-tuned, and the Autopilot's decisions, newest first.
+	 *
+	 * @param int $days  Span.
+	 * @param int $limit How many.
+	 * @return array list of t, kind, text
+	 */
+	public static function diary( $days = 7, $limit = 10 ) {
+		$cut   = time() - ( max( 1, (int) $days ) * DAY_IN_SECONDS );
+		$items = array();
+		$doc   = get_option( 'dfls_doctor', array() );
+		foreach ( ( is_array( $doc ) && isset( $doc['fixed'] ) ) ? (array) $doc['fixed'] : array() as $f ) {
+			if ( isset( $f['t'], $f['what'] ) && (int) $f['t'] >= $cut ) {
+				$items[] = array(
+					't'    => (int) $f['t'],
+					'kind' => 'repair',
+					'text' => (string) $f['what'],
+				);
+			}
+		}
+		$journal = get_option( DFLS_Autopilot::OPT_LOG, array() );
+		foreach ( is_array( $journal ) ? $journal : array() as $j ) {
+			if ( isset( $j['t'], $j['text'] ) && (int) $j['t'] >= $cut && '' !== (string) $j['text'] ) {
+				$items[] = array(
+					't'    => (int) $j['t'],
+					'kind' => 'autopilot',
+					'text' => (string) $j['text'],
+				);
+			}
+		}
+		usort(
+			$items,
+			function ( $x, $y ) {
+				return $y['t'] <=> $x['t'];
+			}
+		);
+		return array_slice( $items, 0, max( 1, (int) $limit ) );
 	}
 }

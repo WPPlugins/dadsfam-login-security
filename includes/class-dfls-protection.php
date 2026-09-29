@@ -248,7 +248,21 @@ class DFLS_Protection {
 		if ( is_wp_error( $error ) ) {
 			foreach ( $error->get_error_codes() as $code ) {
 				$code = (string) $code;
-				if ( 0 === strpos( $code, 'dfls' ) || false !== stripos( $code, 'captcha' ) || 'expired_session' === $code ) {
+				if ( false !== stripos( $code, 'captcha' ) ) {
+					// Not a wrong password, so never a strike, but worth showing:
+					// without this a site behind a CAPTCHA looked like nobody attacked it.
+					$this->logger->log(
+						DFLS_Logger::STATUS_BLOCKED,
+						trim( (string) $username ),
+						DFLS_Plugin::get_ip(),
+						array(
+							'signals' => 'captcha',
+							'source'  => DFLS_Brain::channel(),
+						)
+					);
+					return;
+				}
+				if ( 0 === strpos( $code, 'dfls' ) || 'expired_session' === $code ) {
 					return;
 				}
 			}
@@ -262,7 +276,8 @@ class DFLS_Protection {
 		$ip      = DFLS_Plugin::get_ip();
 		$exists  = $this->account_exists( $username );
 		$bot     = ! $exists && $this->is_bot_username( $username );
-		$verdict = DFLS_Brain::assess_failure( $username, $exists, $bot );
+		$learned = ! $exists && ! $bot && DFLS_Brain::acting() && DFLS_Brain::is_learned_name( $username ) && DFLS_Brain::net_trust( $ip ) < 1;
+		$verdict = DFLS_Brain::assess_failure( $username, $exists, $bot || $learned );
 
 		$this->logger->log(
 			DFLS_Logger::STATUS_FAILED,
@@ -276,10 +291,13 @@ class DFLS_Protection {
 			)
 		);
 
+		if ( ! $exists && ! $bot && ! $learned ) {
+			DFLS_Brain::note_unknown_name( $username, $ip );
+		}
 		if ( '' === $ip || DFLS_Plugin::is_whitelisted( $ip ) ) {
 			return;
 		}
-		$this->register_failure( $ip, $username, $bot, $verdict );
+		$this->register_failure( $ip, $username, $bot || $learned, $verdict, $learned ? 'learned_name' : '' );
 	}
 
 	/**
@@ -314,10 +332,11 @@ class DFLS_Protection {
 	 * @param string $username Username tried.
 	 * @param bool   $instant  A bot-only username.
 	 * @param array  $verdict  The Brain's judgement.
+	 * @param string $reason   Why the lockout is instant ('' = a bot-only username).
 	 */
-	private function register_failure( $ip, $username, $instant, array $verdict ) {
+	private function register_failure( $ip, $username, $instant, array $verdict, $reason = '' ) {
 		$weight = isset( $verdict['weight'] ) ? (int) $verdict['weight'] : 1;
-		$why    = $instant ? 'bot_username' : '';
+		$why    = $instant ? ( '' !== $reason ? $reason : 'bot_username' ) : '';
 		if ( ! empty( $verdict['instant'] ) ) {
 			$instant = true;
 			$why     = 'brain';

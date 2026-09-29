@@ -66,6 +66,9 @@ class DFLS_Install {
 			'autopilot'           => 1,
 			'rescue_email'        => 1,
 			'self_repair'         => 1,
+
+			// The Brain's weekly letter (2.2): an email, so off until asked for.
+			'weekly_letter'       => 0,
 		);
 	}
 

@@ -29,6 +29,32 @@ class DFLS_Admin_Brain {
 		add_action( 'admin_post_dfls_ap_lift', array( __CLASS__, 'handle_lift' ) );
 		add_action( 'admin_post_dfls_forget_browsers', array( __CLASS__, 'handle_forget' ) );
 		add_action( 'admin_post_dfls_brain_reset', array( __CLASS__, 'handle_reset' ) );
+		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
+	}
+
+	/** Ask the Brain's script, on the Brain page only. */
+	public static function assets( $hook = '' ) {
+		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only choosing which script to load.
+		$wpd  = ( 'index.php' === $hook );
+		if ( ! ( $wpd || in_array( $page, array( self::PAGE_BRAIN, DFLS_Admin::PARENT ), true ) ) || ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		wp_enqueue_script( 'dfls-assistant', DFLS_URL . 'assets/js/assistant.js', array(), DFLS_VERSION, true );
+		wp_localize_script(
+			'dfls-assistant',
+			'dflsAssistant',
+			array(
+				'ajax'     => admin_url( 'admin-ajax.php' ),
+				'nonce'    => wp_create_nonce( DFLS_Assistant::NONCE ),
+				'greeting' => $wpd ? null : DFLS_Assistant::answer( '' ),
+				'short'    => $wpd ? DFLS_Assistant::greeting_short() : null,
+				'admin'    => admin_url(),
+				'i18n'     => array(
+					'error'   => __( 'Something went wrong. Please try again.', 'dadsfam-login-security' ),
+					'working' => __( 'Working…', 'dadsfam-login-security' ),
+				),
+			)
+		);
 	}
 
 	/**
@@ -219,42 +245,7 @@ class DFLS_Admin_Brain {
 	 * @return array array( band, badge, sentence )
 	 */
 	public static function row_story( $r ) {
-		$signals = '' !== (string) $r->signals ? explode( ',', (string) $r->signals ) : array();
-		$score   = ( isset( $r->score ) && null !== $r->score && '' !== $r->score ) ? (int) $r->score : null;
-		switch ( (string) $r->status ) {
-			case DFLS_Logger::STATUS_BLOCKED:
-				$why = array(
-					'honeypot'       => __( 'Fell into the invisible bot trap.', 'dadsfam-login-security' ),
-					'deny_list'      => __( 'On your deny list.', 'dadsfam-login-security' ),
-					'network_block'  => __( 'Its whole network is blocked by the Autopilot.', 'dadsfam-login-security' ),
-					'shields_xmlrpc' => __( 'Tried the XML-RPC door while the shields were up.', 'dadsfam-login-security' ),
-				);
-				$say = __( 'Turned away before a password was checked.', 'dadsfam-login-security' );
-				foreach ( $signals as $s ) {
-					if ( isset( $why[ $s ] ) ) {
-						$say = $why[ $s ];
-					}
-				}
-				return array( 'bot', __( 'Blocked', 'dadsfam-login-security' ), $say );
-			case DFLS_Logger::STATUS_LOCKOUT:
-				if ( in_array( 'brain', $signals, true ) ) {
-					return array( 'bot', __( 'Locked out', 'dadsfam-login-security' ), __( 'Locked out on the first try — the Brain was sure it was a bot.', 'dadsfam-login-security' ) );
-				}
-				if ( in_array( 'bot_username', $signals, true ) ) {
-					return array( 'bot', __( 'Locked out', 'dadsfam-login-security' ), __( 'Locked out on the first try — it used a username only bots use.', 'dadsfam-login-security' ) );
-				}
-				return array( 'likely', __( 'Locked out', 'dadsfam-login-security' ), __( 'Too many wrong passwords.', 'dadsfam-login-security' ) );
-			case DFLS_Logger::STATUS_SUCCESS:
-				return array( 'person', __( 'Real person', 'dadsfam-login-security' ), __( 'Signed in with the right password.', 'dadsfam-login-security' ) );
-		}
-		$v = DFLS_Brain::verdict( $score, (string) $r->label );
-		if ( 'h' === (string) $r->label ) {
-			return array( 'person', __( 'Real person', 'dadsfam-login-security' ), __( 'A typo — the right password followed soon after.', 'dadsfam-login-security' ) );
-		}
-		if ( 'a' === (string) $r->label ) {
-			return array( 'bot', __( 'Attack', 'dadsfam-login-security' ), __( 'Tried a username that does not exist here.', 'dadsfam-login-security' ) . ( $signals ? ' ' . DFLS_Brain::explain( $signals ) : '' ) );
-		}
-		return array( $v[0], $v[1], $signals ? DFLS_Brain::explain( $signals ) : '' );
+		return DFLS_Brain::row_story( $r );
 	}
 
 	/**
@@ -302,7 +293,7 @@ class DFLS_Admin_Brain {
 		} else {
 			echo '<span>' . esc_html__( 'Switch it on under Settings → The Brain. It only ever makes lockouts less likely for real people.', 'dadsfam-login-security' ) . '</span>';
 		}
-		echo '</div><a class="dfls-brainstrip-go" href="' . esc_url( DFLS_Admin::page_url( self::PAGE_BRAIN ) ) . '">' . esc_html__( 'Open the Brain', 'dadsfam-login-security' ) . '<span class="dashicons dashicons-arrow-right-alt2"></span></a>';
+		echo '</div><a class="dfls-brainstrip-go" href="' . esc_url( '#dfls-ask' ) . '"><span class="dashicons dashicons-format-chat"></span>' . esc_html__( 'Ask the Brain', 'dadsfam-login-security' ) . '</a>';
 		echo '</section>';
 	}
 
@@ -323,12 +314,15 @@ class DFLS_Admin_Brain {
 
 		DFLS_Admin::shell_open( self::PAGE_BRAIN );
 		self::hero( $sum, $ap );
+		self::ask_card();
 		echo '<div class="dfls-cols"><div class="dfls-col-main">';
+		self::rhythm_card();
 		self::decisions_card();
 		self::signals_card( $sum );
 		echo '</div><div class="dfls-col-side">';
 		self::autopilot_card( $ap );
 		self::doctor_card( $doc );
+		self::selfwork_card();
 		echo '</div></div>';
 		self::people_card();
 		self::privacy_card();
@@ -381,6 +375,97 @@ class DFLS_Admin_Brain {
 			echo '<div><strong>' . esc_html( number_format_i18n( (int) $t[0] ) ) . '</strong><span>' . esc_html( $t[1] ) . '</span></div>';
 		}
 		echo '</div></div></section>';
+	}
+
+	/**
+	 * The plain-English assistant. The conversation is drawn by assistant.js.
+	 *
+	 * @param bool $mini The small version for the WordPress dashboard.
+	 */
+	public static function ask_card( $mini = false ) {
+		echo '<section class="dfls-card dfls-ask' . ( $mini ? ' is-mini' : '' ) . '" id="' . esc_attr( $mini ? 'dfls-ask-mini' : 'dfls-ask' ) . '" data-greeting="' . esc_attr( $mini ? 'short' : 'full' ) . '" aria-label="' . esc_attr__( 'Ask the Brain', 'dadsfam-login-security' ) . '">';
+		echo '<div class="dfls-ask-head"><span class="dfls-ask-orb" aria-hidden="true"></span><div><h2>' . esc_html__( 'Ask the Brain', 'dadsfam-login-security' ) . '</h2>';
+		if ( ! $mini ) {
+			echo '<p>' . esc_html__( 'Ask in plain English or Afrikaans — typos welcome. It answers from what it knows about your site, remembers what you were talking about, and offers the fix as one button. It runs right here on your site, not on an AI service.', 'dadsfam-login-security' ) . '</p>';
+		}
+		echo '</div></div>';
+		echo '<div class="dfls-ask-log" role="log" aria-live="polite"></div>';
+		echo '<form class="dfls-ask-form" autocomplete="off"><label class="screen-reader-text" for="dfls-ask-input">' . esc_html__( 'Your question', 'dadsfam-login-security' ) . '</label>';
+		echo '<input type="text" id="dfls-ask-input" class="dfls-ask-input" maxlength="200" placeholder="' . esc_attr__( 'Ask anything… e.g. why can’t Sarah sign in?', 'dadsfam-login-security' ) . '" />';
+		echo '<button type="submit" class="dfls-btn dfls-btn-primary dfls-ask-send"><span class="dashicons dashicons-arrow-right-alt"></span>' . esc_html__( 'Ask', 'dadsfam-login-security' ) . '</button></form>';
+		echo '<noscript><p class="dfls-ask-noscript">' . esc_html__( 'Ask the Brain needs JavaScript switched on.', 'dadsfam-login-security' ) . '</p></noscript>';
+		echo '</section>';
+	}
+
+	/** What the Brain worked out without being told. */
+	private static function selfwork_card() {
+		$check   = DFLS_Brain::self_check();
+		$names   = DFLS_Brain::learned_names();
+		$targets = DFLS_Brain::targeted_accounts( 7, 4 );
+		echo '<section class="dfls-card dfls-selfwork"><div class="dfls-card-head"><h2><span class="dashicons dashicons-superhero"></span>' . esc_html__( 'Worked out by itself', 'dadsfam-login-security' ) . '</h2></div>';
+		echo '<p class="dfls-selfcheck' . ( $check['false_alarms'] ? ' is-tuned' : '' ) . '"><span class="dashicons dashicons-yes-alt"></span><span>' . esc_html( $check['sentence'] ) . '</span></p>';
+		echo '<h3 class="dfls-mini-h">' . esc_html__( 'Usernames only bots use', 'dadsfam-login-security' ) . '</h3>';
+		if ( $names ) {
+			echo '<div class="dfls-namechips">';
+			foreach ( array_slice( array_keys( $names ), 0, 12 ) as $name ) {
+				echo '<code>' . esc_html( $name ) . '</code>';
+			}
+			echo '</div>';
+		} else {
+			echo '<p class="dfls-muted">' . esc_html__( 'None yet. When several different addresses try a username nobody here has, it learns that only bots use it — and locks them out on the first try.', 'dadsfam-login-security' ) . '</p>';
+		}
+		echo '<h3 class="dfls-mini-h">' . esc_html__( 'Accounts being guessed this week', 'dadsfam-login-security' ) . '</h3>';
+		if ( $targets ) {
+			echo '<ul class="dfls-targets">';
+			foreach ( $targets as $t ) {
+				/* translators: %s: number of wrong passwords. */
+				echo '<li><span>' . esc_html( $t['name'] ) . '</span><em>' . esc_html( sprintf( _n( '%s wrong password', '%s wrong passwords', $t['tries'], 'dadsfam-login-security' ), number_format_i18n( $t['tries'] ) ) ) . '</em></li>';
+			}
+			echo '</ul>';
+		} else {
+			echo '<p class="dfls-muted">' . esc_html__( 'None of your real accounts is being guessed. Bots only tried usernames that do not exist here.', 'dadsfam-login-security' ) . '</p>';
+		}
+		echo '<h3 class="dfls-mini-h">' . esc_html__( 'Help from DadsFam AntiSpam', 'dadsfam-login-security' ) . '</h3>';
+		if ( defined( 'DFSAS_VERSION' ) ) {
+			$n = DFLS_Brain::spam_count();
+			/* translators: %s: number of addresses. */
+			echo '<p class="dfls-muted">' . esc_html( sprintf( _n( 'Knows %s address that sent spam to your forms in the last two weeks, and treats it with suspicion if it tries to sign in.', 'Knows %s addresses that sent spam to your forms in the last two weeks, and treats them with suspicion if they try to sign in.', $n, 'dadsfam-login-security' ), number_format_i18n( $n ) ) ) . '</p>';
+		} else {
+			echo '<p class="dfls-muted">' . esc_html__( 'When DadsFam AntiSpam is installed too, the Brain also learns from the spammers it catches on your forms.', 'dadsfam-login-security' ) . '</p>';
+		}
+		echo '</section>';
+	}
+
+	/** When the attacks come: a heat-map of the last four weeks. */
+	private static function rhythm_card() {
+		$r = DFLS_Brain::rhythm();
+		echo '<section class="dfls-card dfls-rhythm" id="dfls-rhythm"><div class="dfls-card-head"><h2><span class="dashicons dashicons-clock"></span>' . esc_html__( 'When they come', 'dadsfam-login-security' ) . '</h2><span class="dfls-muted">' . esc_html__( 'Last 4 weeks', 'dadsfam-login-security' ) . '</span></div>';
+		if ( $r['total'] < 10 ) {
+			echo '<p class="dfls-muted">' . esc_html__( 'Not enough break-in attempts yet to show a pattern. Quiet is good.', 'dadsfam-login-security' ) . '</p></section>';
+			return;
+		}
+		$day   = date_i18n( 'l', mktime( 0, 0, 0, 1, 5 + (int) $r['peak_day'], 2026 ) );
+		$hour  = date_i18n( 'ga', mktime( (int) $r['peak_hour'], 0, 0, 1, 1, 2026 ) );
+		$quiet = date_i18n( 'ga', mktime( (int) $r['quiet_hour'], 0, 0, 1, 1, 2026 ) );
+		/* translators: 1: day of the week, 2: time of day, 3: time of day. */
+		$caption = sprintf( __( 'Darker squares mean more break-in attempts. Busiest: %1$s, and around %2$s on any day. Quietest: around %3$s.', 'dadsfam-login-security' ), $day, $hour, $quiet );
+		$max     = max( 1, (int) $r['max'] );
+		echo '<div class="dfls-heat" role="img" aria-label="' . esc_attr( $caption ) . '"><span></span>';
+		for ( $h = 0; $h < 24; $h++ ) {
+			echo '<span class="dfls-heat-h">' . ( 0 === $h % 6 ? esc_html( date_i18n( 'ga', mktime( $h, 0, 0, 1, 1, 2026 ) ) ) : '' ) . '</span>';
+		}
+		for ( $d = 0; $d < 7; $d++ ) {
+			$dname = date_i18n( 'D', mktime( 0, 0, 0, 1, 5 + $d, 2026 ) );
+			echo '<b>' . esc_html( $dname ) . '</b>';
+			for ( $h = 0; $h < 24; $h++ ) {
+				$n    = (int) $r['grid'][ $d ][ $h ];
+				$peak = ( $d === (int) $r['cell'][0] && $h === (int) $r['cell'][1] );
+				/* translators: 1: day, 2: time of day, 3: number of attempts. */
+				$tip = sprintf( _n( '%1$s around %2$s: %3$s attempt', '%1$s around %2$s: %3$s attempts', $n, 'dadsfam-login-security' ), $dname, date_i18n( 'ga', mktime( $h, 0, 0, 1, 1, 2026 ) ), number_format_i18n( $n ) );
+				echo '<i style="' . esc_attr( '--v:' . round( $n / $max, 3 ) . ';--d:' . ( $d * 24 + $h ) ) . '"' . ( $peak ? ' class="is-peak"' : '' ) . ' title="' . esc_attr( $tip ) . '"></i>';
+			}
+		}
+		echo '</div><p class="dfls-rhythm-caption">' . esc_html( $caption ) . '</p></section>';
 	}
 
 	private static function decisions_card() {
@@ -538,10 +623,11 @@ class DFLS_Admin_Brain {
 			array( 'autopilot', __( 'Autopilot', 'dadsfam-login-security' ), __( 'Raises the shields during an attack and keeps attacking networks away for a while, then lowers everything again once it is quiet. Networks your people use are never blocked.', 'dadsfam-login-security' ) ),
 			array( 'rescue_email', __( 'Offer an unlock link by email', 'dadsfam-login-security' ), __( 'The lockout message gets an “Email me an unlock link” button. The link goes to the account’s own email address and only ever unlocks its owner.', 'dadsfam-login-security' ) ),
 			array( 'self_repair', __( 'Fix problems by itself', 'dadsfam-login-security' ), __( 'Checks its own setup every day and after every update, and fixes what is safe to fix — like the Cloudflare setting that lets one bot lock everybody out.', 'dadsfam-login-security' ) ),
+			array( 'weekly_letter', __( 'Email me the Brain’s weekly letter', 'dadsfam-login-security' ), __( 'Every Monday morning: the week’s story in plain English — attacks, bots stopped on the first try, what it did by itself, and whether any real person was locked out. Goes to your notification email.', 'dadsfam-login-security' ) ),
 		);
 		echo '<section class="dfls-card dfls-card-brain" id="brain">';
 		echo '<div class="dfls-card-head"><h2><span class="dashicons dashicons-lightbulb"></span>' . esc_html__( 'The Brain', 'dadsfam-login-security' ) . '</h2><a class="dfls-link-btn" href="' . esc_url( DFLS_Admin::page_url( self::PAGE_BRAIN ) ) . '">' . esc_html__( 'See what it knows', 'dadsfam-login-security' ) . '</a></div>';
-		echo '<p class="dfls-muted">' . esc_html__( 'The plugin’s own intelligence, running entirely on your site. Everything here is on by default and safe to leave on — each switch makes lockouts smarter, never harsher on real people.', 'dadsfam-login-security' ) . '</p>';
+		echo '<p class="dfls-muted">' . esc_html__( 'The plugin’s own intelligence, running entirely on your site. Everything here except the weekly letter is on by default and safe to leave on — each switch makes lockouts smarter, never harsher on real people.', 'dadsfam-login-security' ) . '</p>';
 		foreach ( $rows as $r ) {
 			echo '<label class="dfls-toggle"><span class="dfls-toggle-text"><strong>' . esc_html( $r[1] ) . '</strong><em>' . esc_html( $r[2] ) . '</em></span>';
 			echo '<span class="dfls-switch"><input type="checkbox" name="' . esc_attr( $r[0] ) . '" value="1"' . checked( ! empty( $s[ $r[0] ] ), true, false ) . ' /><span class="dfls-slider"></span></span></label>';
@@ -610,6 +696,37 @@ class DFLS_Admin_Brain {
 			return;
 		}
 		$versions = array(
+			array(
+				'2.2.0',
+				__( '29 September 2026', 'dadsfam-login-security' ),
+				__( 'The Brain, everywhere', 'dadsfam-login-security' ),
+				array(
+					__( 'Ask the Brain is now on your Login Security dashboard and in a box on the WordPress dashboard itself — the first thing you see after signing in.', 'dadsfam-login-security' ),
+					__( 'It holds a real conversation: it forgives typos, understands Afrikaans as well as English, and remembers what you were talking about — “why can’t Sarah sign in?” then “unlock her”, “how many attacks this month?” then “and last month?”.', 'dadsfam-login-security' ),
+					__( 'Answers come with the numbers, the trend against the period before and a small chart: “when was the last attack?”, “when do they attack?”, “which usernames do bots try?”, “what is my IP?”.', 'dadsfam-login-security' ),
+					__( 'It explains every feature in plain English (“what is the Autopilot?”) and answers how-to questions with a button to the right screen (“how do I unlock myself?”).', 'dadsfam-login-security' ),
+					__( 'Lost phone? Ask “who is signed in right now?” or “sign Sarah out of every device”.', 'dadsfam-login-security' ),
+					__( 'A heat-map on the Brain page shows when the attacks come, and the Brain keeps a diary of everything it did by itself.', 'dadsfam-login-security' ),
+					__( 'The Brain’s weekly letter: its plain-English story of the week, emailed every Monday. Off until you switch it on.', 'dadsfam-login-security' ),
+				),
+				array(),
+			),
+			array(
+				'2.1.0',
+				__( '29 September 2026', 'dadsfam-login-security' ),
+				__( 'Ask the Brain', 'dadsfam-login-security' ),
+				array(
+					__( 'Ask the Brain: type a question in plain English — “is my site safe?”, “why can’t Sarah sign in?”, “unlock 203.0.113.7”, “make it stricter” — and it answers from what it knows about your site, with the fix as one button. Its own language engine runs on your site; nothing is sent to an AI service.', 'dadsfam-login-security' ),
+					__( 'It checks its own work. When a real person it had doubted signs in, it notes the mistake; twice in a month and it demands more certainty before acting, then eases back after a clean month.', 'dadsfam-login-security' ),
+					__( 'It works out by itself which usernames only bots use — once several different addresses try a name nobody here has — and locks them out on the first try. Never on a network your people use.', 'dadsfam-login-security' ),
+					__( 'It learns from DadsFam AntiSpam: an address caught sending spam to your forms is treated with suspicion if it then tries to sign in.', 'dadsfam-login-security' ),
+					__( 'It shows which real accounts are having their passwords guessed. With Pro, the smart sign-in check now also asks for a code when someone signs in straight after a guessing spree on that account.', 'dadsfam-login-security' ),
+					__( 'A weekly story in plain English: attacks, bots stopped on the first try, typos forgiven, and whether any real person was locked out.', 'dadsfam-login-security' ),
+				),
+				array(
+					__( 'Bots stopped by a CAPTCHA never showed up here, so a site under attack could look quiet. They are now counted, and never as a strike against anyone.', 'dadsfam-login-security' ),
+				),
+			),
 			array(
 				'2.0.0',
 				__( '28 September 2026', 'dadsfam-login-security' ),

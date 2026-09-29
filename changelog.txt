@@ -1,5 +1,19 @@
-DadsFam Login Security — changelog for versions before 1.6.0
+DadsFam Login Security — changelog for older versions
 (Newer versions are listed in readme.txt and on the plugin's What's new tab.)
+
+= 1.6.0 =
+* New: the whole admin screen has been rebuilt in the DadsFam house style — one calm, tabbed screen (Dashboard · Activity · Settings) that leads with what is true right now and what to do about it, in plain English. Protection status at a glance, a “finish locking things down” checklist that disappears once you're done, big tap-tiles, and an “if something goes wrong” panel with the fix written right there.
+* New: “Never lock me out” — one click puts your own address on the allow list, from the dashboard or the checklist.
+* New: instant lockout for bot usernames. Anyone trying “admin”, “root”, “test” and friends when no such account exists is a bot; they're locked out on the first try instead of the fifth. Real accounts with those names are never affected. The list is editable.
+* New: protection levels. Pick Relaxed, Balanced (recommended) or Strict instead of juggling five numbers — the numbers are still there for people who want them.
+* New: Cloudflare and proxy support. Behind Cloudflare, every visitor used to look like the same address, so one bot could lock out your whole site. Choose “Cloudflare” or “Another proxy” under Settings → Where visitors' addresses come from; forwarded headers are only ever trusted when the request genuinely came from the proxy, so nobody can fake their address. The dashboard warns you if it spots Cloudflare and the setting is still on “plain hosting”.
+* New: a recovery valve for the free plugin. Add `define( 'DFLS_DISABLE_LOCKOUTS', true );` to wp-config.php and every lockout is switched off until you remove it. The dashboard shows a red warning while it is in place.
+* New: “Let everyone back in” clears every active lockout at once; “Block for good” on any row moves an address to the deny list.
+* New: the activity log shows “Chrome on Windows” instead of a 200-character user agent, filters with pills, and lets you block an attacker straight from the row.
+* Improved: locked-out addresses hammering a real account no longer cost a password-hash check per attempt — the lockout is now applied before the (deliberately slow) password comparison.
+* Improved: dashboard statistics come from one query instead of five, and are memoised per request.
+* Improved: the live dashboard pauses when the tab is hidden and refreshes the moment you come back.
+* Changed: minimum WordPress version is now 6.0. Tested up to 7.0.
 
 = 1.5.5 =
 * Fixed: the honeypot bot trap could block genuine sign-ins when a password manager (1Password, LastPass, Bitwarden, browser autofill) filled the hidden field on the visitor's behalf. The trap now ignores values that simply mirror what the visitor legitimately typed, so real people get in and bots still get caught.

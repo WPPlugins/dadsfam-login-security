@@ -3,7 +3,7 @@
  * Plugin Name:       DadsFam Login Security
  * Plugin URI:        https://plugins.dadsfam.co.za/dadsfam-login-security-free-and-pro/
  * Description:       Keeps the wrong people out of your sign-in page, with its own self-learning Brain that recognises your real people, an Autopilot that raises the shields during attacks, self-repair, unlock-by-email, a full activity log and hardening. All free.
- * Version:           2.0.0
+ * Version:           2.2.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            DadsFam
@@ -21,7 +21,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DFLS_VERSION', '2.0.0' );
+define( 'DFLS_VERSION', '2.2.0' );
 define( 'DFLS_FILE', __FILE__ );
 define( 'DFLS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'DFLS_URL', plugin_dir_url( __FILE__ ) );
@@ -39,6 +39,8 @@ require_once DFLS_DIR . 'includes/class-dfls-protection.php';
 require_once DFLS_DIR . 'includes/class-dfls-hardening.php';
 require_once DFLS_DIR . 'includes/class-dfls-notifications.php';
 require_once DFLS_DIR . 'includes/class-dfls-abilities.php';
+require_once DFLS_DIR . 'includes/class-dfls-assistant.php';
+require_once DFLS_DIR . 'includes/class-dfls-letter.php';
 
 if ( is_admin() ) {
 	require_once DFLS_DIR . 'includes/admin/class-dfls-admin.php';

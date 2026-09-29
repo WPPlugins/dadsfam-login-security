@@ -430,7 +430,7 @@ class DFLS_Autopilot {
 			$wpdb->prepare(
 				"SELECT ip, COUNT(*) AS c FROM {$wpdb->prefix}dfls_log WHERE log_time >= %s AND ip <> '' AND ( status IN ('lockout','blocked') OR ( status = 'failed' AND ( label = 'a' OR score >= %d ) ) ) GROUP BY ip ORDER BY c DESC LIMIT 5000",
 				$since,
-				DFLS_Brain::LIKELY
+				DFLS_Brain::likely_line()
 			)
 		);
 		$nets  = array();

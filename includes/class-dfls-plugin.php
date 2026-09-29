@@ -38,6 +38,8 @@ class DFLS_Plugin {
 		DFLS_Doctor::init();
 		DFLS_Rescue::init();
 		DFLS_Abilities::init();
+		DFLS_Assistant::init();
+		add_action( 'dfsas_logged', array( 'DFLS_Brain', 'note_spam_source' ), 10, 2 );
 
 		if ( is_admin() ) {
 			new DFLS_Admin();
@@ -53,6 +55,7 @@ class DFLS_Plugin {
 		$this->logger->prune();
 		DFLS_Brain::decay();
 		DFLS_Autopilot::daily();
+		DFLS_Letter::maybe_send();
 	}
 
 	/* ──────────────────────────────────────────────────────────────────

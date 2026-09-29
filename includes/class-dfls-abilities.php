@@ -22,7 +22,7 @@ class DFLS_Abilities {
 	const NS       = 'dadsfam-login-security/';
 
 	/** Settings that may be changed remotely. */
-	const WRITABLE = array( 'max_retries', 'lockout_duration', 'max_lockouts', 'extended_duration', 'retry_window', 'generic_errors', 'honeypot', 'block_user_enum', 'disable_xmlrpc', 'disable_pingback', 'notify_admin', 'notify_new_login', 'notify_email', 'log_retention_days', 'block_bad_usernames', 'brain_enabled', 'brain_act', 'trusted_browsers', 'autopilot', 'self_repair', 'rescue_email' );
+	const WRITABLE = array( 'max_retries', 'lockout_duration', 'max_lockouts', 'extended_duration', 'retry_window', 'generic_errors', 'honeypot', 'block_user_enum', 'disable_xmlrpc', 'disable_pingback', 'notify_admin', 'notify_new_login', 'notify_email', 'log_retention_days', 'block_bad_usernames', 'brain_enabled', 'brain_act', 'trusted_browsers', 'autopilot', 'self_repair', 'rescue_email', 'weekly_letter' );
 
 	public static function init() {
 		if ( ! function_exists( 'wp_register_ability' ) ) {
@@ -72,6 +72,20 @@ class DFLS_Abilities {
 			'description' => __( 'An IP address.', 'dadsfam-login-security' ),
 		);
 		return array(
+			'ask'             => array(
+				__( 'Ask the Brain', 'dadsfam-login-security' ),
+				__( 'Ask a plain-English question about sign-in security (“is my site safe?”, “why was 203.0.113.7 blocked?”, “which accounts are being targeted?”) and get the Brain’s answer, with the actions it suggests.', 'dadsfam-login-security' ),
+				self::obj(
+					array(
+						'question' => array(
+							'type'        => 'string',
+							'description' => __( 'The question, in plain English.', 'dadsfam-login-security' ),
+						),
+					),
+					array( 'question' )
+				),
+				'read',
+			),
 			'get-status'      => array( __( 'Login security status', 'dadsfam-login-security' ), __( 'Whether the sign-in page is safe right now, in plain English, with the numbers behind it, what the Brain knows, the Autopilot level and what self-repair last did.', 'dadsfam-login-security' ), self::obj(), 'read' ),
 			'get-activity'    => array(
 				__( 'Sign-in activity', 'dadsfam-login-security' ),
@@ -180,6 +194,26 @@ class DFLS_Abilities {
 	}
 
 	/* ── Runners ── */
+
+	public static function run_ask( $in ) {
+		$a    = DFLS_Assistant::answer( isset( $in['question'] ) ? sanitize_text_field( (string) $in['question'] ) : '' );
+		$acts = array();
+		foreach ( $a['actions'] as $b ) {
+			$acts[] = '' !== $b['url'] ? array(
+				'label' => $b['label'],
+				'open'  => $b['url'],
+			) : array(
+				'label'  => $b['label'],
+				'action' => $b['act'],
+				'value'  => $b['arg'],
+			);
+		}
+		return array(
+			'answer'            => $a['text'],
+			'suggested_actions' => $acts,
+			'follow_up'         => $a['suggest'],
+		);
+	}
 
 	public static function run_get_status() {
 		$plugin = DFLS_Plugin::instance();

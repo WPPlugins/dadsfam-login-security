@@ -298,6 +298,7 @@ class DFLS_Admin {
 
 		$this->hero( $stats, $locks );
 		DFLS_Admin_Brain::dashboard_strip();
+		DFLS_Admin_Brain::ask_card();
 		$this->setup_steps( $stats );
 		$this->stat_tiles( $stats, count( $locks ) );
 
@@ -915,6 +916,7 @@ class DFLS_Admin {
 			'magic_login'               => array( __( 'Signed in with email link', 'dadsfam-login-security' ), 'safe' ),
 			'rescued'                   => array( __( 'Unlocked by email', 'dadsfam-login-security' ), 'safe' ),
 			'smart_check'               => array( __( 'Asked for an email code', 'dadsfam-login-security' ), 'blue' ),
+			'session_hijack'            => array( __( 'Stopped a stolen session', 'dadsfam-login-security' ), 'risk' ),
 		);
 	}
 
@@ -1327,7 +1329,7 @@ class DFLS_Admin {
 			$out = array_merge( $out, $presets[ $pick ]['values'] );
 		}
 
-		foreach ( array( 'generic_errors', 'honeypot', 'block_user_enum', 'disable_xmlrpc', 'disable_pingback', 'notify_admin', 'notify_new_login', 'block_bad_usernames', 'brain_enabled', 'trusted_browsers', 'brain_act', 'autopilot', 'rescue_email', 'self_repair' ) as $flag ) {
+		foreach ( array( 'generic_errors', 'honeypot', 'block_user_enum', 'disable_xmlrpc', 'disable_pingback', 'notify_admin', 'notify_new_login', 'block_bad_usernames', 'brain_enabled', 'trusted_browsers', 'brain_act', 'autopilot', 'rescue_email', 'self_repair', 'weekly_letter' ) as $flag ) {
 			$out[ $flag ] = empty( $in[ $flag ] ) ? 0 : 1;
 		}
 
@@ -1573,7 +1575,8 @@ class DFLS_Admin {
 		echo '<li><strong>' . esc_html( number_format_i18n( $active ) ) . '</strong><span>' . esc_html__( 'locked out now', 'dadsfam-login-security' ) . '</span></li>';
 		echo '<li><strong>' . esc_html( number_format_i18n( (int) $stats['lockouts_7d'] ) ) . '</strong><span>' . esc_html__( 'lockouts, 7 days', 'dadsfam-login-security' ) . '</span></li>';
 		echo '</ul>';
-		echo '<p><a href="' . esc_url( self::page_url( self::PARENT ) ) . '" class="button button-secondary">' . esc_html__( 'Open Login Security', 'dadsfam-login-security' ) . '</a></p>';
+		DFLS_Admin_Brain::ask_card( true );
+		echo '<p class="dfls-widget-links"><a href="' . esc_url( self::page_url( DFLS_Admin_Brain::PAGE_BRAIN ) ) . '" class="button button-primary">' . esc_html__( 'Open the Brain', 'dadsfam-login-security' ) . '</a> <a href="' . esc_url( self::page_url( self::PARENT ) ) . '" class="button button-secondary">' . esc_html__( 'Open Login Security', 'dadsfam-login-security' ) . '</a></p>';
 		echo '</div>';
 	}
 }
