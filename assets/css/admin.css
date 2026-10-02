@@ -2075,7 +2075,7 @@
 .dfls-brain-copy h2 { color: #fff; font-size: 24px; line-height: 1.25; margin: 10px 0 8px; letter-spacing: -.01em; }
 .dfls-brain-copy p { color: #b8c7e3; font-size: 14.5px; line-height: 1.65; margin: 0 0 18px; max-width: 64ch; }
 .dfls-brain-pills { display: flex; flex-wrap: wrap; gap: 8px; }
-.dfls-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; color: #cfe0ff; background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
+.dfls-brain-pills .dfls-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; color: #cfe0ff; background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
 .dfls-pill.is-level::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 10px #34d399; }
 .is-watchful .dfls-pill.is-level::before { background: #fbbf24; box-shadow: 0 0 10px #fbbf24; }
 .is-shields .dfls-pill.is-level::before { background: #f87171; box-shadow: 0 0 10px #f87171; }
@@ -2299,4 +2299,22 @@
 @media (prefers-reduced-motion: reduce) {
 	.dfls-heat i, .dfls-mstat { animation: none !important; }
 	.dfls-spark-line { animation: none !important; stroke-dashoffset: 0 !important; }
+}
+
+/* ═══ 2.3 — phones: no sideways scrolling, full-width chat ═══ */
+@media (max-width: 600px) {
+	.dfls-hero { overflow: hidden; }
+	.dfls-hero-glow { max-width: 100%; }
+	.dfls-col-main .dfls-card table, .dfls-col-side .dfls-card table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+	.dfls-ask-head { padding: 16px 16px 8px; gap: 12px; }
+	.dfls-ask-head p { display: none; }
+	.dfls-ask-orb { width: 34px; height: 34px; }
+	.dfls-ask-log { padding: 6px 12px 4px; max-height: 64vh; }
+	.dfls-msg .dfls-msg-orb { display: none; }
+	.dfls-msg-body { max-width: 100%; }
+	.dfls-msg.is-you .dfls-msg-body { max-width: 86%; }
+	.dfls-ask-form { padding: 10px 12px 16px; }
+	.dfls-msg-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); min-width: 0; }
+	.dfls-heat { grid-template-columns: 26px repeat(24, minmax(0, 1fr)); gap: 2px; }
+	.dfls-heat i { border-radius: 2px; }
 }

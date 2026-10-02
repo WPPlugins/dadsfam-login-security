@@ -36,11 +36,17 @@ class DFLS_Protection {
 
 		add_action( 'wp_login_failed', array( $this, 'on_failed' ), 10, 2 );
 		add_action( 'wp_login', array( $this, 'on_success' ), 10, 2 );
+		add_action( 'lostpassword_post', array( $this, 'guard_lost_password' ), 10, 2 );
+		add_filter( 'send_retrieve_password_email', array( $this, 'throttle_reset_email' ), 10, 3 );
+		add_action( 'application_password_failed_authentication', array( $this, 'on_app_password_failed' ) );
+		add_action( 'wp_authenticate_application_password_errors', array( $this, 'gate_app_password' ) );
+		add_filter( 'rest_authentication_errors', array( $this, 'generic_rest_auth_error' ), 100 );
 
 		add_action( 'login_form', array( $this, 'honeypot_field' ) );
 		add_action( 'woocommerce_login_form', array( $this, 'honeypot_field' ) );
 		add_filter( 'shake_error_codes', array( $this, 'shake_codes' ) );
 		add_filter( 'wp_login_errors', array( $this, 'announce_lockout' ) );
+		add_filter( 'login_message', array( $this, 'show_locked_notice' ) );
 	}
 
 	/**
@@ -56,6 +62,38 @@ class DFLS_Protection {
 			return new WP_Error( 'dfls_locked', $this->lockout_message( $this->locked_now ) );
 		}
 		return $errors;
+	}
+
+	/**
+	 * Greet a locked-out visitor the moment they open the login page — with the
+	 * countdown and the unlock-by-email link — instead of making them submit a
+	 * wrong password once more to find out why nothing works.
+	 *
+	 * @param string $message Existing login-page message HTML.
+	 * @return string
+	 */
+	public function show_locked_notice( $message ) {
+		if ( self::disabled() || ! empty( $_POST ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- on a POST, announce_lockout() already speaks; nothing is read from the form here.
+			return $message;
+		}
+		$action = isset( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( $_REQUEST['action'] ) ) : 'login'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( '' !== $action && 'login' !== $action ) {
+			return $message;
+		}
+		$ip = DFLS_Plugin::get_ip();
+		if ( '' === $ip || DFLS_Plugin::is_whitelisted( $ip ) || ! $this->is_locked( $ip ) ) {
+			return $message;
+		}
+		return $message . '<div id="login_error" class="notice notice-error dfls-locked-note">' . wp_kses( $this->lockout_message( $ip ), self::message_html() ) . '</div>';
+	}
+
+	/** @return array Tags allowed inside a lockout notice. */
+	private static function message_html() {
+		return array(
+			'strong' => array(),
+			'a'      => array( 'href' => array() ),
+			'br'     => array(),
+		);
 	}
 
 	/** True when the wp-config.php recovery constant is set. */
@@ -278,6 +316,8 @@ class DFLS_Protection {
 		$bot     = ! $exists && $this->is_bot_username( $username );
 		$learned = ! $exists && ! $bot && DFLS_Brain::acting() && DFLS_Brain::is_learned_name( $username ) && DFLS_Brain::net_trust( $ip ) < 1;
 		$verdict = DFLS_Brain::assess_failure( $username, $exists, $bot || $learned );
+		$tokens  = is_array( $verdict['tokens'] ) ? implode( ',', $verdict['tokens'] ) : (string) $verdict['tokens'];
+		$attack  = $exists && empty( $verdict['instant'] ) && false === strpos( $tokens, 'known_browser' ) && DFLS_Brain::net_trust( $ip ) < 1;
 
 		$this->logger->log(
 			DFLS_Logger::STATUS_FAILED,
@@ -297,7 +337,131 @@ class DFLS_Protection {
 		if ( '' === $ip || DFLS_Plugin::is_whitelisted( $ip ) ) {
 			return;
 		}
-		$this->register_failure( $ip, $username, $bot || $learned, $verdict, $learned ? 'learned_name' : '' );
+		$attack = $attack && $this->account_under_attack( $username );
+		$this->register_failure( $ip, $username, $bot || $learned || $attack, $verdict, $learned ? 'learned_name' : ( $attack ? 'account_attack' : '' ) );
+	}
+
+	/**
+	 * A real account is under a spread-out attack when strangers from three or
+	 * more addresses have guessed its password six or more times in the last
+	 * hour. From then on every stranger gets one try, not five.
+	 *
+	 * @param string $username Username tried.
+	 * @return bool
+	 */
+	private function account_under_attack( $username ) {
+		global $wpdb;
+		$since = gmdate( 'Y-m-d H:i:s', strtotime( current_time( 'mysql' ) ) - HOUR_IN_SECONDS );
+		$row   = $wpdb->get_row( $wpdb->prepare( "SELECT COUNT(*) AS tries, COUNT(DISTINCT ip) AS ips FROM {$wpdb->prefix}dfls_log WHERE status = 'failed' AND username = %s AND log_time >= %s AND signals NOT LIKE %s", $username, $since, '%' . $wpdb->esc_like( 'known_browser' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table.
+		return $row && (int) $row->tries >= 6 && (int) $row->ips >= 3;
+	}
+
+	/* ──────────────────────────────────────────────────────────────────
+		Lost password: no flooding, no account-finding
+		────────────────────────────────────────────────────────────────── */
+
+	/**
+	 * At most five reset requests per connection per half hour, and never a
+	 * hint about whether the account exists.
+	 *
+	 * @param WP_Error      $errors    Errors so far.
+	 * @param WP_User|false $user_data The account, if found.
+	 */
+	public function guard_lost_password( $errors, $user_data = false ) {
+		if ( ! is_wp_error( $errors ) ) {
+			return;
+		}
+		$ip = DFLS_Plugin::get_ip();
+		if ( '' !== $ip && ! DFLS_Plugin::is_whitelisted( $ip ) ) {
+			$key = 'dfls_lp_' . md5( DFLS_Plugin::lock_key( $ip ) );
+			$n   = (int) get_transient( $key );
+			if ( $n >= 5 ) {
+				$errors->add( 'dfls_reset_limit', __( '<strong>Too many requests.</strong> Please wait a few minutes before asking for another password reset link.', 'dadsfam-login-security' ) );
+				return;
+			}
+			set_transient( $key, $n + 1, 30 * MINUTE_IN_SECONDS );
+		}
+		if ( $user_data || ! DFLS_Plugin::get( 'generic_errors' ) || array_diff( $errors->get_error_codes(), array( 'invalid_email' ) ) ) {
+			return;
+		}
+		// No such account: show exactly what a real account would see. Which
+		// form it came from is told by the page, not by reading the post — the
+		// WordPress sign-in screen runs on wp-login.php; WooCommerce does not.
+		if ( isset( $GLOBALS['pagenow'] ) && 'wp-login.php' === $GLOBALS['pagenow'] ) {
+			wp_safe_redirect( add_query_arg( 'checkemail', 'confirm', wp_login_url() ) );
+			exit;
+		}
+		if ( function_exists( 'wc_get_account_endpoint_url' ) && did_action( 'woocommerce_before_customer_login_form' ) ) {
+			wp_safe_redirect( add_query_arg( 'reset-link-sent', 'true', wc_get_account_endpoint_url( 'lost-password' ) ) );
+			exit;
+		}
+	}
+
+	/**
+	 * At most three reset emails per account per hour, so nobody can flood a
+	 * person's inbox. Quietly: the page still says "check your email".
+	 *
+	 * @param bool    $send       Whether to send.
+	 * @param string  $user_login Username.
+	 * @param WP_User $user_data  The account.
+	 * @return bool
+	 */
+	public function throttle_reset_email( $send, $user_login = '', $user_data = null ) {
+		if ( ! $send || ! $user_data instanceof WP_User ) {
+			return $send;
+		}
+		$key = 'dfls_lpu_' . $user_data->ID;
+		$n   = (int) get_transient( $key );
+		if ( $n >= 3 ) {
+			return false;
+		}
+		set_transient( $key, $n + 1, HOUR_IN_SECONDS );
+		return $send;
+	}
+
+	/* ──────────────────────────────────────────────────────────────────
+		Application passwords (the REST API)
+		────────────────────────────────────────────────────────────────── */
+
+	/**
+	 * A wrong application password over the REST API is a strike like any
+	 * other wrong password.
+	 *
+	 * @param WP_Error $error Why it failed.
+	 */
+	public function on_app_password_failed( $error ) {
+		static $done = false;
+		if ( $done || ! ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+			return; // XML-RPC sign-ins are already counted through wp_login_failed.
+		}
+		$done = true;
+		$user = isset( $_SERVER['PHP_AUTH_USER'] ) ? sanitize_user( wp_unslash( $_SERVER['PHP_AUTH_USER'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated
+		$this->on_failed( $user, $error );
+	}
+
+	/**
+	 * A locked-out or denied address cannot use an application password either.
+	 *
+	 * @param WP_Error $error Errors so far.
+	 */
+	public function gate_app_password( $error ) {
+		$ip = DFLS_Plugin::get_ip();
+		if ( is_wp_error( $error ) && '' !== $ip && ! DFLS_Plugin::is_whitelisted( $ip ) && ( DFLS_Plugin::is_blacklisted( $ip ) || $this->is_locked( $ip ) ) ) {
+			$error->add( 'dfls_locked', wp_strip_all_tags( $this->generic_block_message() ) );
+		}
+	}
+
+	/**
+	 * The REST API never says whether a username exists.
+	 *
+	 * @param WP_Error|null|true $result Result so far.
+	 * @return WP_Error|null|true
+	 */
+	public function generic_rest_auth_error( $result ) {
+		if ( is_wp_error( $result ) && DFLS_Plugin::get( 'generic_errors' ) && array_intersect( $result->get_error_codes(), array( 'invalid_username', 'invalid_email', 'incorrect_password' ) ) ) {
+			return new WP_Error( 'incorrect_password', __( 'The username or password is incorrect.', 'dadsfam-login-security' ), array( 'status' => 401 ) );
+		}
+		return $result;
 	}
 
 	/**
@@ -345,7 +509,6 @@ class DFLS_Protection {
 			return; // A recognised browser's typo.
 		}
 
-		$row  = $this->get_row( $ip, true );
 		$nowt = strtotime( current_time( 'mysql' ) );
 
 		$limits      = DFLS_Autopilot::limits(
@@ -361,65 +524,74 @@ class DFLS_Protection {
 		$max_lock    = max( 1, (int) DFLS_Plugin::get( 'max_lockouts', 3 ) );
 		$window      = max( 1, (int) DFLS_Plugin::get( 'retry_window', 60 ) );
 
-		$retries  = $row ? (int) $row->retries : 0;
-		$lockouts = $row ? (int) $row->lockouts : 0;
-
-		// Reset the retry counter if the window since the last attempt has elapsed.
-		if ( $row && ! empty( $row->retry_reset ) && strtotime( $row->retry_reset ) < $nowt ) {
-			$retries = 0;
-		}
-		$retries += max( 1, $weight );
-		if ( $instant ) {
-			$retries = $max_retries;
+		// The strike is counted inside the database in one step, so guesses
+		// fired at the same moment can never overwrite each other's count.
+		$row     = $this->strike( $ip, max( 1, $weight ), gmdate( 'Y-m-d H:i:s', $nowt + ( $window * MINUTE_IN_SECONDS ) ) );
+		$retries = $instant ? $max_retries : ( $row ? (int) $row->retries : 1 );
+		if ( $retries < $max_retries ) {
+			return;
 		}
 
-		if ( $retries >= $max_retries ) {
-			++$lockouts;
-			$extended     = ( $lockouts >= $max_lock );
-			$minutes      = $extended ? (int) $limits['extended'] : (int) $limits['duration'];
-			$locked_until = gmdate( 'Y-m-d H:i:s', $nowt + ( $minutes * MINUTE_IN_SECONDS ) );
+		global $wpdb;
+		$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}dfls_lockouts SET lockouts = lockouts + 1, retries = 0, retry_reset = NULL WHERE ip = %s", DFLS_Plugin::lock_key( $ip ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table.
+		$row          = $this->get_row( $ip, true );
+		$lockouts     = $row ? max( 1, (int) $row->lockouts ) : 1;
+		$extended     = ( $lockouts >= $max_lock );
+		$minutes      = $extended ? (int) $limits['extended'] : (int) $limits['duration'];
+		$locked_until = gmdate( 'Y-m-d H:i:s', $nowt + ( $minutes * MINUTE_IN_SECONDS ) );
+		$this->upsert( $ip, array( 'locked_until' => $locked_until ) );
+		$this->locked_now = $ip;
+		$this->logger->log(
+			DFLS_Logger::STATUS_LOCKOUT,
+			$username,
+			$ip,
+			array(
+				'source'  => DFLS_Brain::channel(),
+				'score'   => $verdict['score'],
+				'signals' => $why,
+			)
+		);
 
-			$this->upsert(
-				$ip,
-				array(
-					'retries'      => 0,
-					'lockouts'     => $lockouts,
-					'retry_reset'  => null,
-					'locked_until' => $locked_until,
-				)
-			);
-			$this->locked_now = $ip;
-			$this->logger->log(
-				DFLS_Logger::STATUS_LOCKOUT,
-				$username,
-				$ip,
-				array(
-					'source'  => DFLS_Brain::channel(),
-					'score'   => $verdict['score'],
-					'signals' => $why,
-				)
-			);
+		/**
+		 * Fires when an IP is locked out.
+		 *
+		 * @param string $ip           Address.
+		 * @param string $username     Username tried.
+		 * @param string $locked_until MySQL datetime (site time).
+		 * @param bool   $extended     Whether this is an extended lockout.
+		 */
+		do_action( 'dfls_lockout', $ip, $username, $locked_until, $extended );
+	}
 
-			/**
-			 * Fires when an IP is locked out.
-			 *
-			 * @param string $ip           Address.
-			 * @param string $username     Username tried.
-			 * @param string $locked_until MySQL datetime (site time).
-			 * @param bool   $extended     Whether this is an extended lockout.
-			 */
-			do_action( 'dfls_lockout', $ip, $username, $locked_until, $extended );
-		} else {
-			$this->upsert(
-				$ip,
+	/**
+	 * Add a strike in one database step and return the fresh row.
+	 *
+	 * @param string $ip           Address.
+	 * @param int    $weight       Strikes to add.
+	 * @param string $window_until When the count starts again (site time).
+	 * @return object|null
+	 */
+	private function strike( $ip, $weight, $window_until ) {
+		global $wpdb;
+		$key = DFLS_Plugin::lock_key( $ip );
+		$now = current_time( 'mysql' );
+		$hit = $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}dfls_lockouts SET retries = CASE WHEN retry_reset IS NOT NULL AND retry_reset < %s THEN %d ELSE retries + %d END, retry_reset = %s, updated_at = %s WHERE ip = %s", $now, $weight, $weight, $window_until, $now, $key ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table.
+		if ( ! $hit ) {
+			$made = $wpdb->insert(
+				$wpdb->prefix . 'dfls_lockouts',
 				array(
-					'retries'      => $retries,
-					'lockouts'     => $lockouts,
-					'retry_reset'  => gmdate( 'Y-m-d H:i:s', $nowt + ( $window * MINUTE_IN_SECONDS ) ),
-					'locked_until' => null,
+					'ip'          => $key,
+					'retries'     => $weight,
+					'lockouts'    => 0,
+					'retry_reset' => $window_until,
+					'updated_at'  => $now,
 				)
-			);
+			); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- custom table.
+			if ( ! $made ) { // Another request created the row a moment ago: count on it.
+				$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}dfls_lockouts SET retries = retries + %d, retry_reset = %s, updated_at = %s WHERE ip = %s", $weight, $window_until, $now, $key ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table.
+			}
 		}
+		return $this->get_row( $ip, true );
 	}
 
 	/* ──────────────────────────────────────────────────────────────────
@@ -478,6 +650,7 @@ class DFLS_Protection {
 	 */
 	private function get_row( $ip, $fresh = false ) {
 		global $wpdb;
+		$ip = DFLS_Plugin::lock_key( $ip );
 		if ( ! $fresh && array_key_exists( $ip, $this->rows ) ) {
 			return $this->rows[ $ip ];
 		}
@@ -491,6 +664,7 @@ class DFLS_Protection {
 	 */
 	private function upsert( $ip, array $data ) {
 		global $wpdb;
+		$ip                 = DFLS_Plugin::lock_key( $ip );
 		$data['updated_at'] = current_time( 'mysql' );
 		$exists             = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}dfls_lockouts WHERE ip = %s", $ip ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table.
 		if ( $exists ) {
@@ -509,6 +683,7 @@ class DFLS_Protection {
 	 */
 	public function clear( $ip ) {
 		global $wpdb;
+		$ip = DFLS_Plugin::lock_key( $ip );
 		$wpdb->delete( $wpdb->prefix . 'dfls_lockouts', array( 'ip' => $ip ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table.
 		unset( $this->rows[ $ip ] );
 	}

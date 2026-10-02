@@ -35,8 +35,83 @@ class DFLS_Assistant {
 	/** Answers that can follow on from the last one with a new time span. */
 	const FOLLOWS = array( 'attackers', 'people', 'summary', 'count', 'targeted', 'rhythm', 'usernames', 'diary' );
 
+	/** Longest question the Brain reads. Nobody types more, and it keeps every answer fast, whoever is asking. */
+	const MAX_QUESTION = 500;
+
+	/** Keyword matches scoring under this are weak enough for the meaning layer to have a say. */
+	const WEAK_RULE = 2.6;
+
+	/** Answers that offer to change something: the meaning layer never chooses or overrides these. */
+	const ACTS = array( 'block', 'unlock', 'allow', 'signout', 'settings', 'undo', 'letter', 'repair', 'cant', 'chat', 'frustrated' );
+
+	/**
+	 * Real words that are also everyday slips of a word the Brain knows. Each is fixed
+	 * only where the slip is plain: "this weak" is "this week", "a weak password" is not.
+	 * word => array( fix, neighbour to check ('prev' or 'next'), pattern the neighbour must match ).
+	 */
+	const SLIPS = array(
+		'weak'   => array( 'week', 'prev', '/^(this|last|next|past|per|every|each|one)$/' ),
+		'mouth'  => array( 'month', 'prev', '/^(this|last|next|past|per|every|each|one)$/' ),
+		'look'   => array( 'lock', 'next', '/^out$/' ),
+		'looked' => array( 'locked', 'next', '/^out$/' ),
+	);
+
+	/**
+	 * Everyday English words that sit a letter or two away from a word the Brain knows,
+	 * so the typo-fixer must leave them alone. Rebuilt by tools/regen_real_words.sh.
+	 */
+	const REAL_WORDS = 'accounted achieve acres activate activist activists actor actress addressed aligned allen'
+		. ' alley allies almighty amounts andrews anger archive artwork assigned attempted attract'
+		. ' attracted backed bake bank bankers bargain bark batch bats battery batting bean bearing'
+		. ' beating becoming beef beer bees begging beijing bell bend bets betting between beverly bits'
+		. ' bitter black blast bless blessed blessing blogs boats boeing bombers bombing bone booking'
+		. ' boots bore boss both bout boys bread breathing breeding brewing brian bright brighter bring'
+		. ' britain broader broke broker brother brothers buck buddies burn burning business butter buys'
+		. ' cafe cake camping cannon carried cast cave ceiling cell chat checked cheek chen chick chuck'
+		. ' clause clean cleaned cleaner cleaning cleared clearer clock closing cock coding combine'
+		. ' commanded commander commanders comments commons compact company compass compete comprised'
+		. ' concealed conceived concerns condemned cone controller converted cooking cooling core'
+		. ' correctly cost court cracked creating cried crying cunt currency cutting dairy dancer'
+		. ' dancers dave dawn dealing dean decent decides deep deer defines delayed dense descent'
+		. ' designed desires despair diagnosis dick dies disk district dock dogs doin dome dong dont'
+		. ' dope dose doses dots dozen drain dreaming dressed dresses dressing dried drone drying dying'
+		. ' earned earning easiest east eight empathy estates ever exploit faction factory fake fast'
+		. ' fastest feeds fees fell fever fight fighter fighters fist fitting flee food fool foot'
+		. ' forcing fork form forming founder four freak freaking fred freight fried frog fuels gain'
+		. ' games gave gift glowing goes gold gone gore gown grain growing guns guts hack hair hall'
+		. ' halls halo happens hatch hate heading healing hear hearing hearted heath heating heck heels'
+		. ' held hell here herself history hitting hood horse host immense incoming insecure insight'
+		. ' iphone jack jackets jake james jean jeep jews joining keen kirk knew knight knights knocked'
+		. ' knot knox lack lacked lake largest latter leading leak lean leaning learning learns least'
+		. ' leather leaving lecture left legs lend lens lessons lets letting lick life light lighter'
+		. ' lime lisa located locker locking logan logic logo lone looking lose loser loss lots lottery'
+		. ' luck lust manager mann manning mark markers marking married mary mask match matter matters'
+		. ' meal meat meet meeting meetings megan melt melting members mere mess messing meter mick'
+		. ' might mild mission missions mock mode mold mood moon moore moss mount mounting move must'
+		. ' named nets newer newport nick none noon nothing nowhere nuclear nuts obsession offline older'
+		. ' ongoing opening order outline oven oversight overweight owen pack packed packers parking'
+		. ' passion passport past patch pattern pearson peer pension pensions percent persian pick'
+		. ' polling popping pork post posting pots pour pouring praying present pressed pressing prevent'
+		. ' production projected projection prom prone prosecution protecting protective protects'
+		. ' proving putting rack rain ranger rangers reactor reading receipt recognizes register related'
+		. ' relates replaced resigned resort resorts resting restrict reverse rick rise rock rocking'
+		. ' rust sack sacked sage sake sale same sand save scoring scratch sean season seasons seating'
+		. ' seats section sections seed seek seen seizure sell sense sent service services setting'
+		. ' settling shallow shave shaw shelf shocked shoe shop shot sick sight sister sisters sitting'
+		. ' slam slip slow snow soon sore sorry sour speak speaking spend stake staring stars start'
+		. ' starts startup state states statistical statue statute staying stays stiff store storm'
+		. ' strange strength striker string strings strong stronger stuff suffers summers suspicion'
+		. ' swallow swim taken tale tall tape targets tate tearing teen tend tense tension tensions'
+		. ' testing thai than theatre thee theme then these thin thread threads three throat thrust'
+		. ' thunder thus tick tide tied tight tightly tile till tire tired toes token toll tone tonight'
+		. ' torn tory tour town tracked tracking tractor trading train trained treason treat treating'
+		. ' tree trent tries turf turning twitch twitter uber unable unclear unto upcoming upright used'
+		. ' uses ussr varying vast verbal very visible visions wake walking walter warming warning watch'
+		. ' water wave wealth wealthy wear wearing weather weed well wheat whore witch wonder wonders'
+		. ' wood word wore workout worm worn worries worrying worst wright wyoming yell york zone';
+
 	/** Words that never name a person. */
-	const STOP = array( 'the', 'and', 'for', 'why', 'who', 'what', 'when', 'where', 'how', 'can', 'cannot', 'not', 'sign', 'signed', 'signing', 'into', 'out', 'back', 'let', 'unlock', 'block', 'ban', 'allow', 'are', 'was', 'were', 'did', 'does', 'this', 'that', 'with', 'from', 'site', 'please', 'locked', 'lock', 'our', 'you', 'your', 'them', 'they', 'him', 'her', 'user', 'users', 'account', 'address', 'happened', 'today', 'yesterday', 'week', 'night', 'last', 'brain', 'autopilot', 'everyone', 'everybody', 'all', 'people', 'safe', 'attack', 'attacks', 'attacking', 'blocked', 'still', 'getting', 'keeps', 'keep', 'help', 'there', 'any', 'have', 'has', 'been', 'show', 'tell', 'give', 'about', 'more', 'less', 'make', 'turn', 'switch', 'off', 'strict', 'stricter', 'relaxed', 'balanced', 'check', 'fix', 'again', 'now', 'right', 'just', 'wrong', 'password', 'passwords', 'trying', 'tried', 'try', 'being', 'should', 'would', 'could', 'will', 'shall', 'done', 'doing', 'get', 'got', 'its', 'it', 'is', 'am', 'an', 'a', 'to', 'of', 'in', 'on', 'at', 'by', 'or', 'if', 'so', 'do', 'be', 'me', 'my', 'i', 'we', 'us', 'many', 'much', 'month', 'every', 'device', 'devices', 'phone', 'lost', 'online', 'time', 'times', 'day', 'days', 'most', 'which', 'many', 'wie', 'wat', 'hoekom', 'waarom', 'hoe', 'kan', 'nie', 'die', 'het', 'van', 'vir', 'en', 'sy', 'hy', 'haar', 'hom', 'dit', 'daardie', 'hierdie', 'vandag', 'gister', 'ons', 'jy', 'jou', 'ek', 'almal', 'nou', 'aan', 'af', 'uit', 'op', 'inteken', 'aanmeld', 'webwerf', 'veilig', 'hoeveel' );
+	const STOP = array( 'the', 'and', 'for', 'why', 'who', 'what', 'when', 'where', 'how', 'can', 'cannot', 'not', 'sign', 'signed', 'signing', 'into', 'out', 'back', 'let', 'unlock', 'block', 'ban', 'allow', 'are', 'was', 'were', 'did', 'does', 'this', 'that', 'with', 'from', 'site', 'please', 'locked', 'lock', 'our', 'you', 'your', 'them', 'they', 'him', 'her', 'user', 'users', 'account', 'address', 'happened', 'today', 'yesterday', 'week', 'night', 'last', 'brain', 'autopilot', 'everyone', 'everybody', 'all', 'people', 'safe', 'attack', 'attacks', 'attacking', 'blocked', 'still', 'getting', 'keeps', 'keep', 'help', 'there', 'any', 'have', 'has', 'been', 'show', 'tell', 'give', 'about', 'more', 'less', 'make', 'turn', 'switch', 'off', 'strict', 'stricter', 'relaxed', 'balanced', 'check', 'fix', 'again', 'now', 'right', 'just', 'wrong', 'password', 'passwords', 'trying', 'tried', 'try', 'being', 'should', 'would', 'could', 'will', 'shall', 'done', 'doing', 'get', 'got', 'its', 'it', 'is', 'am', 'an', 'a', 'to', 'of', 'in', 'on', 'at', 'by', 'or', 'if', 'so', 'do', 'be', 'me', 'my', 'i', 'we', 'us', 'many', 'much', 'month', 'every', 'device', 'devices', 'phone', 'lost', 'online', 'time', 'times', 'day', 'days', 'most', 'which', 'many', 'wie', 'wat', 'hoekom', 'waarom', 'hoe', 'kan', 'nie', 'die', 'het', 'van', 'vir', 'en', 'sy', 'hy', 'haar', 'hom', 'dit', 'daardie', 'hierdie', 'vandag', 'gister', 'ons', 'jy', 'jou', 'ek', 'almal', 'nou', 'aan', 'af', 'uit', 'op', 'inteken', 'aanmeld', 'webwerf', 'veilig', 'hoeveel', 'weer', 'elke', 'toestel', 'toestelle', 'daarvoor', 'daarvan', 'vertel', 'meer', 'oral', 'teken', 'laat', 'maak', 'sal', 'moet', 'ook', 'net', 'nog', 'baie', 'hier', 'daar', 'goed', 'kyk', 'sien', 'gee', 'kry', 'wys', 'werk', 'verlede', 'gebeur', 'hulle', 'val', 'aanval', 'aanvalle', 'wanneer', 'waar', 'laaste', 'mense', 'maand', 'dae', 'dag', 'asseblief', 'dankie', 'strenger', 'ontsluit', 'blokkeer', 'uitgesluit', 'ingeteken', 'probeer', 'stuur', 'weeklikse', 'verslag', 'brein', 'foon', 'verloor', 'gesteel', 'gedoen', 'self', 'watter', 'besigste', 'aanlyn' );
 
 	public static function init() {
 		add_action( 'wp_ajax_dfls_ask', array( __CLASS__, 'ajax_ask' ) );
@@ -60,18 +135,26 @@ class DFLS_Assistant {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error( array( 'text' => __( 'Only administrators can do that.', 'dadsfam-login-security' ) ), 403 );
 		}
-		$act = isset( $_POST['act'] ) ? sanitize_key( wp_unslash( $_POST['act'] ) ) : '';
-		$arg = isset( $_POST['arg'] ) ? sanitize_text_field( wp_unslash( $_POST['arg'] ) ) : '';
-		$res = self::perform( $act, $arg );
+		$act    = isset( $_POST['act'] ) ? sanitize_key( wp_unslash( $_POST['act'] ) ) : '';
+		$arg    = isset( $_POST['arg'] ) ? sanitize_text_field( wp_unslash( $_POST['arg'] ) ) : '';
+		$lang   = isset( $_POST['lang'] ) ? sanitize_key( wp_unslash( $_POST['lang'] ) ) : '';
+		$af     = ( 'af' === $lang ) && self::afrikaans( true );
+		$before = DFLS_Plugin::settings();
+		$res    = self::perform( $act, $arg );
 		if ( is_wp_error( $res ) ) {
 			wp_send_json_error( array( 'text' => $res->get_error_message() ) );
 		}
-		wp_send_json_success(
-			array(
-				'text'    => $res,
-				'suggest' => array( __( 'Is my site safe?', 'dadsfam-login-security' ), __( 'Who is locked out?', 'dadsfam-login-security' ) ),
-			)
+		$undo = self::undo_button( $act, $arg, $before );
+		$out  = array(
+			'text'    => $res,
+			'actions' => $undo ? array( $undo ) : array(),
+			'suggest' => array( __( 'Is my site safe?', 'dadsfam-login-security' ), __( 'Who is locked out?', 'dadsfam-login-security' ) ),
+			'context' => array( 'lang' => $af ? 'af' : 'en' ),
 		);
+		if ( $af ) {
+			self::afrikaans( false );
+		}
+		wp_send_json_success( $out );
 	}
 
 	/* ──────────────────────────────────────────────────────────────────
@@ -83,15 +166,15 @@ class DFLS_Assistant {
 		static $map = null;
 		if ( null === $map ) {
 			$map = array(
-				'help'      => array( 'help', 'what can you do', 'what can i ask', 'how does this work', 'what do you do', 'commands', 'hello', 'hey', 'hi there', 'good morning', 'good evening', 'hallo', 'goeie more', 'goeie middag', 'goeienaand', 'wat kan jy doen' ),
+				'help'      => array( 'help', 'hi', 'hiya', 'howzit', 'what can you do', 'what can i ask', 'how does this work', 'what do you do', 'commands', 'hello', 'hey', 'hi there', 'good morning', 'good evening', 'hallo', 'goeie more', 'goeie middag', 'goeienaand', 'wat kan jy doen' ),
 				'unlock'    => array( 'unlock', 'let in', 'let back', 'back in', 'unblock', 'lift', 'cannot sign in', 'locked out', 'free up', 'release', 'let them in', 'let him in', 'let her in', 'ontsluit', 'laat in', 'laat hom in', 'laat haar in', 'nie inteken', 'nie inkom', 'uitgesluit' ),
-				'why'       => array( 'why', 'reason', 'what happened to', 'what did', 'who is', 'tell me about', 'hoekom', 'waarom' ),
+				'why'       => array( 'why', 'reason', 'what happened to', 'what did', 'who is', 'tell me about', 'tell me more', 'hoekom', 'waarom', 'vertel my meer', 'vertel my van' ),
 				'block'     => array( 'block', 'ban', 'deny', 'blacklist', 'keep out', 'get rid of', 'blokkeer', 'verban', 'hou uit' ),
 				'allow'     => array( 'allow', 'whitelist', 'trust', 'never lock', 'allow list', 'safe list', 'vertrou', 'nooit uitsluit' ),
-				'status'    => array( 'safe', 'status', 'under attack', 'how are we', 'how is it going', 'anything wrong', 'threat', 'danger', 'shields', 'protected', 'secure', 'all good', 'veilig', 'onder aanval', 'hoe gaan dit', 'alles reg', 'beskerm' ),
-				'attackers' => array( 'who is attacking', 'attackers', 'attacking', 'bots', 'hackers', 'where are the attacks', 'networks', 'coming from', 'botnet', 'wie val', 'aanvallers', 'kuberkrakers' ),
+				'status'    => array( 'safe', 'status', 'under attack', 'how are we', 'how is it going', 'anything wrong', 'threat', 'danger', 'shields', 'protected', 'secure', 'all good', 'getting hacked', 'been hacked', 'being hacked', 'am i hacked', 'feels wrong', 'something wrong', 'is it safe', 'how bad', 'worried', 'worry', 'everything ok', 'everything okay', 'everything alright', 'suspicious', 'concerned', 'veilig', 'onder aanval', 'hoe gaan dit', 'alles reg', 'beskerm' ),
+				'attackers' => array( 'who is attacking', 'attackers', 'attacking', 'bots', 'hackers', 'where are the attacks', 'networks', 'coming from', 'botnet', 'breaking in', 'break in', 'break-in', 'trying to get in', 'tried to get in', 'keeps trying', 'keep trying', 'log in as me', 'login as me', 'baddies', 'bad guys', 'who attacked', 'who attacks', 'wie val', 'aanvallers', 'kuberkrakers' ),
 				'lockouts'  => array( 'who is locked', 'locked out now', 'lockouts', 'who got locked', 'locked right now', 'currently locked', 'time-out', 'timeout', 'wie is uitgesluit', 'uitsluitings' ),
-				'summary'   => array( 'what happened', 'happening', 'going on', 'summary', 'report', 'last night', 'today', 'yesterday', 'this week', 'overnight', 'recap', 'news', 'update me', 'catch me up', 'wat het gebeur', 'opsomming', 'verslag', 'gisteraand', 'vandag', 'gister', 'hierdie week', 'nuus' ),
+				'summary'   => array( 'what happened', 'happening', 'going on', 'summary', 'report', 'last night', 'today', 'yesterday', 'this week', 'overnight', 'recap', 'news', 'update me', 'catch me up', 'been attacked', 'any attacks', 'any attempts', 'attack me', 'attacked me', 'get attacked', 'wat het gebeur', 'opsomming', 'verslag', 'gisteraand', 'vandag', 'gister', 'hierdie week', 'nuus' ),
 				'people'    => array( 'who signed in', 'sign ins', 'sign-ins', 'people', 'users', 'browsers', 'devices', 'who has been in', 'visitors', 'staff', 'wie het ingeteken', 'wie het aangemeld', 'mense', 'gebruikers' ),
 				'settings'  => array( 'strict', 'stricter', 'tighter', 'relaxed', 'looser', 'balanced', 'turn on', 'turn off', 'switch on', 'switch off', 'enable', 'disable', 'protection level', 'settings', 'strenger', 'streng', 'ontspanne', 'skakel aan', 'skakel af', 'aanskakel', 'afskakel', 'instellings' ),
 				'repair'    => array( 'fix', 'repair', 'check everything', 'health', 'doctor', 'broken', 'problem', 'not working', 'self repair', 'check yourself', 'diagnose', 'herstel', 'regmaak', 'maak reg', 'kontroleer', 'probleem' ),
@@ -105,9 +188,10 @@ class DFLS_Assistant {
 				'online'    => array( 'signed in now', 'online', 'who is in', 'sessions', 'active sessions', 'nou ingeteken', 'aanlyn' ),
 				'signout'   => array( 'sign out', 'kick out', 'end session', 'end sessions', 'lost phone', 'lost my phone', 'stolen phone', 'stolen laptop', 'lost laptop', 'every device', 'all devices', 'teken uit', 'meld af', 'foon verloor', 'foon gesteel' ),
 				'explain'   => array( 'what is', 'what does', 'what are', 'how does', 'meaning of', 'what do you mean', 'explain', 'wat is', 'wat beteken', 'verduidelik' ),
-				'howto'     => array( 'how do i', 'how can i', 'how to', 'where do i', 'where can i', 'hoe kan ek', 'hoe doen ek', 'waar kan ek' ),
+				'howto'     => array( 'how do i', 'how can i', 'how to', 'where do i', 'where can i', 'show me the log', 'show the log', 'open the log', 'see the log', 'activity log', 'clear the log', 'clear log', 'delete the log', 'delete all logs', 'delete the logs', 'empty the log', 'hoe kan ek', 'hoe doen ek', 'waar kan ek' ),
 				'diary'     => array( 'what did you do', 'what have you done', 'by yourself', 'on your own', 'diary', 'what have you been doing', 'wat het jy gedoen', 'self gedoen' ),
 				'letter'    => array( 'weekly email', 'weekly report', 'email me', 'send me', 'every monday', 'weekly letter', 'weekly story', 'weeklikse', 'e-pos my' ),
+				'undo'      => array( 'undo', 'take that back', 'take it back', 'revert' ),
 			);
 		}
 		return $map;
@@ -127,6 +211,7 @@ class DFLS_Assistant {
 		$t = preg_replace( '/\b(whos)\b/', 'who is', $t );
 		$t = preg_replace( '/\b(log ?out|log-out|sign-out|signout|logged out|log off)\b/', 'sign out', $t );
 		$t = preg_replace( '/\b(logged in)\b/', 'signed in', $t );
+		$t = preg_replace( '/\b(log ?ins|log-ins|logins|signins)\b/', 'sign ins', $t );
 		$t = preg_replace( '/\b(log ?in|log-in|log on|login|logging in|sign on|sign-in|signin)\b/', 'sign in', $t );
 		$t = preg_replace( '/\b(e-mail)\b/', 'email', $t );
 		$t = preg_replace( '/\b(2fa|2-fa|two-factor)\b/', 'two factor', $t );
@@ -142,7 +227,7 @@ class DFLS_Assistant {
 		}
 		$v             = array();
 		$lists         = self::intents();
-		$lists['more'] = array( 'attack', 'attacks', 'password', 'passwords', 'yesterday', 'today', 'month', 'week', 'address', 'addresses', 'autopilot', 'brain', 'lockout', 'lockouts', 'browser', 'browsers', 'captcha', 'honeypot', 'recognised', 'recognized', 'everyone', 'everybody', 'network', 'networks', 'username', 'usernames', 'session', 'sessions', 'signed', 'strict', 'relaxed', 'blocked', 'unlocked', 'people', 'weekly', 'email', 'letter', 'factor', 'passkey' );
+		$lists['more'] = array( 'attack', 'attacks', 'password', 'passwords', 'yesterday', 'today', 'month', 'week', 'address', 'addresses', 'autopilot', 'brain', 'lockout', 'lockouts', 'browser', 'browsers', 'captcha', 'honeypot', 'recognised', 'recognized', 'everyone', 'everybody', 'network', 'networks', 'username', 'usernames', 'session', 'sessions', 'signed', 'strict', 'relaxed', 'blocked', 'unlocked', 'people', 'weekly', 'email', 'letter', 'factor', 'passkey', 'version', 'account', 'accounts', 'hacked', 'compromised', 'openai', 'chatgpt', 'authenticator', 'country', 'baddies', 'stranger', 'breaking', 'claude', 'gemini', 'copilot' );
 		foreach ( $lists as $words ) {
 			foreach ( $words as $phrase ) {
 				foreach ( explode( ' ', $phrase ) as $w ) {
@@ -153,6 +238,22 @@ class DFLS_Assistant {
 			}
 		}
 		return $v;
+	}
+
+	/**
+	 * Everyday English words that sit a letter or two away from a word the Brain
+	 * knows. They are never "corrected": "strong" is not "strict", "offline" is not
+	 * "online", "ever" is not "never". Checked against the 10,000 most common English
+	 * words by the test suite, and rebuilt whenever the Brain learns new words.
+	 *
+	 * @return array Word => true.
+	 */
+	private static function real_words() {
+		static $w = null;
+		if ( null === $w ) {
+			$w = array_flip( preg_split( '/\s+/', trim( self::REAL_WORDS ) ) );
+		}
+		return $w;
 	}
 
 	/**
@@ -211,10 +312,18 @@ class DFLS_Assistant {
 	 */
 	private static function correct( $q, array $keep ) {
 		$vocab = self::vocabulary();
+		$real  = self::real_words();
+		$slips = self::SLIPS;
+		$words = explode( ' ', $q );
 		$out   = array();
-		foreach ( explode( ' ', $q ) as $w ) {
+		foreach ( $words as $i => $w ) {
 			$len = strlen( $w );
-			if ( $len < 4 || isset( $vocab[ $w ] ) || isset( $keep[ $w ] ) || preg_match( '/[^a-z]/', $w ) || in_array( $w, self::STOP, true ) ) {
+			if ( isset( $slips[ $w ] ) ) {
+				$near  = 'next' === $slips[ $w ][1] ? ( isset( $words[ $i + 1 ] ) ? $words[ $i + 1 ] : '' ) : ( $i > 0 ? $words[ $i - 1 ] : '' );
+				$out[] = preg_match( $slips[ $w ][2], $near ) ? $slips[ $w ][0] : $w;
+				continue;
+			}
+			if ( $len < 4 || isset( $vocab[ $w ] ) || isset( $keep[ $w ] ) || isset( $real[ $w ] ) || preg_match( '/[^a-z]/', $w ) || in_array( $w, self::STOP, true ) ) {
 				$out[] = $w;
 				continue;
 			}
@@ -274,13 +383,13 @@ class DFLS_Assistant {
 			$days = 2;
 		} elseif ( preg_match( '/\b(month|30 days|maand)\b/', $q ) ) {
 			$days = 30;
-		} elseif ( preg_match( '/\b(this year|last year|jaar)\b/', $q ) ) {
+		} elseif ( preg_match( '/\b(this year|last year|ever|all time|so far|jaar)\b/', $q ) ) {
 			$days = 90;
 		} elseif ( ! preg_match( '/\b(week|7 days)\b/', $q ) ) {
 			$set = false;
 		}
 		// "The week before", "the previous month": the window before this one.
-		$offset = ( $set && preg_match( '/\b(week|month|maand|days) before\b|\b(previous|prior|vorige)\b|\bbefore that\b/', $q ) ) ? $days : 0;
+		$offset = ( $set && preg_match( '/\b(week|month|maand|days|dae) (before|daarvoor)\b|\b(previous|prior|vorige)\b|\bbefore that\b/', $q ) ) ? $days : 0;
 		return array(
 			'ips'      => array_values( array_unique( $ips ) ),
 			'range'    => $range,
@@ -288,7 +397,7 @@ class DFLS_Assistant {
 			'days'     => $days,
 			'days_set' => $set,
 			'offset'   => $offset,
-			'me'       => (bool) preg_match( '/\b(me|myself|my own|my address|my ip|i am|mine|my eie)\b/', $q ),
+			'me'       => (bool) preg_match( '/\b(me|myself|my own|my address|my ip|i am|mine|my eie)\b/', $q ) || ( 'af' === self::language( $q, 'en' ) && preg_match( '/\b(my|ek)\b/', $q ) ),
 			'all'      => (bool) preg_match( '/\b(everyone|everybody|all of them|all addresses|every one|almal|all)\b/', $q ),
 		);
 	}
@@ -382,7 +491,8 @@ class DFLS_Assistant {
 	 * @return string
 	 */
 	private static function intent( $q, array $e ) {
-		$score = array();
+		self::$rule_best = 0.0;
+		$score           = array();
 		foreach ( self::intents() as $intent => $words ) {
 			foreach ( $words as $w ) {
 				if ( preg_match( '/\b' . preg_quote( $w, '/' ) . '\b/', $q ) ) {
@@ -391,14 +501,86 @@ class DFLS_Assistant {
 			}
 		}
 		// Sentences that keywords alone miss.
-		if ( preg_match( '/\b(sign|kick|throw) (\w+ ){1,2}out\b/', $q ) ) {
+		if ( preg_match( '/\b(sign|kick|throw) (\w+ ){1,2}out\b|\bteken (\S+ ){1,4}uit\b/', $q ) ) {
 			$score['signout'] = ( isset( $score['signout'] ) ? $score['signout'] : 0 ) + 3;
 		}
-		if ( preg_match( '/\b(turn|switch|skakel|sit) (\w+ ){0,3}(on|off|aan|af)\b/', $q ) ) {
+		if ( preg_match( '/\b(turn|switch|skakel|sit) (\S+ ){0,3}(on|off|aan|af)\b/', $q ) ) {
 			$score['settings'] = ( isset( $score['settings'] ) ? $score['settings'] : 0 ) + 2.5;
 		}
-		if ( preg_match( '/\bwho is (signed in|online|on|in)\b|\b(signed|still) in (right )?now\b/', $q ) ) {
+		if ( preg_match( '/\blaat (\S+ ){1,3}in\b/', $q ) ) {
+			$score['unlock'] = ( isset( $score['unlock'] ) ? $score['unlock'] : 0 ) + 3;
+		}
+		if ( preg_match( '/\bwho is (signed in|online)\b|\bwho is (on|in)( right now| now| at the moment| here)?\s*$|\b(signed|still) in (right )?now\b/', $q ) ) {
 			$score['online'] = ( isset( $score['online'] ) ? $score['online'] : 0 ) + 3;
+		}
+		// "Did someone get into my account?" — a worried compromise check.
+		if ( ( preg_match( '/\b(hacked|compromised|breached)\b/', $q ) && preg_match( '/\b(account|profile|login|me|my)\b/', $q ) )
+			|| preg_match( '/\b(someone|somebody|stranger|hacker|they)\b.{0,24}\b(got|get|getting|is|logged|signed|broke|break)\b.{0,16}\b(in|into|account)\b/', $q )
+			|| preg_match( '/\b(got|get|getting|logged|signed|broke|break)\b.{0,16}\binto (my )?account\b/', $q )
+			|| preg_match( '/\bmy account\b.{0,20}\b(hacked|safe|compromised|breached|broken|stolen)\b/', $q )
+			|| preg_match( '/\bunauthori[sz]ed\b|\bsomeone (is|got) in\b|\bhacked my\b|\bbroke into\b/', $q ) ) {
+			$score['breach'] = ( isset( $score['breach'] ) ? $score['breach'] : 0 ) + 6;
+		}
+		// "Are you an AI? Do you send my data to OpenAI? What version is this?" — trust, privacy, version.
+		if ( preg_match( '/\b(are|is) (you|this|it)\b.{0,14}\bai\b|\bchat ?gpt\b|\bopen ?ai\b|\bclaude\b|\bgemini\b|\bcopilot\b|\bllm\b|\blanguage model\b|\bartificial intelligence\b|\bwho are you\b|\b(send|sending|sent|share|leak|store|steal)\b.{0,16}\bdata\b|\bphone home\b|\bto the cloud\b|\bmy data\b|\bdo you spy\b/', $q )
+			|| preg_match( '/\bwhat version\b|\bwhich version\b|\bversion (is|number|are|of)\b|\bwhat is the version\b/', $q ) ) {
+			$score['trust'] = ( isset( $score['trust'] ) ? $score['trust'] : 0 ) + 6;
+		}
+		// Things it politely cannot do, or that live in PRO.
+		if ( preg_match( '/\bcaptcha\b|\bhuman check\b|\bare you human\b/', $q )
+			|| preg_match( '/\b(change|reset|new|forgot|forgotten)\b.{0,14}\bpassword\b|\bpassword\b.{0,14}\b(change|reset)\b/', $q )
+			|| preg_match( '/\bpasswords?\b.{0,24}\b(strong|stronger|weak|strength|secure|good enough|safe enough)\b|\b(strong|stronger|weak|secure)\b.{0,12}\bpasswords?\b/', $q )
+			|| preg_match( '/\bgeo.?block\b|\bby country\b|\bblock\b.{0,16}\b(china|russia|country|countries|nation|region)\b/', $q ) ) {
+			$score['cant'] = ( isset( $score['cant'] ) ? $score['cant'] : 0 ) + 6;
+		}
+		// Two-factor / passkeys are a real Pro feature — use the canonical explanation, not a denial.
+		if ( preg_match( '/\btwo.?factor\b|\b2fa\b|\bmfa\b|\bauthenticator\b|\bpasskeys?\b|\botp\b/', $q ) ) {
+			$score['explain'] = ( isset( $score['explain'] ) ? $score['explain'] : 0 ) + 6;
+		}
+		// "What is new?": this version's release notes (not "what is new today?", which is a summary).
+		if ( ! $e['days_set'] && preg_match( '/\bwhat is new\b|\bwhat (has )?changed\b|\bnew features?\b|\bchange ?log\b|\blatest (update|version|release)\b|\brelease notes\b/', $q ) ) {
+			$score['whatsnew'] = ( isset( $score['whatsnew'] ) ? $score['whatsnew'] : 0 ) + 6;
+		}
+		// "Forget Sarah's browsers": the lost-phone clean-up, not a list of sign-ins.
+		if ( preg_match( '/\bforget\b.{0,30}\b(browsers?|devices?|phones?|laptops?)\b/', $q ) ) {
+			$score['signout'] = ( isset( $score['signout'] ) ? $score['signout'] : 0 ) + 3;
+		}
+		// "Is the Autopilot on?", "is XML-RPC blocked?": the state of one switch.
+		if ( preg_match( '/\b(is|are) (the |my )?(\S+ ){0,3}(on|off|enabled|disabled|active|running|working|blocked|switched on|switched off)\b/', $q )
+			&& preg_match( '/\bauto ?pilot\b|\bshields?\b|\bunlock links?\b|\brescue\b|\bself ?repair\b|\b(recognised|recognized|trusted) browsers?\b|\bxml ?rpc\b|\bweekly\b|\b(alerts?|emails?)\b|\bbrain\b/', $q ) ) {
+			$score['settings'] = ( isset( $score['settings'] ) ? $score['settings'] : 0 ) + 4;
+		}
+		// "Which addresses are blocked?": the deny list, the Autopilot's networks and the time-outs.
+		if ( ! $e['ips'] && '' === $e['range'] && ! isset( $score['settings'] )
+			&& preg_match( '/\b(blocked|banned|denied)\b.{0,12}\b(ips?|addresses|networks?|list)\b|\b(ips?|addresses|networks?)\b.{0,16}\b(blocked|banned)\b|\b(what|who|which|anyone|anybody|anything) (is |are |has been |have been |got )?(being )?(blocked|banned)\b|\b(deny|block|ban) ?list\b/', $q ) ) {
+			$score['blocked'] = ( isset( $score['blocked'] ) ? $score['blocked'] : 0 ) + 5;
+		}
+		// "Any suspicious sign-ins?": who actually got in.
+		if ( preg_match( '/\b(suspicious|strange|unknown|odd|weird)\b.{0,20}\b(sign ins?|devices?)\b|\bsign ins?\b.{0,20}\b(suspicious|strange|odd|weird)\b/', $q ) ) {
+			$score['breach'] = ( isset( $score['breach'] ) ? $score['breach'] : 0 ) + 6;
+		}
+		// "Thanks", "ok", "bye": a friendly word back, not "I did not catch that".
+		if ( count( explode( ' ', $q ) ) <= 5 && preg_match( '/^(ok|okay|cool|great|nice|perfect|awesome|brilliant|excellent|lovely|super|got it|noted|sure|alright|fine|good|thanks?|thank (you|u)|thanks a lot|many thanks|cheers|good job|well done|nice one|great job|good work|bye|goodbye|good bye|see you|see ya|later|good night|goodnight)( (so much|a lot|very much|mate|buddy|again))?[ .]*$/', $q ) ) {
+			$score['chat'] = ( isset( $score['chat'] ) ? $score['chat'] : 0 ) + 6;
+		}
+		// "You are useless": own it, and help them say it another way.
+		if ( preg_match( '/\b(useless|stupid|dumb|rubbish|pathetic|not helpful|unhelpful|wrong answer|that is wrong|not what i (asked|meant|wanted)|you do not understand|you don.?t understand|makes no sense|that is not right)\b/', $q ) ) {
+			$score['frustrated'] = ( isset( $score['frustrated'] ) ? $score['frustrated'] : 0 ) + 6;
+		}
+		// "Don't lock me out" is "never lock me out"; "lock them out" blocks whoever we were talking about.
+		if ( preg_match( '/\b(dont|don.?t|do not)\b.{0,6}\block (me|us)\b/', $q ) ) {
+			$score['allow'] = ( isset( $score['allow'] ) ? $score['allow'] : 0 ) + 4;
+		}
+		if ( preg_match( '/\block (it|them|that one|this one|that address|those|these|the bots?|the attackers?) out\b/', $q ) ) {
+			$score['block'] = ( isset( $score['block'] ) ? $score['block'] : 0 ) + 3;
+		}
+		if ( preg_match( '/\block (him|her) out\b/', $q ) ) {
+			$score['cant'] = ( isset( $score['cant'] ) ? $score['cant'] : 0 ) + 6;
+		}
+		// "Lock Sarah out": lockouts are by address, so say how to keep a person out.
+		if ( ! $e['ips'] && '' === $e['range'] && ! preg_match( '/\b(never|dont|don.?t|do not|stop|won.?t)\b.{0,12}\block\b/', $q )
+			&& ( ( $e['user'] && preg_match( '/\block (\S+ ){1,2}out\b/', $q ) ) || preg_match( '/\block out (a |this |that |the )?(user|person|account|member)\b|\b(ban|block) (this |that |the )?(user|person|account|member)\b/', $q ) ) ) {
+			$score['cant'] = ( isset( $score['cant'] ) ? $score['cant'] : 0 ) + 6;
 		}
 		if ( empty( $score ) ) {
 			if ( $e['ips'] || $e['range'] ) {
@@ -433,7 +615,8 @@ class DFLS_Assistant {
 		}
 		$order = array( 'howto', 'signout', 'unlock', 'block', 'allow', 'settings', 'letter', 'online', 'count', 'last', 'rhythm', 'myip', 'usernames', 'lockouts', 'why', 'targeted', 'attackers', 'people', 'diary', 'summary', 'brain', 'repair', 'explain', 'status', 'help' );
 		arsort( $score );
-		$best = (float) reset( $score );
+		$best            = (float) reset( $score );
+		self::$rule_best = $best;
 		foreach ( $order as $intent ) {
 			if ( isset( $score[ $intent ] ) && abs( (float) $score[ $intent ] - $best ) < 0.01 ) {
 				return ( 'why' === $intent && ! $e['ips'] && ! $e['range'] && $e['user'] ) ? 'user' : $intent;
@@ -449,6 +632,7 @@ class DFLS_Assistant {
 	private static function clean_ctx( $c ) {
 		$c   = is_array( $c ) ? $c : array();
 		$out = array(
+			'lang'   => ( isset( $c['lang'] ) && 'af' === $c['lang'] ) ? 'af' : 'en',
 			'intent' => '',
 			'days'   => 7,
 			'ip'     => '',
@@ -474,6 +658,221 @@ class DFLS_Assistant {
 	}
 
 	/* ──────────────────────────────────────────────────────────────────
+		Language: answer in Afrikaans when asked in Afrikaans
+		────────────────────────────────────────────────────────────────── */
+
+	/** @var PO|null The Brain's Afrikaans (loaded once). */
+	private static $af = null;
+
+	/** How strongly the keyword rules matched the last question (0 when they found nothing). */
+	private static $rule_best = 0.0;
+
+	/** The language of the question being answered ('en' or 'af'). */
+	private static $lang_now = 'en';
+
+	/** @var bool Speaking Afrikaans right now. */
+	private static $af_on = false;
+
+	/**
+	 * @param string $q        Normalised question.
+	 * @param string $fallback Language when the words give no clue ("41.13.200.7?").
+	 * @return string 'af' or 'en'.
+	 */
+	private static function language( $q, $fallback ) {
+		$af = preg_match_all( '/\b(wie|wat|hoekom|waarom|hoeveel|wanneer|waar|nie|die|het|hierdie|gister|vandag|maand|dae|ek|jy|jou|kan|laat|ontsluit|blokkeer|aanval|aanvalle|aanvallers|inteken|ingeteken|aanmeld|webwerf|veilig|gebeur|uitgesluit|instellings|skakel|verslag|opsomming|mense|gebruikers|gebruikersname|geteiken|rekeninge|laaste|verlede|besigste|tyd|aanlyn|foon|verloor|gesteel|beteken|verduidelik|asseblief|dankie|goeie|hallo|haar|hom|hulle|vir|van|en|sal|moet|ons|almal|nou|hoe|daarvoor|daarvan|toestel|oral|uit|aan|af|maak|strenger|dit|val|probeer|weer|elke|vertel|meer|stuur|weeklikse|brein|teken|watter|gedoen|self)\b/', $q );
+		$en = preg_match_all( '/\b(the|what|who|why|how|when|where|are|were|did|does|do|can|cannot|please|show|tell|locked|lock|attack|attacks|attacking|people|sign|signed|her|him|them|this|that|and|you|your|many|much|last|today|yesterday|month|safe|unlock|block|of|to|for|with|from|me|out|it|everyone|email|turn|switch|make)\b/', $q );
+		if ( $af > $en ) {
+			return 'af';
+		}
+		return $en > 0 ? 'en' : $fallback;
+	}
+
+	/**
+	 * Speak Afrikaans for the rest of this request, or stop: the plugin's own
+	 * Afrikaans for everything the Brain says, with Afrikaans time spans, day
+	 * names and a 24-hour clock.
+	 *
+	 * @param bool $on Start or stop.
+	 * @return bool Whether it is now speaking Afrikaans.
+	 */
+	private static function afrikaans( $on ) {
+		$hooks = array(
+			array( 'gettext_dadsfam-login-security', 'af_gettext', 2 ),
+			array( 'ngettext_dadsfam-login-security', 'af_ngettext', 4 ),
+			array( 'human_time_diff', 'af_since', 2 ),
+			array( 'date_i18n', 'af_date', 3 ),
+		);
+		if ( ! $on ) {
+			foreach ( $hooks as $h ) {
+				remove_filter( $h[0], array( __CLASS__, $h[1] ), 10 );
+			}
+			self::$af_on = false;
+			return false;
+		}
+		if ( null === self::$af ) {
+			$file = DFLS_DIR . 'languages/dadsfam-login-security-af.po';
+			if ( ! is_readable( $file ) ) {
+				return false;
+			}
+			if ( ! class_exists( 'PO' ) ) {
+				require_once ABSPATH . WPINC . '/pomo/po.php';
+			}
+			$po = new PO();
+			if ( ! $po->import_from_file( $file ) ) {
+				return false;
+			}
+			self::$af = $po;
+		}
+		foreach ( $hooks as $h ) {
+			add_filter( $h[0], array( __CLASS__, $h[1] ), 10, $h[2] );
+		}
+		self::$af_on = true;
+		return true;
+	}
+
+	/**
+	 * @param string $translation What WordPress found.
+	 * @param string $text        Original.
+	 * @return string
+	 */
+	public static function af_gettext( $translation, $text ) {
+		$t = self::$af ? self::$af->translate( $text ) : $text;
+		return $t !== $text ? $t : $translation;
+	}
+
+	/**
+	 * @param string $translation What WordPress found.
+	 * @param string $single      Singular.
+	 * @param string $plural      Plural.
+	 * @param int    $number      Count.
+	 * @return string
+	 */
+	public static function af_ngettext( $translation, $single, $plural, $number ) {
+		$t = self::$af ? self::$af->translate_plural( $single, $plural, $number ) : $single;
+		return ( $t !== $single && $t !== $plural ) ? $t : $translation;
+	}
+
+	/**
+	 * Re-tell a sentence the plugin stored in English (the Autopilot's
+	 * journal, self-repair notes) in Afrikaans, by recognising which of its
+	 * own sentences it was and filling the same values into the Afrikaans.
+	 *
+	 * @param string $text Stored sentence.
+	 * @return string
+	 */
+	private static function retell( $text ) {
+		if ( ! self::$af_on || ! self::$af ) {
+			return $text;
+		}
+		$best = null;
+		$most = 11;
+		foreach ( self::$af->entries as $entry ) {
+			$forms = array( $entry->singular );
+			if ( $entry->is_plural ) {
+				$forms[] = $entry->plural;
+			}
+			foreach ( $forms as $i => $form ) {
+				$tr = isset( $entry->translations[ $i ] ) ? (string) $entry->translations[ $i ] : '';
+				if ( '' === $tr ) {
+					continue;
+				}
+				if ( false === strpos( $form, '%' ) ) {
+					if ( $form === $text ) {
+						return $tr;
+					}
+					continue;
+				}
+				$parts = preg_split( '/(%(?:\d+\$)?[sd])/', $form, -1, PREG_SPLIT_DELIM_CAPTURE );
+				$re    = '';
+				$lit   = 0;
+				$pos   = array();
+				$next  = 0;
+				foreach ( $parts as $k => $part ) {
+					if ( 1 === $k % 2 ) {
+						$re   .= '(.+?)';
+						$pos[] = preg_match( '/^%(\d+)\$/', $part, $m ) ? (int) $m[1] : ++$next;
+					} else {
+						$part = str_replace( '%%', '%', $part );
+						$lit += strlen( $part );
+						$re  .= preg_quote( $part, '/' );
+					}
+				}
+				// The most specific sentence wins; bare shapes like "%1$s. %2$s" never do.
+				if ( $lit > $most && preg_match( '/^' . $re . '$/su', $text, $m ) ) {
+					$args = array();
+					foreach ( $pos as $j => $n ) {
+						$args[ $n ] = $m[ $j + 1 ];
+					}
+					ksort( $args );
+					$best = vsprintf( $tr, array_values( $args ) );
+					$most = $lit;
+				}
+			}
+		}
+		return null !== $best ? $best : $text;
+	}
+
+	/**
+	 * "5 minute", "2 uur", "3 dae" instead of "5 mins", "2 hours", "3 days".
+	 *
+	 * @param string $since Formatted by WordPress.
+	 * @param int    $diff  Seconds.
+	 * @return string
+	 */
+	public static function af_since( $since, $diff ) {
+		$d     = max( 1, (int) $diff );
+		$steps = array(
+			array( MINUTE_IN_SECONDS, 1, 'sekonde', 'sekondes' ),
+			array( HOUR_IN_SECONDS, MINUTE_IN_SECONDS, 'minuut', 'minute' ),
+			array( DAY_IN_SECONDS, HOUR_IN_SECONDS, 'uur', 'uur' ),
+			array( WEEK_IN_SECONDS, DAY_IN_SECONDS, 'dag', 'dae' ),
+			array( MONTH_IN_SECONDS, WEEK_IN_SECONDS, 'week', 'weke' ),
+			array( YEAR_IN_SECONDS, MONTH_IN_SECONDS, 'maand', 'maande' ),
+			array( PHP_INT_MAX, YEAR_IN_SECONDS, 'jaar', 'jaar' ),
+		);
+		foreach ( $steps as $st ) {
+			if ( $d < $st[0] ) {
+				$n = max( 1, (int) round( $d / $st[1] ) );
+				return $n . ' ' . ( 1 === $n ? $st[2] : $st[3] );
+			}
+		}
+		return $since;
+	}
+
+	/**
+	 * Afrikaans day names and a 24-hour clock ("Maandag", "14:00").
+	 *
+	 * @param string $date      Formatted by WordPress.
+	 * @param string $format    Format.
+	 * @param int    $timestamp Time.
+	 * @return string
+	 */
+	public static function af_date( $date, $format, $timestamp ) {
+		if ( 'ga' === $format ) {
+			return gmdate( 'H:00', (int) $timestamp );
+		}
+		return strtr(
+			$date,
+			array(
+				'Monday'    => 'Maandag',
+				'Tuesday'   => 'Dinsdag',
+				'Wednesday' => 'Woensdag',
+				'Thursday'  => 'Donderdag',
+				'Friday'    => 'Vrydag',
+				'Saturday'  => 'Saterdag',
+				'Sunday'    => 'Sondag',
+				'Mon'       => 'Ma',
+				'Tue'       => 'Di',
+				'Wed'       => 'Wo',
+				'Thu'       => 'Do',
+				'Fri'       => 'Vr',
+				'Sat'       => 'Sa',
+				'Sun'       => 'So',
+			)
+		);
+	}
+
+	/* ──────────────────────────────────────────────────────────────────
 		Answering
 		────────────────────────────────────────────────────────────────── */
 
@@ -485,11 +884,51 @@ class DFLS_Assistant {
 	 * @return array text, actions, suggest, stats, spark, context
 	 */
 	public static function answer( $question, $ctx = array() ) {
-		$ctx = self::clean_ctx( $ctx );
-		$q0  = self::normalise( $question );
+		$ctx      = self::clean_ctx( $ctx );
+		$question = self::trim_question( $question );
+		$q0       = self::normalise( $question );
 		if ( '' === $q0 ) {
-			return self::greeting();
+			$af = ( 0 === strpos( get_user_locale(), 'af' ) ) && self::afrikaans( true );
+			$g  = self::greeting();
+			if ( $af ) {
+				self::afrikaans( false );
+				$g['context'] = array( 'lang' => 'af' );
+			}
+			return $g;
 		}
+		$lang           = self::language( $q0, $ctx['lang'] );
+		self::$lang_now = $lang;
+		$af             = ( 'af' === $lang ) && self::afrikaans( true );
+		$r              = self::respond( $question, $q0, $ctx );
+		if ( $af ) {
+			self::afrikaans( false );
+		}
+		$r['context']['lang'] = $af ? 'af' : 'en';
+		return $r;
+	}
+
+	/**
+	 * Nobody types a question longer than a few sentences, so anything past that is
+	 * trimmed before the Brain reads it: a huge paste, whoever sends it, stays quick.
+	 *
+	 * @param mixed $question Question as typed or sent.
+	 * @return string
+	 */
+	private static function trim_question( $question ) {
+		$question = is_scalar( $question ) ? (string) $question : '';
+		if ( strlen( $question ) > self::MAX_QUESTION ) {
+			$question = function_exists( 'mb_substr' ) ? mb_substr( $question, 0, self::MAX_QUESTION ) : substr( $question, 0, self::MAX_QUESTION );
+		}
+		return $question;
+	}
+
+	/**
+	 * @param string $question Original question.
+	 * @param string $q0       Normalised question.
+	 * @param array  $ctx      Checked conversation memory.
+	 * @return array
+	 */
+	private static function respond( $question, $q0, array $ctx ) {
 		$user = self::find_user( $question, $q0 );
 		$keep = array();
 		if ( $user ) {
@@ -497,21 +936,42 @@ class DFLS_Assistant {
 				$keep[ $w ] = true;
 			}
 		}
-		$q      = self::correct( $q0, $keep );
-		$e      = self::entities( $question, $q, $user );
-		$intent = self::intent( $q, $e );
+		$q        = self::correct( $q0, $keep );
+		$e        = self::entities( $question, $q, $user );
+		$intent   = self::intent( $q, $e );
+		$followed = false;
 
 		// "And yesterday?", "what about this month?": same question, new span.
 		if ( $e['days_set'] && in_array( $ctx['intent'], self::FOLLOWS, true ) && ! in_array( $intent, array( 'unlock', 'block', 'allow', 'settings', 'signout', 'howto', 'count' ), true ) && ( count( explode( ' ', $q ) ) <= 4 || preg_match( '/^(and|what about|how about|en|wat van)\b/', $q ) ) ) {
-			$intent = $ctx['intent'];
+			$intent   = $ctx['intent'];
+			$followed = true;
 			// "How many this month?" then "and last month?": the one before.
-			if ( $ctx['days'] === $e['days'] && preg_match( '/\blast (week|month|maand)\b|\bvorige\b/', $q ) ) {
+			if ( $ctx['days'] === $e['days'] && preg_match( '/\b(last|verlede) (week|month|maand)\b|\bvorige\b/', $q ) ) {
 				$e['offset'] = $e['days'];
 			}
 		}
+		// Understanding by meaning (English): when the rules found nothing - or only a weak,
+		// generic match - and the question names no address or person, look at what the words
+		// mean. It only ever picks something to show you; actions still need exact words and a click.
+		$understood = '';
+		$guess      = array();
+		if ( ! $followed && 'af' !== self::$lang_now && ! $e['ips'] && ! $e['user'] && '' === $e['range']
+			&& ! ( ( '' !== $ctx['ip'] || $ctx['user'] ) && preg_match( '/\b(him|her|them|they|it|that one|this one|that address|that person)\b/', $q ) )
+			&& ( 'unknown' === $intent || 'why' === $intent || ( self::$rule_best < self::WEAK_RULE && ! in_array( $intent, self::ACTS, true ) ) ) ) {
+			$m   = DFLS_Meaning::classify( self::meaning_text( $q0, $q ) );
+			$top = $m['topics'] ? (string) key( $m['topics'] ) : '';
+			if ( $m['about'] && '' !== $top && $m['topics'][ $top ] >= 0.7 && $top !== $intent ) {
+				$intent     = $top;
+				$understood = 'meaning';
+			} elseif ( 'unknown' === $intent && $m['about'] && '' !== $top && $m['topics'][ $top ] >= 0.35 ) {
+				$intent     = 'guess';
+				$guess      = $m['topics'];
+				$understood = 'guess';
+			}
+		}
 		// "Unlock her", "block it", "why?": carry on with whoever it was about.
-		if ( ! $e['ips'] && ! $e['user'] && '' === $e['range'] ) {
-			$pron  = (bool) preg_match( '/\b(him|her|them|they|it|that one|this one|that address|that person|hom|haar|dit|daardie een|hulle)\b/', $q );
+		if ( ! $e['ips'] && ! $e['user'] && '' === $e['range'] && ! $e['all'] ) {
+			$pron  = (bool) preg_match( '/\b(him|her|them|they|it|that one|this one|that address|that person|hom|haar|dit|daardie een|hulle|daarvan|daaroor)\b/', $q );
 			$needs = in_array( $intent, array( 'unlock', 'block', 'allow', 'why', 'signout' ), true );
 			if ( $pron || $needs ) {
 				$want_ip = in_array( $intent, array( 'block', 'allow' ), true ) || ( 'ip' === $ctx['focus'] && 'signout' !== $intent );
@@ -548,7 +1008,7 @@ class DFLS_Assistant {
 				$r = self::allow( $e );
 				break;
 			case 'status':
-				$r = self::status();
+				$r = self::status( $q );
 				break;
 			case 'attackers':
 				$r = self::attackers( $e['days'] );
@@ -607,6 +1067,33 @@ class DFLS_Assistant {
 			case 'letter':
 				$r = self::letter();
 				break;
+			case 'breach':
+				$r = self::breach();
+				break;
+			case 'trust':
+				$r = self::trust( $q );
+				break;
+			case 'cant':
+				$r = self::cant( $q, $e );
+				break;
+			case 'whatsnew':
+				$r = self::whatsnew();
+				break;
+			case 'undo':
+				$r = self::undo_hint();
+				break;
+			case 'blocked':
+				$r = self::blocked();
+				break;
+			case 'chat':
+				$r = self::small_talk( $q );
+				break;
+			case 'frustrated':
+				$r = self::frustrated();
+				break;
+			case 'guess':
+				$r = self::did_you_mean( $guess );
+				break;
 			default:
 				$r = self::reply( __( 'I did not quite catch that. I know about sign-ins, lockouts, attacks, your people and everything this plugin does. Try one of these:', 'dadsfam-login-security' ), array(), self::starters() );
 		}
@@ -624,6 +1111,9 @@ class DFLS_Assistant {
 			'user'   => $uid,
 			'focus'  => $key,
 		);
+		if ( '' !== $understood ) {
+			$r['context']['understood'] = $understood;
+		}
 		return $r;
 	}
 
@@ -857,8 +1347,13 @@ class DFLS_Assistant {
 
 	/** The opening message for the small box on the WordPress dashboard. */
 	public static function greeting_short() {
+		$af    = ( 0 === strpos( get_user_locale(), 'af' ) ) && self::afrikaans( true );
 		$story = DFLS_Brain::story( 7 );
-		return self::reply( $story['text'], array(), array_slice( self::starters(), 0, 3 ) );
+		$r     = self::reply( $story['text'], array(), array_slice( self::starters(), 0, 3 ), $af ? array( 'context' => array( 'lang' => 'af' ) ) : array() );
+		if ( $af ) {
+			self::afrikaans( false );
+		}
+		return $r;
 	}
 
 	private static function help() {
@@ -876,7 +1371,14 @@ class DFLS_Assistant {
 		return self::reply( implode( "\n", $lines ), array(), self::starters() );
 	}
 
-	private static function status() {
+	/**
+	 * Is the site safe? Worried questions ("should I be worried?") get an answer that
+	 * does not start with "yes".
+	 *
+	 * @param string $q Normalised question.
+	 * @return array
+	 */
+	private static function status( $q = '' ) {
 		$plugin = DFLS_Plugin::instance();
 		$stats  = $plugin->logger->stats();
 		$ap     = DFLS_Autopilot::overview();
@@ -887,6 +1389,10 @@ class DFLS_Assistant {
 			$lead = __( 'You are being attacked right now, and it is being handled: the shields are up, so strangers get half the usual tries and a longer time-out. Your own people are not affected.', 'dadsfam-login-security' );
 		} elseif ( 1 === $ap['level'] ) {
 			$lead = __( 'You are safe, but there is more knocking than usual, so I am keeping a closer eye on it.', 'dadsfam-login-security' );
+		} elseif ( preg_match( '/\b(worried|worry|concerned|how bad|suspicious|wrong|danger|dangerous|hacked|hacking|hack|under attack|being attacked|threats?|problem)\b/', $q ) ) {
+			$lead = (int) $stats['failed_24h'] > 0
+				? __( 'No need to worry: you are safe. Bots are knocking, as they do on every website, and they are being turned away.', 'dadsfam-login-security' )
+				: __( 'No need to worry: you are safe, and it is calm.', 'dadsfam-login-security' );
 		} elseif ( (int) $stats['failed_24h'] > 0 ) {
 			$lead = __( 'Yes, you are safe. Bots are knocking, as they do on every website, and they are being turned away.', 'dadsfam-login-security' );
 		} else {
@@ -1038,15 +1544,15 @@ class DFLS_Assistant {
 				return $y['c'] <=> $x['c'];
 			}
 		);
-		$bans    = DFLS_Autopilot::bans();
+		$bans = DFLS_Autopilot::bans();
+		/* translators: 1: time span, 2: addresses, 3: networks. */
+		$older = __( '%1$s, %2$s addresses in %3$s networks attacked your sign-in page. The busiest:', 'dadsfam-login-security' );
+		/* translators: 1: time span, e.g. "This week"; 2: addresses, e.g. "1 address"; 3: networks, e.g. "2 networks". */
+		$fresh   = __( '%1$s, %2$s in %3$s attacked your sign-in page. The busiest:', 'dadsfam-login-security' );
 		$lines   = array(
-			sprintf(
-				/* translators: 1: time span, 2: addresses, 3: networks. */
-				__( '%1$s, %2$s addresses in %3$s networks attacked your sign-in page. The busiest:', 'dadsfam-login-security' ),
-				self::span( $days ),
-				number_format_i18n( count( $rows ) ),
-				number_format_i18n( count( $nets ) )
-			),
+			DFLS_Plugin::reads( $fresh, $older, 'attacked your sign-in page' )
+				? sprintf( $fresh, self::span( $days ), DFLS_Plugin::count_of( count( $rows ), 'address' ), DFLS_Plugin::count_of( count( $nets ), 'network' ) )
+				: sprintf( $older, self::span( $days ), number_format_i18n( count( $rows ) ), number_format_i18n( count( $nets ) ) ),
 		);
 		$actions = array();
 		foreach ( array_slice( $nets, 0, 5, true ) as $cidr => $n ) {
@@ -1186,15 +1692,15 @@ class DFLS_Assistant {
 		$p     = DFLS_Brain::profile( $user->ID );
 		$lines = array();
 		if ( (int) $p['logins'] > 0 ) {
-			$lines[] = sprintf(
-				/* translators: 1: name, 2: sign-ins, 3: browsers, 4: time ago. */
-				__( '%1$s has signed in %2$s times from %3$s recognised browsers, last %4$s.', 'dadsfam-login-security' ),
-				$name,
-				number_format_i18n( (int) $p['logins'] ),
-				number_format_i18n( count( $p['devices'] ) ),
-				/* translators: %s: time span. */
-				$p['last'] ? sprintf( __( '%s ago', 'dadsfam-login-security' ), human_time_diff( (int) $p['last'], time() ) ) : '—'
-			);
+			/* translators: %s: time span. */
+			$ago = $p['last'] ? sprintf( __( '%s ago', 'dadsfam-login-security' ), human_time_diff( (int) $p['last'], time() ) ) : '—';
+			/* translators: 1: name, 2: sign-ins, 3: browsers, 4: time ago. */
+			$older = __( '%1$s has signed in %2$s times from %3$s recognised browsers, last %4$s.', 'dadsfam-login-security' );
+			/* translators: 1: name; 2: how many times, e.g. "1 time"; 3: browsers, e.g. "1 recognised browser"; 4: time ago. */
+			$fresh   = __( '%1$s has signed in %2$s from %3$s, last %4$s.', 'dadsfam-login-security' );
+			$lines[] = DFLS_Plugin::reads( $fresh, $older, 'has signed in' )
+				? sprintf( $fresh, $name, DFLS_Plugin::count_of( $p['logins'], 'time' ), DFLS_Plugin::count_of( count( $p['devices'] ), 'browser' ), $ago )
+				: sprintf( $older, $name, number_format_i18n( (int) $p['logins'] ), number_format_i18n( count( $p['devices'] ) ), $ago );
 		} else {
 			/* translators: %s: name. */
 			$lines[] = sprintf( __( 'I have not seen %s sign in yet, so I do not know their browsers.', 'dadsfam-login-security' ), $name );
@@ -1418,16 +1924,16 @@ class DFLS_Assistant {
 		$features = array(
 			'autopilot'        => array( '/\bauto ?pilot\b|\bshields?\b/', __( 'the Autopilot', 'dadsfam-login-security' ) ),
 			'brain_act'        => array( '/\block (bots )?out sooner\b|\bfirst try\b|\bact\b/', __( 'locking obvious bots out on the first try', 'dadsfam-login-security' ) ),
-			'rescue_email'     => array( '/\bunlock links?\b|\bemail links?\b|\brescue\b/', __( 'unlock links by email', 'dadsfam-login-security' ) ),
-			'self_repair'      => array( '/\bself ?repair\b|\bfix (problems|itself)\b/', __( 'self-repair', 'dadsfam-login-security' ) ),
-			'trusted_browsers' => array( '/\b(recognised|recognized|trusted) browsers?\b/', __( 'recognised browsers', 'dadsfam-login-security' ) ),
+			'rescue_email'     => array( '/\bunlock links?\b|\bemail links?\b|\brescue\b|\bontsluitskakels?\b/', __( 'unlock links by email', 'dadsfam-login-security' ) ),
+			'self_repair'      => array( '/\bself ?repair\b|\bfix (problems|itself)\b|\bselfherstel\b/', __( 'self-repair', 'dadsfam-login-security' ) ),
+			'trusted_browsers' => array( '/\b(recognised|recognized|trusted) browsers?\b|\bherkende blaaiers?\b/', __( 'recognised browsers', 'dadsfam-login-security' ) ),
 			'disable_xmlrpc'   => array( '/\bxml ?rpc\b/', __( 'blocking XML-RPC', 'dadsfam-login-security' ) ),
-			'weekly_letter'    => array( '/\bweekly\b|\bmonday\b/', __( 'the weekly email', 'dadsfam-login-security' ) ),
-			'notify_admin'     => array( '/\b(lockout )?(alerts?|emails?)\b/', __( 'lockout emails', 'dadsfam-login-security' ) ),
-			'brain_enabled'    => array( '/\bbrain\b/', __( 'the Brain', 'dadsfam-login-security' ) ),
+			'weekly_letter'    => array( '/\bweekly\b|\bmonday\b|\bweeklikse\b|\bmaandag\b/', __( 'the weekly email', 'dadsfam-login-security' ) ),
+			'notify_admin'     => array( '/\b(lockout )?(alerts?|emails?)\b|e-posse\b/', __( 'lockout emails', 'dadsfam-login-security' ) ),
+			'brain_enabled'    => array( '/\bbrain\b|\bbrein\b/', __( 'the Brain', 'dadsfam-login-security' ) ),
 		);
-		$off      = (bool) preg_match( '/\b(disable|stop|pause|no more|afskakel)\b|\b(turn|switch|skakel|sit) (\w+ ){0,3}(off|af)\b/', $q );
-		$on       = (bool) preg_match( '/\b(enable|start|resume|aanskakel)\b|\b(turn|switch|skakel|sit) (\w+ ){0,3}(on|aan)\b/', $q );
+		$off      = (bool) preg_match( '/\b(disable|stop|pause|no more|afskakel)\b|\b(turn|switch|skakel|sit) (\S+ ){0,3}(off|af)\b/', $q );
+		$on       = (bool) preg_match( '/\b(enable|start|resume|aanskakel)\b|\b(turn|switch|skakel|sit) (\S+ ){0,3}(on|aan)\b/', $q );
 		foreach ( $features as $key => $f ) {
 			if ( preg_match( $f[0], $q ) && ( $on || $off ) ) {
 				$want = $on;
@@ -1449,6 +1955,22 @@ class DFLS_Assistant {
 						: sprintf( __( 'Switch %s off? I recommend keeping it on — it only ever protects real people.', 'dadsfam-login-security' ), $f[1] ),
 					array( self::button( $want ? __( 'Switch it on', 'dadsfam-login-security' ) : __( 'Switch it off', 'dadsfam-login-security' ), 'setting', $key . ':' . ( $want ? '1' : '0' ) ) )
 				);
+			}
+		}
+		// "Is the Autopilot on?": say how it is, and offer to switch on what is off.
+		if ( preg_match( '/\b(is|are) (the |my )?(\S+ ){0,3}(on|off|enabled|disabled|active|running|working|blocked|switched on|switched off)\b/', $q ) ) {
+			foreach ( $features as $key => $f ) {
+				if ( preg_match( $f[0], $q ) ) {
+					if ( (bool) DFLS_Plugin::get( $key, 0 ) ) {
+						/* translators: %s: feature. */
+						return self::reply( sprintf( __( 'Yes. Switched on: %s.', 'dadsfam-login-security' ), $f[1] ) );
+					}
+					return self::reply(
+						/* translators: %s: feature. */
+						sprintf( __( 'No. Switched off: %s.', 'dadsfam-login-security' ), $f[1] ),
+						array( self::button( __( 'Switch it on', 'dadsfam-login-security' ), 'setting', $key . ':1' ) )
+					);
+				}
 			}
 		}
 		$labels = array(
@@ -1498,15 +2020,18 @@ class DFLS_Assistant {
 	private static function brain() {
 		$sum   = DFLS_Brain::summary();
 		$check = DFLS_Brain::self_check();
+		/* translators: 1: sign-ins, 2: attacks, 3: people, 4: browsers. */
+		$many = __( 'I have learned from %1$s real sign-ins and %2$s attacks on this site, and I recognise %3$s people and %4$s of their browsers.', 'dadsfam-login-security' );
+		/* translators: 1: sign-ins, 2: attacks, 3: people (always one), 4: browsers. */
+		$one = __( 'I have learned from %1$s real sign-ins and %2$s attacks on this site, and I recognise %3$s person and %4$s of their browsers.', 'dadsfam-login-security' );
+		// "1 person" wherever the singular reads in the language in use; otherwise keep the translated sentence.
+		$use_one = 1 === (int) $sum['people'] && ( 0 !== strpos( $one, 'I have learned from' ) || 0 === strpos( $many, 'I have learned from' ) );
+		/* translators: 1: real sign-ins, e.g. "1 real sign-in"; 2: attacks, e.g. "1 attack"; 3: people, e.g. "1 person"; 4: browsers. */
+		$fresh = __( 'I have learned from %1$s and %2$s on this site, and I recognise %3$s and %4$s of their browsers.', 'dadsfam-login-security' );
 		$lines = array(
-			sprintf(
-				/* translators: 1: sign-ins, 2: attacks, 3: people, 4: browsers. */
-				__( 'I have learned from %1$s real sign-ins and %2$s attacks on this site, and I recognise %3$s people and %4$s of their browsers.', 'dadsfam-login-security' ),
-				number_format_i18n( $sum['learned_h'] ),
-				number_format_i18n( $sum['learned_a'] ),
-				number_format_i18n( $sum['people'] ),
-				number_format_i18n( $sum['browsers'] )
-			),
+			DFLS_Plugin::reads( $fresh, $many, 'I have learned from' )
+				? sprintf( $fresh, DFLS_Plugin::count_of( $sum['learned_h'], 'real_signin' ), DFLS_Plugin::count_of( $sum['learned_a'], 'attack' ), DFLS_Plugin::count_of( $sum['people'], 'person' ), number_format_i18n( $sum['browsers'] ) )
+				: sprintf( $use_one ? $one : $many, number_format_i18n( $sum['learned_h'] ), number_format_i18n( $sum['learned_a'] ), number_format_i18n( $sum['people'] ), number_format_i18n( $sum['browsers'] ) ),
 			$check['sentence'],
 		);
 		$names = DFLS_Brain::learned_names();
@@ -1735,7 +2260,7 @@ class DFLS_Assistant {
 	private static function online_people() {
 		$users = get_users(
 			array(
-				'meta_key'     => 'session_tokens', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_meta_key -- small admin-only lookup.
+				'meta_key'     => 'session_tokens', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- small admin-only lookup, capped at 200.
 				'meta_compare' => 'EXISTS',
 				'number'       => 200,
 				'fields'       => array( 'ID', 'user_login', 'display_name' ),
@@ -1825,8 +2350,10 @@ class DFLS_Assistant {
 		);
 		$actions  = array(
 			self::button( $self ? __( 'Sign me out everywhere else', 'dadsfam-login-security' ) : __( 'Sign out of every device', 'dadsfam-login-security' ), 'signout_user', (string) $user->ID, __( 'End these sessions now?', 'dadsfam-login-security' ) ),
-			/* translators: %s: name. */
-			self::button( sprintf( __( 'Forget %s’s browsers', 'dadsfam-login-security' ), $self ? __( 'my', 'dadsfam-login-security' ) : $name ), 'forget_browsers', (string) $user->ID, __( 'Forget every browser this person has signed in with?', 'dadsfam-login-security' ) ),
+			$self
+				? self::button( __( 'Forget my browsers', 'dadsfam-login-security' ), 'forget_browsers', (string) $user->ID, __( 'Forget every browser this person has signed in with?', 'dadsfam-login-security' ) )
+				/* translators: %s: name. */
+				: self::button( sprintf( __( 'Forget %s’s browsers', 'dadsfam-login-security' ), $name ), 'forget_browsers', (string) $user->ID, __( 'Forget every browser this person has signed in with?', 'dadsfam-login-security' ) ),
 		);
 		return self::reply( implode( "\n", $lines ), $actions, array(), array( 'focus' => array( 'user' => (int) $user->ID ) ) );
 	}
@@ -1834,23 +2361,23 @@ class DFLS_Assistant {
 	/** @return array topic => array( pattern, plain-English explanation ). */
 	private static function kb() {
 		return array(
-			'autopilot'  => array( '/auto ?pilot|shields?/', __( 'The Autopilot watches the whole site, not one address. When attacks spike it raises the shields — strangers get half the usual tries and a longer time-out — and keeps attacking networks away for a while. Once it has been quiet for an hour it lowers everything again by itself. Networks your people use are never blocked.', 'dadsfam-login-security' ) ),
-			'names'      => array( '/bot (user)?names|usernames only bots|learned names/', __( 'When several different addresses try a username nobody here has, I learn that only bots use it, and from then on one try locks them out. Never on a network your people use, and never a name close to a real person’s.', 'dadsfam-login-security' ) ),
-			'brain'      => array( '/\bbrain\b|\bai\b|artificial|intelligence|\byou\b/', __( 'I am this plugin’s own intelligence, running on your site. I learn what your real people look like (their browsers and networks) and what bots do, judge every wrong password, forgive real people’s typos, lock obvious bots out on the first try and check my own work. Nothing is ever sent to an AI service.', 'dadsfam-login-security' ) ),
-			'lockout'    => array( '/lock ?outs?|locked|time-?outs?/', __( 'A lockout is a time-out for one address after too many wrong passwords. It ends by itself; a second one lasts much longer. A browser that has signed in here before is never locked out by its address, and a locked-out person can email themselves an unlock link.', 'dadsfam-login-security' ) ),
-			'browser'    => array( '/recogni[sz]ed|trusted browser|browsers?/', __( 'When someone signs in with the right password, I remember that browser as a private fingerprint. From then on their typos never count against their address, and a lockout on a shared connection does not stop them.', 'dadsfam-login-security' ) ),
+			'autopilot'  => array( '/auto ?pilot|shields?|skilde/', __( 'The Autopilot watches the whole site, not one address. When attacks spike it raises the shields — strangers get half the usual tries and a longer time-out — and keeps attacking networks away for a while. Once it has been quiet for an hour it lowers everything again by itself. Networks your people use are never blocked.', 'dadsfam-login-security' ) ),
+			'names'      => array( '/bot (user)?names|usernames only bots|learned names|botname/', __( 'When several different addresses try a username nobody here has, I learn that only bots use it, and from then on one try locks them out. Never on a network your people use, and never a name close to a real person’s.', 'dadsfam-login-security' ) ),
+			'brain'      => array( '/\bbrain\b|\bai\b|artificial|intelligence|\byou\b|\bbrein\b|\bjy\b|\bki\b/', __( 'I am this plugin’s own intelligence, running on your site. I learn what your real people look like (their browsers and networks) and what bots do, judge every wrong password, forgive real people’s typos, lock obvious bots out on the first try and check my own work. Nothing is ever sent to an AI service.', 'dadsfam-login-security' ) ),
+			'lockout'    => array( '/lock ?outs?|locked|time-?outs?|uitsluitings?/', __( 'A lockout is a time-out for one address after too many wrong passwords. It ends by itself; a second one lasts much longer. A browser that has signed in here before is never locked out by its address, and a locked-out person can email themselves an unlock link.', 'dadsfam-login-security' ) ),
+			'browser'    => array( '/recogni[sz]ed|trusted browser|browsers?|blaaiers?|herkende/', __( 'When someone signs in with the right password, I remember that browser as a private fingerprint. From then on their typos never count against their address, and a lockout on a shared connection does not stop them.', 'dadsfam-login-security' ) ),
 			'xmlrpc'     => array( '/xml ?-?rpc|pingbacks?/', __( 'XML-RPC is an old back door into WordPress. The WordPress app and Jetpack use it — and so do bots that try hundreds of passwords in one request. Pingbacks misuse it. Turn XML-RPC off if you use neither the app nor Jetpack; pingbacks can almost always go.', 'dadsfam-login-security' ) ),
-			'twofactor'  => array( '/two factor|passkeys?|authenticator|second step/', __( 'Two-factor sign-in asks for a second thing after the password — a code from an app or email, or a passkey — so a guessed or stolen password is not enough on its own. It is part of Login Security Pro.', 'dadsfam-login-security' ) ),
-			'levels'     => array( '/strict|relaxed|balanced|levels?|presets?/', self::level_text( 'relaxed' ) . ' ' . self::level_text( 'balanced' ) . ' ' . self::level_text( 'strict' ) ),
-			'rescue'     => array( '/unlock links?|rescue/', __( 'When an address is locked out, the sign-in page offers “Email me an unlock link”. The link goes only to the email address of the account being signed in to, works once, expires soon and only ever unlocks its owner.', 'dadsfam-login-security' ) ),
-			'repair'     => array( '/self ?-?repair|doctor|fix(es)? itself/', __( 'Every day and after every update the plugin checks its own setup — missing tables, damaged settings, a proxy setting that makes every visitor look like one address — and fixes what is safe to fix by itself. Anything that needs you is shown with one button.', 'dadsfam-login-security' ) ),
-			'lists'      => array( '/allow ?list|whitelist|deny ?list|blacklist/', __( 'The allow list holds addresses that can never be locked out — say “never lock me out”. The deny list holds addresses and networks that are turned away before a password is even checked — say “block 45.155.205.233”.', 'dadsfam-login-security' ) ),
-			'honeypot'   => array( '/honey ?pot|trap/', __( 'An invisible trap field on the sign-in form. People never see it; bots fill in every box, fall in and are blocked.', 'dadsfam-login-security' ) ),
-			'captcha'    => array( '/captcha|human check|recaptcha|turnstile/', __( 'A human check (reCAPTCHA, Turnstile and friends) stops scripts before a password is even checked. It is in Login Security Pro. Bots it stops now show up here, and never count against anyone.', 'dadsfam-login-security' ) ),
+			'twofactor'  => array( '/two factor|passkeys?|authenticator|second step|tweefaktor/', __( 'Two-factor sign-in asks for a second thing after the password — a code from an app or email, or a passkey — so a guessed or stolen password is not enough on its own. It is part of Login Security Pro.', 'dadsfam-login-security' ) ),
+			'levels'     => array( '/strict|relaxed|balanced|levels?|presets?|streng|ontspanne|gebalanseer|vlakke?/', self::level_text( 'relaxed' ) . ' ' . self::level_text( 'balanced' ) . ' ' . self::level_text( 'strict' ) ),
+			'rescue'     => array( '/unlock links?|rescue|ontsluitskakels?/', __( 'When an address is locked out, the sign-in page offers “Email me an unlock link”. The link goes only to the email address of the account being signed in to, works once, expires soon and only ever unlocks its owner.', 'dadsfam-login-security' ) ),
+			'repair'     => array( '/self ?-?repair|doctor|fix(es)? itself|selfherstel/', __( 'Every day and after every update the plugin checks its own setup — missing tables, damaged settings, a proxy setting that makes every visitor look like one address — and fixes what is safe to fix by itself. Anything that needs you is shown with one button.', 'dadsfam-login-security' ) ),
+			'lists'      => array( '/allow ?list|whitelist|deny ?list|blacklist|toelaatlys|weierlys/', __( 'The allow list holds addresses that can never be locked out — say “never lock me out”. The deny list holds addresses and networks that are turned away before a password is even checked — say “block 45.155.205.233”.', 'dadsfam-login-security' ) ),
+			'honeypot'   => array( '/honey ?pot|trap|lokval/', __( 'An invisible trap field on the sign-in form. People never see it; bots fill in every box, fall in and are blocked.', 'dadsfam-login-security' ) ),
+			'captcha'    => array( '/captcha|human check|recaptcha|turnstile|mensetoets/', __( 'A human check (reCAPTCHA, Turnstile and friends) stops scripts before a password is even checked. It is in Login Security Pro. Bots it stops now show up here, and never count against anyone.', 'dadsfam-login-security' ) ),
 			'antispam'   => array( '/anti ?spam/', __( 'With DadsFam AntiSpam installed too, I learn from the spammers it catches on your forms: an address caught spamming is treated with suspicion if it then tries to sign in.', 'dadsfam-login-security' ) ),
-			'privacy'    => array( '/privacy|popia|gdpr|phone home|my data|what do you store/', __( 'Everything stays on your server. I keep one-way fingerprints of browsers and networks, and the activity log you can see. Nothing is sent to DadsFam, an AI company or anyone else.', 'dadsfam-login-security' ) ),
-			'guard'      => array( '/session guard|stolen session|cookie/', __( 'The session guard (Pro) ends a signed-in session the moment it turns up in a different browser on a different network — what a stolen sign-in cookie looks like. The person is emailed straight away.', 'dadsfam-login-security' ) ),
-			'smartcheck' => array( '/smart (sign in )?check|email(ed)? code/', __( 'The smart sign-in check (Pro) asks for an emailed code only when a sign-in looks unusual — a new browser on a new network, or right after someone was guessing that account’s password. Everyone else just signs in.', 'dadsfam-login-security' ) ),
+			'privacy'    => array( '/privacy|popia|gdpr|phone home|my data|what do you store|privaatheid/', __( 'Everything stays on your server. I keep one-way fingerprints of browsers and networks, and the activity log you can see. Nothing is sent to DadsFam, an AI company or anyone else.', 'dadsfam-login-security' ) ),
+			'guard'      => array( '/session guard|stolen session|cookie|sessiewag/', __( 'The session guard (Pro) ends a signed-in session the moment it turns up in a different browser on a different network — what a stolen sign-in cookie looks like. The person is emailed straight away.', 'dadsfam-login-security' ) ),
+			'smartcheck' => array( '/smart (sign in )?check|email(ed)? code|slim (inteken)?toets/', __( 'The smart sign-in check (Pro) asks for an emailed code only when a sign-in looks unusual — a new browser on a new network, or right after someone was guessing that account’s password. Everyone else just signs in.', 'dadsfam-login-security' ) ),
 		);
 	}
 
@@ -1901,7 +2428,7 @@ class DFLS_Assistant {
 	 * @param string $q Normalised question.
 	 */
 	private static function howto( $q ) {
-		if ( preg_match( '/lock(ed)? (my ?self|me) out|get (back )?in|locked out|cannot sign in|lost access|forgot|uitgesluit|unlock (my ?self|me)/', $q ) ) {
+		if ( preg_match( '/lock(ed)? (my ?self|me) out|get (back )?in|locked out|cannot sign in|lost access|forgot|uitgesluit|unlock (my ?self|me)|ontsluit/', $q ) ) {
 			$acts = array();
 			if ( ! DFLS_Plugin::is_whitelisted( DFLS_Plugin::get_ip() ) ) {
 				$acts[] = self::button( __( 'Never lock me out from here', 'dadsfam-login-security' ), 'allow_ip', 'me' );
@@ -1921,8 +2448,18 @@ class DFLS_Assistant {
 		if ( preg_match( '/two factor|passkeys?|authenticator|second step/', $q ) ) {
 			return self::reply( __( 'Two-factor sign-in is in Login Security Pro: each person can use an app code, an emailed code or a passkey, and you can make it compulsory for administrators.', 'dadsfam-login-security' ), array( self::pro_link( __( 'Set up two-factor', 'dadsfam-login-security' ) ) ) );
 		}
-		if ( preg_match( '/export|download|csv|spreadsheet/', $q ) ) {
+		if ( preg_match( '/export|download|csv|spreadsheet|uitvoer|aflaai/', $q ) ) {
 			return self::reply( __( 'The Activity page has an “Export CSV” button: every sign-in attempt, with the Brain’s verdict for each.', 'dadsfam-login-security' ), array( self::link( __( 'Open Activity', 'dadsfam-login-security' ), self::url( 'dfls-log' ) ) ) );
+		}
+		if ( preg_match( '/\b(clear|delete|empty|erase|wipe|remove)\b.{0,16}\b(logs?|activity|history)\b/', $q ) ) {
+			$days = (int) DFLS_Plugin::get( 'log_retention_days', 30 );
+			return self::reply(
+				$days > 0
+					/* translators: %s: number of days. */
+					? sprintf( _n( 'The Activity page has a “Clear log” button at the top. Entries older than %s day also tidy themselves away once a day.', 'The Activity page has a “Clear log” button at the top. Entries older than %s days also tidy themselves away once a day.', $days, 'dadsfam-login-security' ), number_format_i18n( $days ) )
+					: __( 'The Activity page has a “Clear log” button at the top. Right now entries are kept forever; you can change that under Settings, “Keep activity for”.', 'dadsfam-login-security' ),
+				array( self::link( __( 'Open Activity', 'dadsfam-login-security' ), self::url( 'dfls-log' ) ) )
+			);
 		}
 		if ( preg_match( '/\b(see|who tried|log|history|activity|attempts)\b/', $q ) ) {
 			return self::reply( __( 'Every sign-in attempt is on the Activity page, each with a plain-English verdict. Or just ask me — “what happened today?”.', 'dadsfam-login-security' ), array( self::link( __( 'Open Activity', 'dadsfam-login-security' ), self::url( 'dfls-log' ) ) ) );
@@ -1935,6 +2472,15 @@ class DFLS_Assistant {
 		}
 		if ( preg_match( '/email|alert|notif/', $q ) ) {
 			return self::reply( __( 'Lockout emails and new-sign-in emails are under Settings → Emails. Or say “turn on lockout emails”.', 'dadsfam-login-security' ), array( self::link( __( 'Open the settings', 'dadsfam-login-security' ), self::url( 'dfls-settings' ) ) ) );
+		}
+		if ( preg_match( '/\b(whitelist|white list|allow ?list|safe ?list|never lock|trust)\b/', $q ) ) {
+			if ( DFLS_Plugin::is_whitelisted( DFLS_Plugin::get_ip() ) ) {
+				return self::reply( __( 'The address you are using now is already on the allow list, so it is never locked out. For another address, just tell me — for example “trust 203.0.113.7”.', 'dadsfam-login-security' ) );
+			}
+			return self::reply(
+				__( 'Press the button and the address you are using now goes on the allow list, so it is never locked out. For another address, just tell me — for example “trust 203.0.113.7”.', 'dadsfam-login-security' ),
+				array( self::button( __( 'Never lock me out from here', 'dadsfam-login-security' ), 'allow_ip', 'me' ) )
+			);
 		}
 		if ( preg_match( '/block|unblock|allow|deny|ban|unlock/', $q ) ) {
 			return self::reply( __( 'Just tell me: “block 45.155.205.233”, “unlock 203.0.113.7”, “let everyone back in” or “never lock me out”. I show you the button, you press it.', 'dadsfam-login-security' ), array(), array( __( 'Who is locked out?', 'dadsfam-login-security' ) ) );
@@ -1958,7 +2504,7 @@ class DFLS_Assistant {
 		$lines = array( __( 'What I did by myself — nobody asked me to:', 'dadsfam-login-security' ) );
 		foreach ( $items as $it ) {
 			/* translators: %s: time span. */
-			$lines[] = '• ' . sprintf( __( '%s ago', 'dadsfam-login-security' ), human_time_diff( (int) $it['t'], time() ) ) . ' — ' . $it['text'];
+			$lines[] = '• ' . sprintf( __( '%s ago', 'dadsfam-login-security' ), human_time_diff( (int) $it['t'], time() ) ) . ' — ' . self::retell( $it['text'] );
 		}
 		$lines[] = $check['sentence'];
 		return self::reply( implode( "\n", $lines ), array(), array( __( 'How accurate are you?', 'dadsfam-login-security' ) ) );
@@ -2023,6 +2569,30 @@ class DFLS_Assistant {
 				return self::unlock_user( (int) $arg );
 			case 'signout_user':
 				return self::signout_user( (int) $arg );
+			case 'undo_list':
+				$parts = explode( '|', $arg, 2 );
+				$list  = sanitize_key( $parts[0] );
+				$entry = isset( $parts[1] ) ? trim( $parts[1] ) : '';
+				$lines = in_array( $list, array( 'blacklist', 'whitelist' ), true ) ? self::lines( DFLS_Plugin::get( $list, '' ) ) : array();
+				$keep  = array_values( array_diff( $lines, array( $entry ) ) );
+				if ( '' === $entry || count( $keep ) === count( $lines ) ) {
+					return new WP_Error( 'dfls_undo', __( 'There is nothing to undo any more.', 'dadsfam-login-security' ) );
+				}
+				DFLS_Plugin::save( array_merge( DFLS_Plugin::settings(), array( $list => implode( "\n", $keep ) ) ) );
+				return 'blacklist' === $list
+					/* translators: %s: IP address or network. */
+					? sprintf( __( 'Undone — %s is off the deny list again.', 'dadsfam-login-security' ), $entry )
+					/* translators: %s: IP address. */
+					: sprintf( __( 'Undone — %s is off the allow list again.', 'dadsfam-login-security' ), $entry );
+			case 'undo_settings':
+				$key = 'dfls_undo_' . get_current_user_id();
+				$old = get_transient( $key );
+				if ( ! is_array( $old ) || ! $old ) {
+					return new WP_Error( 'dfls_undo', __( 'There is nothing to undo any more.', 'dadsfam-login-security' ) );
+				}
+				delete_transient( $key );
+				DFLS_Plugin::save( array_merge( DFLS_Plugin::settings(), $old ) );
+				return __( 'Undone — the settings are back to what they were.', 'dadsfam-login-security' );
 			case 'send_letter':
 				return DFLS_Letter::send()
 					/* translators: %s: email address. */
@@ -2059,6 +2629,48 @@ class DFLS_Assistant {
 				return implode( "\n", $out );
 		}
 		return new WP_Error( 'dfls_unknown', __( 'I do not know how to do that.', 'dadsfam-login-security' ) );
+	}
+
+	/**
+	 * @param string $s A list setting.
+	 * @return string[] Its entries.
+	 */
+	private static function lines( $s ) {
+		return array_values( array_filter( array_map( 'trim', preg_split( '/[\r\n,]+/', (string) $s ) ) ) );
+	}
+
+	/**
+	 * An Undo button for what was just done, where undoing makes sense.
+	 *
+	 * @param string $act    Action.
+	 * @param string $arg    Argument.
+	 * @param array  $before Settings before it.
+	 * @return array|null
+	 */
+	private static function undo_button( $act, $arg, array $before ) {
+		$label = __( 'Undo', 'dadsfam-login-security' );
+		if ( in_array( $act, array( 'block_ip', 'block_range', 'allow_ip' ), true ) ) {
+			$list  = 'allow_ip' === $act ? 'whitelist' : 'blacklist';
+			$entry = ( 'allow_ip' === $act && 'me' === $arg ) ? DFLS_Plugin::get_ip() : trim( $arg );
+			$had   = in_array( $entry, self::lines( isset( $before[ $list ] ) ? $before[ $list ] : '' ), true );
+			$has   = in_array( $entry, self::lines( DFLS_Plugin::get( $list, '' ) ), true );
+			return ( '' !== $entry && ! $had && $has ) ? self::button( $label, 'undo_list', $list . '|' . $entry ) : null;
+		}
+		if ( in_array( $act, array( 'preset', 'setting' ), true ) ) {
+			$after   = DFLS_Plugin::settings();
+			$changed = array();
+			foreach ( $before as $k => $v ) {
+				if ( array_key_exists( $k, $after ) && $after[ $k ] !== $v ) {
+					$changed[ $k ] = $v;
+				}
+			}
+			if ( ! $changed ) {
+				return null;
+			}
+			set_transient( 'dfls_undo_' . get_current_user_id(), $changed, HOUR_IN_SECONDS );
+			return self::button( $label, 'undo_settings' );
+		}
+		return null;
 	}
 
 	/**
@@ -2138,5 +2750,315 @@ class DFLS_Assistant {
 		$name = $u->display_name ? $u->display_name : $u->user_login;
 		/* translators: 1: name, 2: number of sessions. */
 		return sprintf( _n( 'Done — %1$s is signed out everywhere (%2$s session ended).', 'Done — %1$s is signed out everywhere (%2$s sessions ended).', $before, 'dadsfam-login-security' ), $name, number_format_i18n( $before ) );
+	}
+
+	/**
+	 * "Did someone get into my account?" — show who actually signed in and offer a clean sign-out.
+	 *
+	 * @return array
+	 */
+	private static function breach() {
+		global $wpdb;
+		$since   = gmdate( 'Y-m-d H:i:s', strtotime( current_time( 'mysql' ) ) - ( 14 * DAY_IN_SECONDS ) );
+		$rows    = $wpdb->get_results( $wpdb->prepare( "SELECT username, ip, user_agent, log_time FROM {$wpdb->prefix}dfls_log WHERE status = 'success' AND log_time >= %s ORDER BY id DESC LIMIT 30", $since ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table, on request.
+		$me      = get_current_user_id();
+		$signout = array(
+			'label'   => __( 'Sign me out of my other devices', 'dadsfam-login-security' ),
+			'act'     => 'signout_user',
+			'arg'     => (string) $me,
+			'confirm' => __( 'End every other session on your account? Your other devices will have to sign in again.', 'dadsfam-login-security' ),
+			'url'     => '',
+		);
+		if ( empty( $rows ) ) {
+			return self::reply(
+				__( 'Nobody has signed in successfully in the last 14 days — so nobody got in. If you would still like to be sure, you can end every other session on your account and change your password.', 'dadsfam-login-security' ),
+				array( $signout ),
+				array( __( 'Is my site safe?', 'dadsfam-login-security' ), __( 'Who is attacking me?', 'dadsfam-login-security' ) )
+			);
+		}
+		$seen  = array();
+		$lines = array( __( 'Here is everyone who actually signed in over the last 14 days — this is who got in. If you recognise them all, nothing slipped past:', 'dadsfam-login-security' ) );
+		foreach ( $rows as $r ) {
+			$key = strtolower( (string) $r->username . '|' . (string) $r->ip );
+			if ( isset( $seen[ $key ] ) || count( $seen ) >= 8 ) {
+				continue;
+			}
+			$seen[ $key ] = true;
+			$u            = DFLS_Brain::user_for( (string) $r->username );
+			$lines[]      = '• ' . sprintf(
+				/* translators: 1: name, 2: time ago, 3: browser, 4: address. */
+				__( '%1$s — %2$s, %3$s, from %4$s', 'dadsfam-login-security' ),
+				$u ? ( $u->display_name ? $u->display_name : $u->user_login ) : $r->username,
+				self::ago( $r->log_time ),
+				DFLS_Brain::family_label( DFLS_Brain::ua_family( (string) $r->user_agent ) ),
+				$r->ip
+			);
+		}
+		$lines[] = __( 'See a sign-in you do not recognise? Press the button below, then change that account’s password.', 'dadsfam-login-security' );
+		return self::reply( implode( "\n", $lines ), array( $signout ), array( __( 'Who is signed in right now?', 'dadsfam-login-security' ), __( 'Is my site safe?', 'dadsfam-login-security' ) ) );
+	}
+
+	/**
+	 * Trust, privacy and version questions — answered plainly and confidently.
+	 *
+	 * @param string $q Normalised question.
+	 * @return array
+	 */
+	private static function trust( $q ) {
+		if ( preg_match( '/\bversion\b/', $q ) ) {
+			return self::reply(
+				/* translators: %s: version number. */
+				sprintf( __( 'This is DadsFam Login Security, version %s.', 'dadsfam-login-security' ), DFLS_VERSION ),
+				array(),
+				array( __( 'What is new?', 'dadsfam-login-security' ), __( 'Is my site safe?', 'dadsfam-login-security' ) )
+			);
+		}
+		if ( preg_match( '/\b(send|sending|sent|share|sharing|leak|store|steal|spy)\b|\bmy data\b|\bphone home\b|\bcloud\b/', $q ) ) {
+			return self::reply(
+				__( 'No. Nothing you type here ever leaves your website — it is not sent to OpenAI, ChatGPT or any other AI company. I run entirely inside your own WordPress, and my answers come only from your own site’s records.', 'dadsfam-login-security' ),
+				array(),
+				array( __( 'What are you?', 'dadsfam-login-security' ), __( 'Is my site safe?', 'dadsfam-login-security' ) )
+			);
+		}
+		return self::reply(
+			__( 'I am this plugin’s own intelligence: a small learning engine written into the plugin and running on your own server. I am not ChatGPT, Claude or any cloud service, and nothing you type here is sent to an AI company.', 'dadsfam-login-security' ),
+			array(),
+			array( __( 'What can you do?', 'dadsfam-login-security' ), __( 'How smart are you?', 'dadsfam-login-security' ) )
+		);
+	}
+
+	/**
+	 * Things it cannot do (or that live in PRO) — a kind redirect, never a shrug.
+	 *
+	 * @param string $q Normalised question.
+	 * @param array  $e Who or what the question is about.
+	 * @return array
+	 */
+	private static function cant( $q, array $e = array() ) {
+		if ( ! preg_match( '/\b(never|dont|don.?t|do not|stop|won.?t)\b.{0,12}\block\b/', $q ) && preg_match( '/\block (\S+ ){1,2}out\b|\block out (a |this |that |the )?(user|person|account|member)\b|\b(ban|block) (this |that |the )?(user|person|account|member)\b/', $q ) ) {
+			if ( ! empty( $e['user'] ) && $e['user'] instanceof WP_User ) {
+				$who = $e['user'];
+				return self::reply(
+					/* translators: %s: person's name. */
+					sprintf( __( 'I lock out addresses, not people — %s could sign in from anywhere. To keep them out: sign them out of every device now, then change their password or remove their account under Users.', 'dadsfam-login-security' ), $who->display_name ? $who->display_name : $who->user_login ),
+					array( self::button( __( 'Sign out of every device', 'dadsfam-login-security' ), 'signout_user', (string) $who->ID, __( 'End these sessions now?', 'dadsfam-login-security' ) ) )
+				);
+			}
+			return self::reply(
+				__( 'I lock out addresses, not people — a person could sign in from anywhere. To keep someone out: tell me “sign Sarah out of every device”, then change their password or remove their account under Users.', 'dadsfam-login-security' ),
+				array(),
+				array( __( 'Who is signed in right now?', 'dadsfam-login-security' ) )
+			);
+		}
+		if ( preg_match( '/\bcaptcha\b|human check|are you human/', $q ) ) {
+			return self::reply(
+				__( 'A human check (CAPTCHA) at the sign-in form is a Login Security Pro feature. It makes a bot prove it is human before a password is even tried, so most automated attacks never reach your login at all.', 'dadsfam-login-security' ),
+				array( self::pro_link( __( 'Set up the human check', 'dadsfam-login-security' ) ) ),
+				array( __( 'Is my site safe?', 'dadsfam-login-security' ), __( 'Who is attacking me?', 'dadsfam-login-security' ) )
+			);
+		}
+		if ( preg_match( '/\bpasswords?\b/', $q ) && preg_match( '/\b(strong|stronger|weak|strength|secure|good enough|safe enough)\b/', $q ) ) {
+			return self::reply(
+				__( 'I cannot see anyone’s password — WordPress stores them scrambled, so nobody can read them, me included. What I can show you is whether anyone has been guessing it. Login Security Pro can also insist on strong passwords and check them against known leaks.', 'dadsfam-login-security' ),
+				array( self::pro_link( __( 'See password rules in Pro', 'dadsfam-login-security' ) ) ),
+				array( __( 'Which accounts are being guessed?', 'dadsfam-login-security' ), __( 'Is my site safe?', 'dadsfam-login-security' ) )
+			);
+		}
+		if ( preg_match( '/\bpassword\b/', $q ) ) {
+			return self::reply(
+				__( 'I cannot change passwords — WordPress does that under Users, then your Profile. But I can lock out anyone caught guessing your password, and show you every address that has tried.', 'dadsfam-login-security' ),
+				array(),
+				array( __( 'Who is attacking me?', 'dadsfam-login-security' ), __( 'Which accounts are being guessed?', 'dadsfam-login-security' ) )
+			);
+		}
+		return self::reply(
+			__( 'Blocking a whole country is a Login Security Pro feature — Pro can turn away sign-ins from the countries you choose. In the free version I block by address or network range instead; tell me which, for example “block 45.155.205.0/24”.', 'dadsfam-login-security' ),
+			array( self::pro_link( __( 'See country blocking', 'dadsfam-login-security' ) ) ),
+			array( __( 'Who is attacking me?', 'dadsfam-login-security' ) )
+		);
+	}
+
+	/**
+	 * "What is new?": this version's release notes, from the same list as the What's new screen.
+	 *
+	 * @return array
+	 */
+	private static function whatsnew() {
+		$all   = DFLS_Changelog::versions();
+		$v     = $all[0];
+		$lines = array(
+			/* translators: 1: version number, 2: the release's name. */
+			sprintf( __( 'New in version %1$s — “%2$s”:', 'dadsfam-login-security' ), $v[0], $v[2] ),
+		);
+		foreach ( $v[3] as $item ) {
+			$lines[] = '• ' . $item;
+		}
+		if ( $v[4] ) {
+			/* translators: %s: number of fixes. */
+			$lines[] = sprintf( _n( 'Plus %s fix.', 'Plus %s fixes.', count( $v[4] ), 'dadsfam-login-security' ), number_format_i18n( count( $v[4] ) ) );
+		}
+		return self::reply(
+			implode( "\n", $lines ),
+			array( self::link( __( 'See everything that is new', 'dadsfam-login-security' ), self::url( DFLS_Changelog::PAGE ) ) ),
+			array( __( 'What can you do?', 'dadsfam-login-security' ), __( 'Is my site safe?', 'dadsfam-login-security' ) )
+		);
+	}
+
+	/**
+	 * Typed "undo": offer the real Undo button when there is something to undo.
+	 *
+	 * @return array
+	 */
+	private static function undo_hint() {
+		if ( get_transient( 'dfls_undo_' . get_current_user_id() ) ) {
+			return self::reply(
+				__( 'I can put your settings back the way they were before my last change.', 'dadsfam-login-security' ),
+				array( self::button( __( 'Undo my last change', 'dadsfam-login-security' ), 'undo_settings' ) )
+			);
+		}
+		return self::reply(
+			__( 'There is nothing I can undo right now. The Undo button appears right under each change I make for you.', 'dadsfam-login-security' ),
+			array(),
+			array( __( 'Who is locked out?', 'dadsfam-login-security' ), __( 'Is my site safe?', 'dadsfam-login-security' ) )
+		);
+	}
+
+	/**
+	 * "Which addresses are blocked?": the deny list, the Autopilot's networks and the time-outs.
+	 *
+	 * @return array
+	 */
+	private static function blocked() {
+		$deny = array();
+		foreach ( preg_split( '/[\r\n]+/', (string) DFLS_Plugin::get( 'blacklist', '' ) ) as $line ) {
+			$line = trim( $line );
+			if ( '' !== $line && '#' !== $line[0] ) {
+				$deny[] = $line;
+			}
+		}
+		$lines = array();
+		if ( $deny ) {
+			/* translators: %s: number of entries. */
+			$lines[] = sprintf( _n( 'Blocked for good (your deny list): %s entry.', 'Blocked for good (your deny list): %s entries.', count( $deny ), 'dadsfam-login-security' ), number_format_i18n( count( $deny ) ) );
+			foreach ( array_slice( $deny, 0, 8 ) as $d ) {
+				$lines[] = '• ' . $d;
+			}
+		} else {
+			$lines[] = __( 'Nothing is on your deny list, so no address is blocked for good.', 'dadsfam-login-security' );
+		}
+		$bans = DFLS_Autopilot::bans();
+		if ( $bans ) {
+			/* translators: %s: number of networks. */
+			$lines[] = sprintf( _n( 'The Autopilot is keeping %s attacking network away.', 'The Autopilot is keeping %s attacking networks away.', count( $bans ), 'dadsfam-login-security' ), number_format_i18n( count( $bans ) ) );
+			foreach ( array_slice( $bans, 0, 5, true ) as $cidr => $b ) {
+				/* translators: 1: network, 2: time left. */
+				$lines[] = '• ' . sprintf( __( '%1$s — for another %2$s', 'dadsfam-login-security' ), $cidr, human_time_diff( time(), (int) $b['until'] ) );
+			}
+		}
+		$locks = DFLS_Plugin::instance()->protection->active_count();
+		if ( $locks > 0 ) {
+			/* translators: %s: number of addresses. */
+			$lines[] = sprintf( _n( '%s address is serving a time-out right now.', '%s addresses are serving a time-out right now.', $locks, 'dadsfam-login-security' ), number_format_i18n( $locks ) );
+		}
+		return self::reply(
+			implode( "\n", $lines ),
+			array( self::link( __( 'Open the settings', 'dadsfam-login-security' ), self::url( 'dfls-settings' ) ) ),
+			array( __( 'Who is locked out?', 'dadsfam-login-security' ), __( 'Who is attacking me?', 'dadsfam-login-security' ) )
+		);
+	}
+
+	/**
+	 * "Thanks", "ok", "bye".
+	 *
+	 * @param string $q Normalised question.
+	 * @return array
+	 */
+	private static function small_talk( $q ) {
+		if ( preg_match( '/\b(thanks?|thank|cheers|job|done|one|work)\b/', $q ) ) {
+			return self::reply( __( 'You are welcome. I will keep watching your sign-in page.', 'dadsfam-login-security' ) );
+		}
+		if ( preg_match( '/\b(bye|goodbye|see|later|night|goodnight)\b/', $q ) ) {
+			return self::reply( __( 'Goodbye. I will keep watching your sign-in page while you are away.', 'dadsfam-login-security' ) );
+		}
+		return self::reply( __( 'Good. Ask me anything else whenever you like.', 'dadsfam-login-security' ), array(), array_slice( self::starters(), 0, 3 ) );
+	}
+
+	/**
+	 * "You are useless": own it and help them rephrase.
+	 *
+	 * @return array
+	 */
+	private static function frustrated() {
+		return self::reply( __( 'Sorry, I did not get that right. Tell me in a few plain words what you want to know or do — or pick one of these:', 'dadsfam-login-security' ), array(), self::starters() );
+	}
+
+	/**
+	 * The question as the meaning layer should read it: the typo-fixed word, except where the
+	 * original is a word the Brain already understands ("burglars" is not a typo).
+	 *
+	 * @param string $q0 Normalised question.
+	 * @param string $q  Typo-fixed question.
+	 * @return string
+	 */
+	private static function meaning_text( $q0, $q ) {
+		$a = explode( ' ', $q0 );
+		$b = explode( ' ', $q );
+		if ( count( $a ) !== count( $b ) ) {
+			return $q0;
+		}
+		foreach ( $a as $i => $w ) {
+			if ( $w !== $b[ $i ] && ! DFLS_Meaning::knows( $w ) ) {
+				$a[ $i ] = $b[ $i ];
+			}
+		}
+		return implode( ' ', $a );
+	}
+
+	/**
+	 * Not sure, but close: offer the likely questions as buttons instead of giving up.
+	 *
+	 * @param array $topics Topic => likelihood, highest first.
+	 * @return array
+	 */
+	private static function did_you_mean( array $topics ) {
+		$chips = array();
+		foreach ( array_slice( $topics, 0, 3, true ) as $topic => $p ) {
+			$chip = self::topic_question( $topic );
+			if ( $p >= 0.08 && '' !== $chip ) {
+				$chips[] = $chip;
+			}
+		}
+		return self::reply( __( 'I am not quite sure what you mean. Is it one of these?', 'dadsfam-login-security' ), array(), $chips ? $chips : self::starters() );
+	}
+
+	/**
+	 * The plain question that best asks for a topic (each one is answered by the keyword rules).
+	 *
+	 * @param string $topic Topic.
+	 * @return string
+	 */
+	private static function topic_question( $topic ) {
+		$q = array(
+			'status'    => __( 'Is my site safe?', 'dadsfam-login-security' ),
+			'attackers' => __( 'Who is attacking me?', 'dadsfam-login-security' ),
+			'lockouts'  => __( 'Who is locked out?', 'dadsfam-login-security' ),
+			'summary'   => __( 'What happened today?', 'dadsfam-login-security' ),
+			'people'    => __( 'Who signed in today?', 'dadsfam-login-security' ),
+			'online'    => __( 'Who is signed in right now?', 'dadsfam-login-security' ),
+			'count'     => __( 'How many attacks this month?', 'dadsfam-login-security' ),
+			'rhythm'    => __( 'When do they attack?', 'dadsfam-login-security' ),
+			'last'      => __( 'When was the last attack?', 'dadsfam-login-security' ),
+			'targeted'  => __( 'Which accounts are being targeted?', 'dadsfam-login-security' ),
+			'usernames' => __( 'Which usernames do bots try?', 'dadsfam-login-security' ),
+			'diary'     => __( 'What did you do by yourself?', 'dadsfam-login-security' ),
+			'brain'     => __( 'How smart are you?', 'dadsfam-login-security' ),
+			'breach'    => __( 'Did someone get into my account?', 'dadsfam-login-security' ),
+			'blocked'   => __( 'Which addresses are blocked?', 'dadsfam-login-security' ),
+			'whatsnew'  => __( 'What is new?', 'dadsfam-login-security' ),
+			'trust'     => __( 'What are you?', 'dadsfam-login-security' ),
+			'myip'      => __( 'What is my IP address?', 'dadsfam-login-security' ),
+			'help'      => __( 'What can you do?', 'dadsfam-login-security' ),
+		);
+		return isset( $q[ $topic ] ) ? $q[ $topic ] : '';
 	}
 }

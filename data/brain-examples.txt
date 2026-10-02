@@ -1,0 +1,340 @@
+# Example questions the Brain learns each topic from. One per line - topic: question.
+status: is my site safe
+status: is my site secure
+status: are we safe
+status: is everything ok
+status: everything good with security
+status: am I under attack
+status: should I worry
+status: is there a threat
+status: how is my security
+status: is my site in danger
+status: are things quiet
+status: anything wrong
+status: security status
+status: are we being attacked
+status: is my login page safe
+status: how are we doing
+status: how is it looking
+status: any problems
+status: is it safe to log in
+status: are we okay
+status: is the site under threat
+status: how secure is my site
+status: any danger
+status: is my wordpress safe
+status: are hackers getting through
+status: am I at risk
+status: is my site at risk
+status: is everything under control
+status: how worried should I be
+status: is all well
+status: status report
+status: is my site ok
+attackers: who is attacking me
+attackers: who keeps trying to break in
+attackers: which addresses are attacking
+attackers: where do the attacks come from
+attackers: show me the attackers
+attackers: who are the hackers
+attackers: which bots are trying to get in
+attackers: who is trying to guess my password
+attackers: list the attacking addresses
+attackers: which networks attack my site
+attackers: who are the bad guys
+attackers: top attackers
+attackers: who is trying to hack me
+attackers: who is trying to get into my site
+attackers: the worst attackers
+attackers: biggest attackers
+attackers: who attacks the most
+attackers: which ip attacks the most
+attackers: where are the hackers
+attackers: who are the bots
+attackers: show the bots
+attackers: attacker list
+attackers: who is poking at my login
+attackers: who is probing my site
+attackers: who is brute forcing me
+attackers: brute force attackers
+attackers: who is spamming my login
+attackers: who keeps failing to log in
+attackers: thieves trying to get in
+attackers: criminals trying my site
+attackers: bad actors
+attackers: malicious addresses
+attackers: suspicious addresses
+attackers: who is scanning my site
+attackers: repeat offenders
+lockouts: who is locked out
+lockouts: which addresses are locked out
+lockouts: show me the lockouts
+lockouts: is anyone locked out
+lockouts: who is blocked for now
+lockouts: list current lockouts
+lockouts: who cannot sign in because of a lockout
+lockouts: which ips are locked right now
+lockouts: current lockouts
+lockouts: who has been locked out
+lockouts: anyone locked out right now
+lockouts: who is in lockdown
+lockouts: who is waiting to try again
+lockouts: lockout list
+lockouts: who have you locked out
+lockouts: show locked addresses
+lockouts: who is kept out
+lockouts: who cannot get in right now
+lockouts: locked out addresses
+lockouts: who is frozen out
+lockouts: who is suspended
+lockouts: which ips are paused
+lockouts: who got locked out today
+summary: what happened today
+summary: what happened yesterday
+summary: give me a summary
+summary: what has been going on
+summary: any news
+summary: update me
+summary: what happened overnight
+summary: catch me up
+summary: recap of the week
+summary: report on last night
+summary: summarise the last few days
+summary: what has been happening
+summary: what is going on
+summary: daily summary
+summary: weekly summary
+summary: tell me what happened
+summary: overview please
+summary: quick overview
+summary: anything happen today
+summary: what went down
+summary: give me an update
+summary: status update on attacks
+summary: summary of attacks
+summary: how was the night
+summary: how was the weekend
+summary: what is the story
+summary: what is up
+summary: any activity
+summary: tell me everything
+summary: give me the highlights
+people: who signed in today
+people: who logged in
+people: show me recent sign-ins
+people: which users signed in this week
+people: who has been signing in
+people: list the people who signed in
+people: which of my users logged in yesterday
+people: recent logins by my people
+people: who logged in recently
+people: which admins signed in
+people: sign-in history
+people: login history
+people: who was here today
+people: which people used the site
+people: my users logins
+people: show successful logins
+people: who got in
+people: successful sign-ins
+people: which accounts signed in
+people: list of logins
+people: who logged into wordpress
+people: staff logins
+people: who worked on the site today
+people: editors who logged in
+people: did anyone log in today
+online: who is online
+online: who is signed in right now
+online: who is logged in now
+online: which users are online
+online: is anyone online
+online: who is currently signed in
+online: show online users
+online: who is on the site now
+online: who is connected
+online: anyone logged in at the moment
+online: live users
+online: who is active
+online: who is here
+online: who is on the site right now
+online: current sessions
+online: open sessions
+online: who has a session open
+online: how many people are online
+online: who is logged on
+count: how many attacks
+count: how many failed logins
+count: how many wrong passwords
+count: count the attacks this week
+count: number of attacks this month
+count: how many break-in attempts
+count: how many times have bots tried
+count: attack count
+count: how many attempts today
+count: how many failed attempts
+count: how many lockouts
+count: total attacks
+count: attack stats
+count: attack statistics
+count: how much hacking
+count: how many bad logins
+count: number of failed logins
+count: how many hacking attempts
+count: how many were blocked
+count: how many bots
+rhythm: when do they attack
+rhythm: what time do attacks happen
+rhythm: which day do attacks come
+rhythm: when are attacks most common
+rhythm: what hour do bots attack
+rhythm: when is the quietest time
+rhythm: attack times
+rhythm: what days are worst
+rhythm: peak attack time
+rhythm: what time are bots active
+rhythm: are attacks worse at weekends
+rhythm: morning or evening attacks
+rhythm: which hours see the most attacks
+rhythm: when do hackers strike
+rhythm: attack heatmap
+rhythm: time of attacks
+rhythm: busiest day
+last: when was the last attack
+last: when did the last attack happen
+last: last failed login
+last: when was the last break-in attempt
+last: time of the last lockout
+last: when was I last attacked
+last: most recent attack
+last: latest attack
+last: last attempt
+last: when did they last try
+last: the last time someone attacked
+last: newest attack
+last: last lockout
+last: how long ago was the last attack
+targeted: which accounts are being targeted
+targeted: which of my accounts do bots attack
+targeted: what accounts are they trying to break into
+targeted: which real accounts are being guessed
+targeted: is my admin account targeted
+targeted: which users are under attack
+targeted: whose passwords are being guessed
+targeted: which accounts are at risk
+targeted: who are they targeting
+targeted: targeted accounts
+targeted: which logins are being attacked
+targeted: is my account being attacked
+targeted: which of my users are attacked
+usernames: which usernames do bots try
+usernames: what usernames are attackers using
+usernames: most tried usernames
+usernames: which user names are bots guessing
+usernames: top usernames tried
+usernames: what names are bots trying
+usernames: which usernames are popular with hackers
+usernames: fake usernames
+usernames: made-up usernames
+usernames: what usernames get attacked
+usernames: usernames list
+usernames: which logins do bots guess
+diary: what did you do by yourself
+diary: what have you done automatically
+diary: what actions did you take
+diary: your diary
+diary: what did the brain do
+diary: show me what you fixed
+diary: what did you block on your own
+diary: what have you been doing
+diary: your activity log
+diary: what did you decide
+diary: what did autopilot do
+diary: anything you did automatically
+diary: your recent actions
+brain: how smart are you
+brain: how much do you know
+brain: how accurate are you
+brain: how does the brain learn
+brain: how intelligent are you
+brain: how well do you know my site
+brain: what have you learned
+brain: what do you know about my site
+brain: how good are you
+brain: how reliable are you
+brain: do you make mistakes
+brain: how does your ai work
+brain: what can you learn
+brain: how do you decide
+breach: someone got into my account
+breach: my account was hacked
+breach: i think i was hacked
+breach: did someone break into my account
+breach: someone knows my password
+breach: who signed into my account
+breach: my password leaked
+breach: someone logged in as me
+breach: was my account broken into
+breach: unknown login on my account
+breach: suspicious login on my account
+breach: i got a sign-in email i do not recognise
+breach: has my account been hijacked
+breach: hacked account
+blocked: which addresses are blocked
+blocked: show me the blocked ips
+blocked: what is on the deny list
+blocked: who is blocked for good
+blocked: list the blocked networks
+blocked: who have you blocked
+blocked: blocked list
+blocked: permanent blocks
+blocked: which ips are banned
+blocked: banned addresses
+blocked: blacklist entries
+blocked: who is banned
+whatsnew: what is new
+whatsnew: what changed in this version
+whatsnew: what is new in the latest version
+whatsnew: release notes
+whatsnew: new features
+whatsnew: what changed
+whatsnew: changelog
+whatsnew: what is in this update
+whatsnew: what did you add
+whatsnew: latest changes
+trust: are you an ai
+trust: do you send my data anywhere
+trust: is this chatgpt
+trust: who made you
+trust: are you human
+trust: where does my data go
+trust: do you store my questions
+trust: is my data private
+trust: do you share my data
+trust: are you a bot
+trust: is this openai
+trust: who built you
+trust: are you claude
+trust: is my data safe with you
+trust: do you phone home
+myip: what is my ip
+myip: what is my ip address
+myip: which ip am i using
+myip: show my address
+myip: what address am i using
+myip: my ip
+myip: what is my public ip
+myip: which network am i on
+help: help
+help: what can you do
+help: what can i ask you
+help: how does this work
+help: show me what you can do
+help: commands
+help: how do i use this
+help: what do you do
+help: what questions can you answer
+help: give me ideas
+help: what should i ask
+help: instructions
+help: menu

@@ -4,7 +4,7 @@ Tags: login, security, brute force, lockout, limit login attempts
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.2.0
+Stable tag: 2.6.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,7 +18,7 @@ Most login plugins count wrong passwords and lock out whoever hits the number. T
 
 = The Brain (free, and it never phones home) =
 
-* **Ask the Brain.** Type a question the way you would ask a person — "is my site safe?", "why can't Sarah sign in?", then "unlock her"; "how many attacks this month?", then "and last month?" — and it answers from your own site's data with the numbers, a small chart and the fix as one button. It forgives typos, understands Afrikaans as well as English, explains every feature, and lives on your dashboard and the WordPress dashboard. Its own language engine runs on your site; nothing is sent to an AI service.
+* **Ask the Brain.** Type a question the way you would ask a person — "is my site safe?", "why can't Sarah sign in?", then "unlock her"; "how many attacks this month?", then "and last month?" — and it answers from your own site's data with the numbers, a small chart and the fix as one button. It forgives typos, answers in Afrikaans when you ask in Afrikaans, explains every feature, and lives on your dashboard and the WordPress dashboard. Its own language engine runs on your site; nothing is sent to an AI service.
 * **Lost phone? One sentence.** "Who is signed in right now?" or "sign Sarah out of every device".
 * **A heat-map of when attacks come**, and a diary of everything the Brain did by itself.
 * **The Brain's weekly letter** (optional): its plain-English story of the week, emailed every Monday.
@@ -80,6 +80,9 @@ Either way, thanks for using something I built. — Zak, DadsFam
 
 == Frequently Asked Questions ==
 
+= How does the Brain understand what I mean? =
+It listens for ideas, not just exact words. It has a small thesaurus ("burglars", "culprits" and "baddies" all mean attackers), example questions for every topic, and a table of word meanings worked out from GloVe word vectors (Stanford NLP, public domain). All three are plain text files in the plugin's data folder, and it all runs on your site - nothing is sent anywhere. Understanding by meaning only ever picks what to show you; anything that changes something still needs exact words and your click.
+
 = Does the Brain send my data to an AI company? =
 
 No. It is not a connection to ChatGPT, Claude or anything else. It is a small learning engine written into the plugin, and it runs on your own server. Ask the Brain works the same way: it understands your question with its own language engine and answers from your site's data. Nothing leaves your site.
@@ -112,8 +115,47 @@ Only apps that still use XML-RPC, such as the old WordPress mobile app or some r
 4. Settings, with the Brain's switches and plain-English explanations.
 5. Ask the Brain: plain-English questions, answered from your own site with numbers, a chart and the fix as one button.
 6. The Brain on the WordPress dashboard: ask a question without leaving it.
+7. Ask the Brain in Afrikaans — how many attacks this month, why an account is locked out, unlock it — and it answers in Afrikaans, with the numbers and the fix.
 
 == Changelog ==
+
+= 2.6.1 =
+* Fixed: when something happened exactly once, the Brain and the screens said "1 addresses in 1 networks", "signed in 1 times from 1 recognised browsers", "1 real sign-ins" and "1 lockouts". Every count now uses the singular for one - including the Dashboard tiles as their numbers update live, and the lockout page when the time-out is set to one minute.
+
+= 2.6.0 =
+The Brain understands what you mean, not just the words it was taught.
+* New: questions are understood by their meaning - "who are the burglars?", "anyone in the penalty box?", "give me the rundown" - using a thesaurus of the ideas it listens for, example questions for every topic, and a table of word meanings.
+* New: when it is not sure, it asks "Is it one of these?" and shows the likely questions as buttons.
+* Safe by design: understanding by meaning only ever chooses what to show you. Blocking, unlocking or changing a setting still needs the exact words and your click, and questions about something else entirely (the weather, a joke) still get "I did not quite catch that".
+* Private: it all runs on your site. The three small word files ship inside the plugin as plain text, and nothing is sent anywhere.
+* Fixed: "who is ...?" and "what did ...?" questions with no address or name were answered with the lockout list.
+* Fixed: "who is on the ...?" and "who is in ...?" questions were taken to mean "who is online".
+
+= 2.5.0 =
+The Brain, attacked on purpose: every change below came from throwing everyday, odd and hostile questions at it until it answered them all.
+* New: the Brain understands far more everyday questions — "has anyone tried breaking in?", "show me the baddies", "something feels wrong".
+* New: "I think someone got into my account" gets a real answer — everyone who actually signed in over the last 14 days, and a button that signs you out of your other devices.
+* New: ask "do you send my data to OpenAI?", "what are you?", "what version is this?" or "what is new?" and it answers plainly.
+* New: type "undo" to take back your last settings change; "forget Sarah's browsers" works after a lost phone.
+* Fixed: the typo-fixer rewrote real words — "strong" was read as "strict", "offline" as "online", "ever" as "never". Checked against the 10,000 most common English words, it now leaves real words alone.
+* Fixed: questions about two-factor, CAPTCHA, country blocking and password strength get the right answer about what Pro adds; "change my password" shows where WordPress does that.
+* Hardened: questions are trimmed to 500 characters, so a huge paste can never slow the Brain down.
+* Hardened: tested against "ignore previous instructions", SQL and script text — the Brain never obeys them, and a question never changes anything by itself; every change still needs your click.
+
+= 2.4.0 =
+Security release — every fix below was proven with a real attack against a test site.
+* Security: strikes are counted inside the database in one step, so many guesses fired at the same moment can no longer slip past the limit.
+* Security: IPv6 lockouts cover the whole /64 block, so an attacker cannot hop to a fresh IPv6 address after each lockout.
+* Security: when strangers from several addresses guess one real account's password, every further stranger is locked out on the first wrong try. Recognised browsers and your own people's networks are never affected.
+* Security: "Lost your password?" is rate-limited (5 requests per connection per 30 minutes, 3 emails per account per hour) and never reveals whether an account exists — on the WordPress and WooCommerce forms.
+* Security: wrong application passwords over the REST API count toward lockouts, locked-out addresses cannot use them, and the error no longer reveals whether a username exists.
+* Security: the Activity CSV export can no longer carry spreadsheet formulas typed in as usernames.
+
+= 2.3.0 =
+* New: ask the Brain in Afrikaans and it answers in Afrikaans — the answers, the buttons, the numbers and the times. Switch language mid-conversation and it follows you.
+* New: an Undo button after blocking or trusting an address, changing the protection level or flipping a switch from the chat.
+* Improved: the Dashboard and Ask the Brain now fit a phone screen (no sideways scrolling, full-width answers).
+* Fix: the lost-phone answer for your own account said "Forget my’s browsers".
 
 = 2.2.0 =
 * New: Ask the Brain is on your Login Security dashboard and on the WordPress dashboard too.
@@ -153,6 +195,21 @@ Only apps that still use XML-RPC, such as the old WordPress mobile app or some r
 Older versions are listed in changelog.txt.
 
 == Upgrade Notice ==
+= 2.6.1 =
+Wording fix: "1 address", not "1 addresses" - everywhere the Brain and the screens count things.
+
+= 2.6.0 =
+The Brain now understands questions by their meaning, and asks "Is it one of these?" when it is not sure. Still private: it all runs on your site.
+
+= 2.5.0 =
+The Brain understands far more everyday questions, including "did someone get into my account?", and its typo-fixer no longer misreads real words.
+
+= 2.4.0 =
+Security release: closes six ways attackers could get extra guesses, flood reset emails or find out which accounts exist. Update straight away.
+
+= 2.3.0 =
+The Brain answers in Afrikaans when you ask in Afrikaans, every chat action can be undone, and everything fits a phone screen.
+
 = 2.2.0 =
 Ask the Brain everywhere: on your dashboards, typo-proof, English and Afrikaans, with memory, numbers and charts. Plus a heat-map, a diary and an optional weekly letter.
 

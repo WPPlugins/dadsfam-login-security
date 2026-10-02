@@ -115,6 +115,10 @@
 		}
 		num.setAttribute( 'data-value', String( value ) );
 		num.textContent = fmt( value );
+		var lbl = $( '.dfls-stat-lbl', tile );
+		if ( lbl && lbl.getAttribute( 'data-one' ) ) {
+			lbl.textContent = 1 === value ? lbl.getAttribute( 'data-one' ) : lbl.getAttribute( 'data-many' );
+		}
 		if ( ! reduce ) {
 			tile.classList.add( 'is-bumped' );
 			setTimeout( function () {

@@ -861,13 +861,14 @@ class DFLS_Brain {
 		}
 		$guess = self::recent_guesses( $user, $ip );
 		if ( ! in_array( 'known_browser', $tokens, true ) && $guess['tries'] >= 5 && $guess['ips'] >= 3 ) {
-			$unusual   = true;
-			$reasons[] = sprintf(
-				/* translators: 1: tries, 2: addresses. */
-				__( 'someone has been guessing this account’s password today (%1$s tries from %2$s addresses)', 'dadsfam-login-security' ),
-				number_format_i18n( $guess['tries'] ),
-				number_format_i18n( $guess['ips'] )
-			);
+			$unusual = true;
+			/* translators: 1: tries, 2: addresses. */
+			$older = __( 'someone has been guessing this account’s password today (%1$s tries from %2$s addresses)', 'dadsfam-login-security' );
+			/* translators: 1: tries, e.g. "1 try"; 2: addresses, e.g. "1 address". */
+			$fresh     = __( 'someone has been guessing this account’s password today (%1$s from %2$s)', 'dadsfam-login-security' );
+			$reasons[] = DFLS_Plugin::reads( $fresh, $older, 'guessing this account' )
+				? sprintf( $fresh, DFLS_Plugin::count_of( $guess['tries'], 'try' ), DFLS_Plugin::count_of( $guess['ips'], 'address' ) )
+				: sprintf( $older, number_format_i18n( $guess['tries'] ), number_format_i18n( $guess['ips'] ) );
 		}
 		return array(
 			'unusual' => $unusual,
@@ -1615,13 +1616,13 @@ class DFLS_Brain {
 				number_format_i18n( $judged )
 			);
 		} else {
-			$sentence = sprintf(
-				/* translators: 1: mistakes, 2: attempts, 3: percent. */
-				__( 'I check my own work: I doubted a real person %1$s times out of %2$s, so I now need to be %3$s%% sure before I act.', 'dadsfam-login-security' ),
-				number_format_i18n( $wrong ),
-				number_format_i18n( $judged ),
-				number_format_i18n( $line )
-			);
+			/* translators: 1: mistakes, 2: attempts, 3: percent. */
+			$older = __( 'I check my own work: I doubted a real person %1$s times out of %2$s, so I now need to be %3$s%% sure before I act.', 'dadsfam-login-security' );
+			/* translators: 1: mistakes, e.g. "1 time"; 2: attempts; 3: percent. */
+			$fresh    = __( 'I check my own work: I doubted a real person %1$s out of %2$s, so I now need to be %3$s%% sure before I act.', 'dadsfam-login-security' );
+			$sentence = DFLS_Plugin::reads( $fresh, $older, 'I check my own work' )
+				? sprintf( $fresh, DFLS_Plugin::count_of( $wrong, 'time' ), number_format_i18n( $judged ), number_format_i18n( $line ) )
+				: sprintf( $older, number_format_i18n( $wrong ), number_format_i18n( $judged ), number_format_i18n( $line ) );
 		}
 		return array(
 			'judged'       => $judged,
@@ -1927,6 +1928,9 @@ class DFLS_Brain {
 				if ( in_array( 'brain', $signals, true ) ) {
 					return array( 'bot', __( 'Locked out', 'dadsfam-login-security' ), __( 'Locked out on the first try — the Brain was sure it was a bot.', 'dadsfam-login-security' ) );
 				}
+				if ( in_array( 'account_attack', $signals, true ) ) {
+					return array( 'bot', __( 'Locked out', 'dadsfam-login-security' ), __( 'Locked out on the first try — strangers were guessing this account’s password from several addresses.', 'dadsfam-login-security' ) );
+				}
 				if ( in_array( 'learned_name', $signals, true ) ) {
 					return array( 'bot', __( 'Locked out', 'dadsfam-login-security' ), __( 'Locked out on the first try — it used a username the Brain worked out only bots use.', 'dadsfam-login-security' ) );
 				}
@@ -1963,7 +1967,7 @@ class DFLS_Brain {
 			$wpdb->prepare(
 				"SELECT SUM(CASE WHEN status IN ('failed','lockout','blocked') AND label <> 'h' THEN 1 ELSE 0 END) AS attacks,
 					COUNT(DISTINCT CASE WHEN status IN ('failed','lockout','blocked') AND label <> 'h' THEN ip END) AS ips,
-					SUM(CASE WHEN status = 'lockout' AND signals IN ('brain','bot_username','learned_name') THEN 1 ELSE 0 END) AS first_try,
+					SUM(CASE WHEN status = 'lockout' AND signals IN ('brain','bot_username','learned_name','account_attack') THEN 1 ELSE 0 END) AS first_try,
 					SUM(CASE WHEN status = 'blocked' AND signals = 'captcha' THEN 1 ELSE 0 END) AS captcha,
 					SUM(CASE WHEN status = 'success' THEN 1 ELSE 0 END) AS ok,
 					SUM(CASE WHEN status = 'failed' AND label = 'h' THEN 1 ELSE 0 END) AS forgiven,
@@ -2103,7 +2107,7 @@ class DFLS_Brain {
 		$n    = $wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table, on request.
 			$wpdb->prepare(
 				"SELECT SUM(CASE WHEN status IN ('failed','lockout','blocked') AND label <> 'h' THEN 1 ELSE 0 END) AS attacks,
-					SUM(CASE WHEN status = 'lockout' AND signals IN ('brain','bot_username','learned_name') THEN 1 ELSE 0 END) AS first_try,
+					SUM(CASE WHEN status = 'lockout' AND signals IN ('brain','bot_username','learned_name','account_attack') THEN 1 ELSE 0 END) AS first_try,
 					SUM(CASE WHEN status = 'blocked' AND signals = 'captcha' THEN 1 ELSE 0 END) AS captcha,
 					SUM(CASE WHEN status = 'lockout' THEN 1 ELSE 0 END) AS lockouts,
 					SUM(CASE WHEN status = 'success' THEN 1 ELSE 0 END) AS ok,

@@ -1,0 +1,1864 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: DadsFam Login Security 2.4.0\n"
+"Last-Translator: DadsFam\n"
+"Language-Team: Afrikaans\n"
+"Language: af\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Domain: dadsfam-login-security\n"
+
+msgid "Let everyone back in"
+msgstr "Laat almal weer in"
+
+msgid "%1$s. %2$s"
+msgstr "%1$s. %2$s"
+
+msgid "Protected and calm."
+msgstr "Beskerm en kalm."
+
+msgid "That is not a valid IP address."
+msgstr "Dit is nie ’n geldige IP-adres nie."
+
+msgid "%s can try again now."
+msgstr "%s kan nou weer probeer."
+
+msgid "Every lockout ended, and %s network blocks lifted."
+msgstr "Elke uitsluiting is beëindig, en %s netwerkblokkades is opgehef."
+
+msgid "Refused: that is the address this request came from."
+msgstr "Geweier: dit is die adres waarvandaan hierdie versoek kom."
+
+msgid "Refused: that address is on the allow list."
+msgstr "Geweier: daardie adres is op die toelaatlys."
+
+msgid "%s is on the deny list."
+msgstr "%s is op die weierlys."
+
+msgid "%s can never be locked out now."
+msgstr "%s kan nou nooit uitgesluit word nie."
+
+msgid "There is no Autopilot block on that network."
+msgstr "Daar is geen Autopilot-blokkade op daardie netwerk nie."
+
+msgid "Lifted the block on %s."
+msgstr "Die blokkade op %s is opgehef."
+
+msgid "Choose relaxed, balanced or strict."
+msgstr "Kies ontspanne, gebalanseerd of streng."
+
+msgid "Protection level set to %s."
+msgstr "Beskermingsvlak is op %s gestel."
+
+msgid "Only administrators can ask the Brain."
+msgstr "Net administrateurs kan die Brein vra."
+
+msgid "Only administrators can do that."
+msgstr "Net administrateurs kan dit doen."
+
+msgid "Is my site safe?"
+msgstr "Is my webwerf veilig?"
+
+msgid "Who is locked out?"
+msgstr "Wie is uitgesluit?"
+
+msgid ""
+"I did not quite catch that. I know about sign-ins, lockouts, attacks, your "
+"people and everything this plugin does. Try one of these:"
+msgstr ""
+"Ek het dit nie heeltemal gevang nie. Ek weet van intekenings, uitsluitings, "
+"aanvalle, jou mense en alles wat hierdie plugin doen. Probeer een van "
+"hierdie:"
+
+msgid "How many attacks this month?"
+msgstr "Hoeveel aanvalle hierdie maand?"
+
+msgid "Who is attacking me?"
+msgstr "Wie val my aan?"
+
+msgid "When do they attack?"
+msgstr "Wanneer val hulle aan?"
+
+msgid "Who is signed in right now?"
+msgstr "Wie is nou ingeteken?"
+
+msgid "What did you do by yourself?"
+msgstr "Wat het jy self gedoen?"
+
+msgid "See Login Security Pro"
+msgstr "Sien Login Security Pro"
+
+msgid "day"
+msgstr "dag"
+
+msgid "week"
+msgstr "week"
+
+msgid "month"
+msgstr "maand"
+
+msgid "%s days"
+msgstr "%s dae"
+
+msgid "In the last 24 hours"
+msgstr "In die laaste 24 uur"
+
+msgid "Since yesterday"
+msgstr "Sedert gister"
+
+msgid "This week"
+msgstr "Hierdie week"
+
+msgid "In the last %s days"
+msgstr "In die laaste %s dae"
+
+msgid "the day before"
+msgstr "die dag daarvoor"
+
+msgid "the week before"
+msgstr "die week daarvoor"
+
+msgid "the month before"
+msgstr "die maand daarvoor"
+
+msgid "the %s days before"
+msgstr "die %s dae daarvoor"
+
+msgid "%s ago"
+msgstr "%s gelede"
+
+msgid "Break-in attempts per day, last %s days"
+msgstr "Inbraakpogings per dag, laaste %s dae"
+
+msgid "Break-in attempts"
+msgstr "Inbraakpogings"
+
+msgid "Stopped on the first try"
+msgstr "Met die eerste probeerslag gestop"
+
+msgid "Sign-ins by your people"
+msgstr "Intekenings deur jou mense"
+
+msgid "Real people locked out"
+msgstr "Regte mense uitgesluit"
+
+msgid ""
+"Hi! I am the Brain. Ask me anything about who is trying to get into your "
+"site — plain English or Afrikaans, typos and all."
+msgstr ""
+"Hallo! Ek is die Brein. Vra my enigiets oor wie probeer om by jou webwerf in"
+" te kom — in gewone Afrikaans of Engels, tikfoute en al."
+
+msgid ""
+"Ask me the way you would ask a person — I understand English and Afrikaans, "
+"forgive typos and remember what we were talking about. For example:"
+msgstr ""
+"Vra my soos jy ’n mens sou vra — ek verstaan Afrikaans en Engels, vergewe "
+"tikfoute en onthou waaroor ons gepraat het. Byvoorbeeld:"
+
+msgid "“Is my site safe?”, “How many attacks this month?”, “And last week?”"
+msgstr ""
+"“Is my webwerf veilig?”, “Hoeveel aanvalle hierdie maand?”, “En verlede "
+"maand?”"
+
+msgid "“Why can’t Sarah sign in?” then “Unlock her”"
+msgstr "“Hoekom kan Sarah nie inteken nie?” en dan “Ontsluit haar”"
+
+msgid "“When was the last attack?” then “Block it”"
+msgstr "“Wanneer was die laaste aanval?” en dan “Blokkeer dit”"
+
+msgid ""
+"“Who is signed in right now?”, “Sarah lost her phone — sign her out "
+"everywhere”"
+msgstr ""
+"“Wie is nou ingeteken?”, “Sarah het haar foon verloor — teken haar oral uit”"
+
+msgid "“When do they attack?”, “Which usernames do bots try?”"
+msgstr "“Wanneer val hulle aan?”, “Watter gebruikersname probeer bots?”"
+
+msgid "“What is the Autopilot?”, “How do I unlock myself?”"
+msgstr "“Wat is die Autopilot?”, “Hoe kan ek myself ontsluit?”"
+
+msgid ""
+"“Make it stricter”, “Email me a report every Monday”, “What did you do by "
+"yourself?”"
+msgstr ""
+"“Maak dit strenger”, “E-pos my elke Maandag ’n verslag”, “Wat het jy self "
+"gedoen?”"
+
+msgid ""
+"I answer from what this plugin knows about your site. Nothing changes until "
+"you press a button."
+msgstr ""
+"Ek antwoord uit wat hierdie plugin van jou webwerf weet. Niks verander "
+"totdat jy ’n knoppie druk nie."
+
+msgid ""
+"Careful: lockouts are switched off by the DFLS_DISABLE_LOCKOUTS line in wp-"
+"config.php, so nobody is being locked out. Remove that line once you are "
+"back in."
+msgstr ""
+"Pasop: uitsluitings is afgeskakel deur die DFLS_DISABLE_LOCKOUTS-reël in wp-"
+"config.php, so niemand word uitgesluit nie. Haal daardie reël uit sodra jy "
+"weer in is."
+
+msgid ""
+"You are being attacked right now, and it is being handled: the shields are "
+"up, so strangers get half the usual tries and a longer time-out. Your own "
+"people are not affected."
+msgstr ""
+"Jy word nou aangeval, en dit word hanteer: die skilde is op, so vreemdelinge"
+" kry die helfte van die gewone kanse en ’n langer uitsluiting. Jou eie mense"
+" word nie geraak nie."
+
+msgid ""
+"You are safe, but there is more knocking than usual, so I am keeping a "
+"closer eye on it."
+msgstr ""
+"Jy is veilig, maar daar word meer as gewoonlik aangeklop, so ek hou dit "
+"fyner dop."
+
+msgid ""
+"Yes, you are safe. Bots are knocking, as they do on every website, and they "
+"are being turned away."
+msgstr ""
+"Ja, jy is veilig. Bots klop aan, soos op elke webwerf, en hulle word "
+"weggewys."
+
+msgid "Yes, you are safe. It is calm."
+msgstr "Ja, jy is veilig. Dit is kalm."
+
+msgid "%s address is serving a time-out right now."
+msgid_plural "%s addresses are serving a time-out right now."
+msgstr[0] "%s adres is nou tydelik uitgesluit."
+msgstr[1] "%s adresse is nou tydelik uitgesluit."
+
+msgid "End every lockout and lift every Autopilot block?"
+msgstr "Beëindig elke uitsluiting en hef elke Autopilot-blokkade op?"
+
+msgid "The Autopilot is keeping %s attacking network away."
+msgid_plural "The Autopilot is keeping %s attacking networks away."
+msgstr[0] "Die Autopilot hou %s aanvallende netwerk weg."
+msgstr[1] "Die Autopilot hou %s aanvallende netwerke weg."
+
+msgid "Wrong passwords, 24h"
+msgstr "Verkeerde wagwoorde, 24 uur"
+
+msgid "Lockouts, 24h"
+msgstr "Uitsluitings, 24 uur"
+
+msgid "Sign-ins by your people, 24h"
+msgstr "Intekenings deur jou mense, 24 uur"
+
+msgid "Locked out now"
+msgstr "Nou uitgesluit"
+
+msgid "And the week before?"
+msgstr "En die week daarvoor?"
+
+msgid "%1$s: %2$s, and %3$s of them stopped on the very first try."
+msgstr ""
+"%1$s: %2$s, en %3$s daarvan is met die heel eerste probeerslag gestop."
+
+msgid "%s break-in attempt"
+msgid_plural "%s break-in attempts"
+msgstr[0] "%s inbraakpoging"
+msgstr[1] "%s inbraakpogings"
+
+msgid "Compare: %1$s in the latest %2$s (%3$s)."
+msgstr "Ter vergelyking: %1$s in die jongste %2$s (%3$s)."
+
+msgid "Compare: %1$s in the latest %2$s."
+msgstr "Ter vergelyking: %1$s in die jongste %2$s."
+
+msgid "There were none %s."
+msgstr "Daar was %s geen nie."
+
+msgid ""
+"That is more than %1$s (up %2$s). The Autopilot raises the shields by itself"
+" if it spikes."
+msgstr ""
+"Dit is meer as %1$s (%2$s hoër). Die Autopilot lig self die skilde as dit "
+"skielik styg."
+
+msgid "That is fewer than %1$s (down %2$s)."
+msgstr "Dit is minder as %1$s (%2$s laer)."
+
+msgid "About the same as %s."
+msgstr "Omtrent dieselfde as %s."
+
+msgid "Your people signed in %1$s, and I forgave %2$s."
+msgstr "Jou mense het %1$s ingeteken, en ek het %2$s vergewe."
+
+msgid "%s time"
+msgid_plural "%s times"
+msgstr[0] "%s keer"
+msgstr[1] "%s keer"
+
+msgid "%s typo"
+msgid_plural "%s typos"
+msgstr[0] "%s tikfout"
+msgstr[1] "%s tikfoute"
+
+msgid "Typos forgiven"
+msgstr "Tikfoute vergewe"
+
+msgid "Stopped by the human check"
+msgstr "Deur die mensetoets gestop"
+
+msgid "And the month before?"
+msgstr "En die maand daarvoor?"
+
+msgid "Nobody. %s there have been no break-in attempts."
+msgstr "Niemand nie. %s was daar geen inbraakpogings nie."
+
+msgid ""
+"%1$s, %2$s addresses in %3$s networks attacked your sign-in page. The "
+"busiest:"
+msgstr ""
+"%1$s het %2$s adresse in %3$s netwerke jou intekenblad aangeval. Die "
+"besigste:"
+
+msgid "the Autopilot is holding it back for %s"
+msgstr "die Autopilot hou dit nog %s terug"
+
+msgid "%1$s: %2$s %3$s"
+msgstr "%1$s: %2$s %3$s"
+
+msgid "%s attempt"
+msgid_plural "%s attempts"
+msgstr[0] "%s poging"
+msgstr[1] "%s pogings"
+
+msgid "from %s address"
+msgid_plural "from %s addresses"
+msgstr[0] "vanaf %s adres"
+msgstr[1] "vanaf %s adresse"
+
+msgid "Block %s for good"
+msgstr "Blokkeer %s vir altyd"
+
+msgid "Add this whole network to the deny list?"
+msgstr "Voeg hierdie hele netwerk by die weierlys?"
+
+msgid "None of these networks is one your own people use."
+msgstr "Nie een van hierdie netwerke word deur jou eie mense gebruik nie."
+
+msgid "Which usernames do bots try?"
+msgstr "Watter gebruikersname probeer bots?"
+
+msgid "Nobody is locked out right now."
+msgstr "Niemand is nou uitgesluit nie."
+
+msgid "What happened this week?"
+msgstr "Wat het hierdie week gebeur?"
+
+msgid "%s address is locked out:"
+msgid_plural "%s addresses are locked out:"
+msgstr[0] "%s adres is uitgesluit:"
+msgstr[1] "%s adresse is uitgesluit:"
+
+msgid "%1$s (tried “%2$s”) — free again in %3$s"
+msgstr "%1$s (het “%2$s” probeer) — oor %3$s weer vry"
+
+msgid "Let %s back in"
+msgstr "Laat %s weer in"
+
+msgid "That is the address you are using right now."
+msgstr "Dit is die adres wat jy nou gebruik."
+
+msgid "It is on your allow list, so it can never be locked out."
+msgstr "Dit is op jou toelaatlys, so dit kan nooit uitgesluit word nie."
+
+msgid "It is on your deny list, so it is turned away every time."
+msgstr "Dit is op jou weierlys, so dit word elke keer weggewys."
+
+msgid "It is locked out for another %s."
+msgstr "Dit is nog %s uitgesluit."
+
+msgid "Let it back in"
+msgstr "Laat dit weer in"
+
+msgid "Its network %s is being held back by the Autopilot."
+msgstr "Sy netwerk %s word deur die Autopilot teruggehou."
+
+msgid "Lift the network block"
+msgstr "Hef die netwerkblokkade op"
+
+msgid "Your own people sign in from this network."
+msgstr "Jou eie mense teken vanaf hierdie netwerk in."
+
+msgid "It belongs to the same provider some of your people use."
+msgstr "Dit behoort aan dieselfde verskaffer wat van jou mense gebruik."
+
+msgid ""
+"DadsFam AntiSpam caught it sending spam to your forms in the last two weeks."
+msgstr ""
+"DadsFam AntiSpam het dit die afgelope twee weke betrap terwyl dit strooipos "
+"na jou vorms gestuur het."
+
+msgid "It has not tried to sign in here."
+msgstr "Dit het nog nie hier probeer inteken nie."
+
+msgid "What it did lately:"
+msgstr "Wat dit onlangs gedoen het:"
+
+msgid "Add this address to the deny list?"
+msgstr "Voeg hierdie adres by die weierlys?"
+
+msgid "Never lock %s out"
+msgstr "Moet %s nooit uitsluit nie"
+
+msgid "Add this address to the allow list? It will never be locked out."
+msgstr ""
+"Voeg hierdie adres by die toelaatlys? Dit sal nooit uitgesluit word nie."
+
+msgid ""
+"%1$s has signed in %2$s times from %3$s recognised browsers, last %4$s."
+msgstr ""
+"%1$s het al %2$s keer vanaf %3$s herkende blaaiers ingeteken, laas %4$s."
+
+msgid "I have not seen %s sign in yet, so I do not know their browsers."
+msgstr "Ek het %s nog nie sien inteken nie, so ek ken nie hulle blaaiers nie."
+
+msgid ""
+"%1$s is locked out at %2$s after too many wrong passwords — free again in "
+"%3$s, or let them in now."
+msgstr ""
+"%1$s is by %2$s uitgesluit ná te veel verkeerde wagwoorde — oor %3$s weer "
+"vry, of laat hulle nou in."
+
+msgid "In the last 24 hours this account had %1$s %2$s."
+msgstr "In die laaste 24 uur het hierdie rekening %1$s %2$s gehad."
+
+msgid "%s wrong password"
+msgid_plural "%s wrong passwords"
+msgstr[0] "%s verkeerde wagwoord"
+msgstr[1] "%s verkeerde wagwoorde"
+
+msgid ""
+"Most came from strangers, so someone is guessing this password. Make sure it"
+" is a strong one; with Pro you can also switch on two-factor codes."
+msgstr ""
+"Die meeste het van vreemdelinge gekom, so iemand raai hierdie wagwoord. Maak"
+" seker dit is ’n sterk een; met Pro kan jy ook tweefaktor-kodes aanskakel."
+
+msgid "None of the addresses they use is locked out."
+msgstr "Nie een van die adresse wat hulle gebruik, is uitgesluit nie."
+
+msgid ""
+"Nobody has typed a wrong password for this account in the last 24 hours."
+msgstr ""
+"Niemand het in die laaste 24 uur ’n verkeerde wagwoord vir hierdie rekening "
+"ingetik nie."
+
+msgid "Forget %s’s browsers"
+msgstr "Vergeet %s se blaaiers"
+
+msgid ""
+"Forget every browser this person has signed in with? Use this if a phone or "
+"laptop was lost."
+msgstr ""
+"Vergeet elke blaaier waarmee hierdie persoon al ingeteken het? Gebruik dit "
+"as ’n foon of skootrekenaar verlore is."
+
+msgid "Is %s signed in right now?"
+msgstr "Is %s nou ingeteken?"
+
+msgid "Which accounts are being targeted?"
+msgstr "Watter rekeninge word geteiken?"
+
+msgid "%s is not locked out, so it can already try again."
+msgstr "%s is nie uitgesluit nie, so dit kan reeds weer probeer."
+
+msgid ""
+"I can end every lockout and lift every Autopilot block at once. Real "
+"attackers will simply be locked out again if they keep going."
+msgstr ""
+"Ek kan elke uitsluiting en elke Autopilot-blokkade gelyk beëindig. Regte "
+"aanvallers word eenvoudig weer uitgesluit as hulle aanhou."
+
+msgid ""
+"%s is not locked out anywhere, so they can sign in right now. If it still "
+"does not work, it is the password: the “Lost your password?” link on the "
+"sign-in page sends a new one."
+msgstr ""
+"%s is nêrens uitgesluit nie, so hulle kan nou inteken. As dit steeds nie "
+"werk nie, is dit die wagwoord: die “Lost your password?”-skakel op die "
+"intekenblad stuur ’n nuwe een."
+
+msgid ""
+"Ready: this lets %1$s back in at %2$s straight away. Bots that were guessing"
+" the password stay locked out."
+msgstr ""
+"Gereed: dit laat %1$s dadelik weer in by %2$s. Bots wat die wagwoord probeer"
+" raai het, bly uitgesluit."
+
+msgid ""
+"Block the whole network %s? Nobody from it will be able to try your sign-in "
+"page. I will refuse if your own address or anything on your allow list is "
+"inside it."
+msgstr ""
+"Blokkeer die hele netwerk %s? Niemand daarvandaan sal jou intekenblad kan "
+"probeer nie. Ek sal weier as jou eie adres of iets op jou toelaatlys daarin "
+"is."
+
+msgid "Block it for good"
+msgstr "Blokkeer dit vir altyd"
+
+msgid ""
+"That is the address you are using right now, so I will not block it — you "
+"would lock yourself out."
+msgstr ""
+"Dit is die adres wat jy nou gebruik, so ek sal dit nie blokkeer nie — jy sou"
+" jouself uitsluit."
+
+msgid ""
+"That address is on your allow list. Take it off the allow list first if you "
+"really want to block it."
+msgstr ""
+"Daardie adres is op jou toelaatlys. Haal dit eers van die toelaatlys af as "
+"jy dit regtig wil blokkeer."
+
+msgid ""
+"Block %s for good? It will be turned away every time, before a password is "
+"even checked."
+msgstr ""
+"Blokkeer %s vir altyd? Dit sal elke keer weggewys word, nog voordat ’n "
+"wagwoord nagegaan word."
+
+msgid "Block it"
+msgstr "Blokkeer dit"
+
+msgid ""
+"Tell me which address or network to block, for example “block "
+"45.155.205.233” or “block 45.155.205.0/24”."
+msgstr ""
+"Sê vir my watter adres of netwerk om te blokkeer, byvoorbeeld “blokkeer "
+"45.155.205.233” of “blokkeer 45.155.205.0/24”."
+
+msgid ""
+"Tell me which address to trust, for example “never lock 203.0.113.7 out” — "
+"or say “never lock me out” for the address you are using now."
+msgstr ""
+"Sê vir my watter adres om te vertrou, byvoorbeeld “vertrou 203.0.113.7” — of"
+" sê “moet my nooit uitsluit nie” vir die adres wat jy nou gebruik."
+
+msgid "%s is already on your allow list, so it can never be locked out."
+msgstr "%s is reeds op jou toelaatlys, so dit kan nooit uitgesluit word nie."
+
+msgid ""
+"Put %s on your allow list? It will never be locked out, whatever happens."
+msgstr ""
+"Sit %s op jou toelaatlys? Dit sal nooit uitgesluit word nie, wat ook al "
+"gebeur."
+
+msgid "Never lock it out"
+msgstr "Moet dit nooit uitsluit nie"
+
+msgid ""
+"Recognised browsers are still never locked out, so your people are safe "
+"either way."
+msgstr ""
+"Herkende blaaiers word steeds nooit uitgesluit nie, so jou mense is in elk "
+"geval veilig."
+
+msgid "Switch to Strict"
+msgstr "Skakel oor na Streng"
+
+msgid "Good for sites where people often forget passwords."
+msgstr "Goed vir webwerwe waar mense dikwels wagwoorde vergeet."
+
+msgid "Switch to Relaxed"
+msgstr "Skakel oor na Ontspanne"
+
+msgid "It is what most sites need."
+msgstr "Dit is wat die meeste webwerwe nodig het."
+
+msgid "Switch to Balanced"
+msgstr "Skakel oor na Gebalanseerd"
+
+msgid "the Autopilot"
+msgstr "die Autopilot"
+
+msgid "locking obvious bots out on the first try"
+msgstr "om ooglopende bots met die eerste probeerslag uit te sluit"
+
+msgid "unlock links by email"
+msgstr "ontsluitskakels per e-pos"
+
+msgid "self-repair"
+msgstr "selfherstel"
+
+msgid "recognised browsers"
+msgstr "herkende blaaiers"
+
+msgid "blocking XML-RPC"
+msgstr "om XML-RPC te blokkeer"
+
+msgid "the weekly email"
+msgstr "die weeklikse e-pos"
+
+msgid "lockout emails"
+msgstr "uitsluitings-e-posse"
+
+msgid "the Brain"
+msgstr "die Brein"
+
+msgid "Nothing to do: %s is already on."
+msgstr "Niks om te doen nie: %s is reeds aan."
+
+msgid "Nothing to do: %s is already off."
+msgstr "Niks om te doen nie: %s is reeds af."
+
+msgid "Switch %s on?"
+msgstr "Skakel %s aan?"
+
+msgid ""
+"Switch %s off? I recommend keeping it on — it only ever protects real "
+"people."
+msgstr ""
+"Skakel %s af? Ek beveel aan dat jy dit aan hou — dit beskerm net regte "
+"mense."
+
+msgid "Switch it on"
+msgstr "Skakel dit aan"
+
+msgid "Switch it off"
+msgstr "Skakel dit af"
+
+msgid "Relaxed"
+msgstr "Ontspanne"
+
+msgid "Balanced"
+msgstr "Gebalanseerd"
+
+msgid "Strict"
+msgstr "Streng"
+
+msgid "Custom"
+msgstr "Pasgemaak"
+
+msgid ""
+"Your protection level is %s. Say “make it stricter”, “switch to relaxed”, or"
+" “turn off the Autopilot” and I will set it up."
+msgstr ""
+"Jou beskermingsvlak is %s. Sê “maak dit strenger”, “skakel oor na ontspanne”"
+" of “skakel die Autopilot af”, en ek stel dit op."
+
+msgid "Open the settings"
+msgstr "Maak die instellings oop"
+
+msgid "Make it stricter"
+msgstr "Maak dit strenger"
+
+msgid "What is the Autopilot?"
+msgstr "Wat is die Autopilot?"
+
+msgid ""
+"%1$s: %2$s wrong passwords within %3$s minutes gives a %4$s-minute time-out;"
+" after %5$s time-outs it lasts %6$s."
+msgstr ""
+"%1$s: %2$s verkeerde wagwoorde binne %3$s minute gee ’n uitsluiting van %4$s"
+" minute; ná %5$s uitsluitings duur dit %6$s."
+
+msgid ""
+"I can check everything again now and fix what is safe to fix by myself."
+msgstr ""
+"Ek kan nou alles weer nagaan en self regmaak wat veilig is om reg te maak."
+
+msgid "Check everything now"
+msgstr "Gaan nou alles na"
+
+msgid ""
+"I have learned from %1$s real sign-ins and %2$s attacks on this site, and I "
+"recognise %3$s people and %4$s of their browsers."
+msgstr ""
+"Ek het geleer uit %1$s regte intekenings en %2$s aanvalle op hierdie "
+"webwerf, en ek herken %3$s mense en %4$s van hulle blaaiers."
+
+msgid "Usernames I worked out that only bots use: %s."
+msgstr "Gebruikersname wat, soos ek uitgewerk het, net bots gebruik: %s."
+
+msgid "The strongest signs of a bot on this site: %s."
+msgstr "Die sterkste tekens van ’n bot op hierdie webwerf: %s."
+
+msgid "Attempts judged"
+msgstr "Pogings beoordeel"
+
+msgid "Real people doubted"
+msgstr "Regte mense betwyfel"
+
+msgid "People it knows"
+msgstr "Mense wat dit ken"
+
+msgid "Certainty before it acts"
+msgstr "Sekerheid voordat dit optree"
+
+msgid "%s%%"
+msgstr "%s%%"
+
+msgid ""
+"%s none of your real accounts had its password guessed. Bots only tried "
+"usernames that do not exist here."
+msgstr ""
+"%s is nie een van jou regte rekeninge se wagwoord geraai nie. Bots het net "
+"gebruikersname probeer wat nie hier bestaan nie."
+
+msgid "%s these real accounts had their passwords guessed:"
+msgstr "%s is hierdie regte rekeninge se wagwoorde probeer raai:"
+
+msgid ""
+"Recognised browsers keep these people getting in. Give these accounts strong"
+" passwords; with Pro, switch on two-factor codes or the smart sign-in check "
+"for them."
+msgstr ""
+"Herkende blaaiers sorg dat hierdie mense steeds inkom. Gee hierdie rekeninge"
+" sterk wagwoorde; met Pro kan jy tweefaktor-kodes of die slim intekentoets "
+"vir hulle aanskakel."
+
+msgid "Set up two-factor"
+msgstr "Stel tweefaktor op"
+
+msgid "Nobody has signed in during that time."
+msgstr "Niemand het in daardie tyd ingeteken nie."
+
+msgid "Who signed in:"
+msgstr "Wie het ingeteken:"
+
+msgid "%1$s — %2$s, %3$s, from %4$s"
+msgstr "%1$s — %2$s, %3$s, vanaf %4$s"
+
+msgid ""
+"There has not been a single break-in attempt since the activity log started."
+" Quiet is good."
+msgstr ""
+"Daar was nog nie ’n enkele inbraakpoging sedert die aktiwiteitslog begin het"
+" nie. Stil is goed."
+
+msgid "The last one was %1$s: %2$s tried “%3$s”."
+msgstr "Die laaste een was %1$s: %2$s het “%3$s” probeer."
+
+msgid "It is still locked out."
+msgstr "Dit is steeds uitgesluit."
+
+msgid "Its whole network is being held back by the Autopilot."
+msgstr "Sy hele netwerk word deur die Autopilot teruggehou."
+
+msgid "Tell me more about it"
+msgstr "Vertel my meer daarvan"
+
+msgid ""
+"There have not been enough break-in attempts in the last month to see a "
+"pattern. Quiet is good — and I watch around the clock either way."
+msgstr ""
+"Daar was die afgelope maand nie genoeg inbraakpogings om ’n patroon te sien "
+"nie. Stil is goed — en ek hou in elk geval dag en nag wag."
+
+msgid ""
+"Most attempts come on %1$s, and around %2$s on any day. The quietest time is"
+" around %3$s."
+msgstr ""
+"Die meeste pogings kom op %1$s, en omtrent %2$s op enige dag. Die stilste "
+"tyd is omtrent %3$s."
+
+msgid ""
+"Bots run on timers, so this pattern tends to repeat. I watch around the "
+"clock either way, and the Autopilot raises the shields by itself when a wave"
+" starts."
+msgstr ""
+"Bots loop op tydhouers, so hierdie patroon herhaal gewoonlik. Ek hou in elk "
+"geval dag en nag wag, en die Autopilot lig self die skilde wanneer ’n golf "
+"begin."
+
+msgid "See the heat-map"
+msgstr "Sien die hittekaart"
+
+msgid ""
+"Break-in attempts by hour of the day (midnight → midnight), last 4 weeks"
+msgstr ""
+"Inbraakpogings per uur van die dag (middernag → middernag), laaste 4 weke"
+
+msgid "You are using %s."
+msgstr "Jy gebruik %s."
+
+msgid "It is on your allow list, so you can never be locked out from here."
+msgstr ""
+"Dit is op jou toelaatlys, so jy kan nooit van hier af uitgesluit word nie."
+
+msgid ""
+"Your browser is recognised, so your own typos never lock you out — but if "
+"you want to be extra safe from here, put this address on the allow list."
+msgstr ""
+"Jou blaaier word herken, so jou eie tikfoute sluit jou nooit uit nie — maar "
+"as jy van hier af ekstra veilig wil wees, sit hierdie adres op die "
+"toelaatlys."
+
+msgid "Never lock me out from here"
+msgstr "Moet my nooit van hier af uitsluit nie"
+
+msgid ""
+"Your people sign in from this network, so the Autopilot will never block it."
+msgstr ""
+"Jou mense teken vanaf hierdie netwerk in, so die Autopilot sal dit nooit "
+"blokkeer nie."
+
+msgid "%s no bot tried any username here."
+msgstr "%s het geen bot enige gebruikersnaam hier probeer nie."
+
+msgid "%s, the usernames tried most:"
+msgstr "%s — die gebruikersname wat die meeste probeer is:"
+
+msgid "%1$s — %2$s%3$s"
+msgstr "%1$s — %2$s%3$s"
+
+msgid "%s try"
+msgid_plural "%s tries"
+msgstr[0] "%s poging"
+msgstr[1] "%s pogings"
+
+msgid "(a real account here)"
+msgstr "(’n regte rekening hier)"
+
+msgid ""
+"Some of these are real accounts, so give them strong passwords — or two-"
+"factor codes with Pro."
+msgstr ""
+"Sommige hiervan is regte rekeninge, so gee hulle sterk wagwoorde — of "
+"tweefaktor-kodes met Pro."
+
+msgid "None of them is a real account here, so those tries could never work."
+msgstr ""
+"Nie een van hulle is ’n regte rekening hier nie, so daardie pogings kon "
+"nooit werk nie."
+
+msgid "Names I worked out only bots use (one try locks them out): %s."
+msgstr ""
+"Name wat, soos ek uitgewerk het, net bots gebruik (een poging sluit hulle "
+"uit): %s."
+
+msgid "Nobody is signed in right now."
+msgstr "Niemand is nou ingeteken nie."
+
+msgid "%s person is signed in right now:"
+msgid_plural "%s people are signed in right now:"
+msgstr[0] "%s persoon is nou ingeteken:"
+msgstr[1] "%s mense is nou ingeteken:"
+
+msgid "%1$s — %2$s, since %3$s ago (%4$s)"
+msgstr "%1$s — %2$s, sedert %3$s gelede (%4$s)"
+
+msgid "You"
+msgstr "Jy"
+
+msgid "%s device"
+msgid_plural "%s devices"
+msgstr[0] "%s toestel"
+msgstr[1] "%s toestelle"
+
+msgid "Sign %s out everywhere"
+msgstr "Teken %s oral uit"
+
+msgid "End every session this person has, on every device?"
+msgstr "Beëindig elke sessie van hierdie persoon, op elke toestel?"
+
+msgid "Who signed in today?"
+msgstr "Wie het vandag ingeteken?"
+
+msgid ""
+"Tell me who, for example “sign Sarah out of every device”. Use it when a "
+"phone or laptop is lost or stolen."
+msgstr ""
+"Sê vir my wie, byvoorbeeld “teken Sarah op elke toestel uit”. Gebruik dit as"
+" ’n foon of skootrekenaar verlore of gesteel is."
+
+msgid ""
+"You are signed in on %s. I can sign you out everywhere except this browser."
+msgstr ""
+"Jy is op %s ingeteken. Ek kan jou oral uitteken behalwe in hierdie blaaier."
+
+msgid "%1$s is signed in on %2$s. I can end every one of those sessions now."
+msgstr ""
+"%1$s is op %2$s ingeteken. Ek kan nou elkeen van daardie sessies beëindig."
+
+msgid ""
+"If a phone or laptop was stolen, also change the password — and forget its "
+"browsers so it is treated as a stranger."
+msgstr ""
+"As ’n foon of skootrekenaar gesteel is, verander ook die wagwoord — en "
+"vergeet sy blaaiers sodat dit as ’n vreemdeling behandel word."
+
+msgid "Sign me out everywhere else"
+msgstr "Teken my oral elders uit"
+
+msgid "Sign out of every device"
+msgstr "Teken op elke toestel uit"
+
+msgid "End these sessions now?"
+msgstr "Beëindig hierdie sessies nou?"
+
+msgid "Forget my browsers"
+msgstr "Vergeet my blaaiers"
+
+msgid "Forget every browser this person has signed in with?"
+msgstr "Vergeet elke blaaier waarmee hierdie persoon al ingeteken het?"
+
+msgid ""
+"The Autopilot watches the whole site, not one address. When attacks spike it"
+" raises the shields — strangers get half the usual tries and a longer time-"
+"out — and keeps attacking networks away for a while. Once it has been quiet "
+"for an hour it lowers everything again by itself. Networks your people use "
+"are never blocked."
+msgstr ""
+"Die Autopilot hou die hele webwerf dop, nie net een adres nie. Wanneer "
+"aanvalle skielik styg, lig dit die skilde — vreemdelinge kry die helfte van "
+"die gewone kanse en ’n langer uitsluiting — en dit hou aanvallende netwerke "
+"’n ruk lank weg. Sodra dit ’n uur lank stil was, laat sak dit alles weer "
+"self. Netwerke wat jou mense gebruik, word nooit geblokkeer nie."
+
+msgid ""
+"When several different addresses try a username nobody here has, I learn "
+"that only bots use it, and from then on one try locks them out. Never on a "
+"network your people use, and never a name close to a real person’s."
+msgstr ""
+"Wanneer verskeie verskillende adresse ’n gebruikersnaam probeer wat niemand "
+"hier het nie, leer ek dat net bots dit gebruik, en van dan af sluit een "
+"poging hulle uit. Nooit op ’n netwerk wat jou mense gebruik nie, en nooit ’n"
+" naam naby aan ’n regte persoon s’n nie."
+
+msgid ""
+"I am this plugin’s own intelligence, running on your site. I learn what your"
+" real people look like (their browsers and networks) and what bots do, judge"
+" every wrong password, forgive real people’s typos, lock obvious bots out on"
+" the first try and check my own work. Nothing is ever sent to an AI service."
+msgstr ""
+"Ek is hierdie plugin se eie intelligensie, en ek loop op jou webwerf. Ek "
+"leer hoe jou regte mense lyk (hulle blaaiers en netwerke) en wat bots doen, "
+"beoordeel elke verkeerde wagwoord, vergewe regte mense se tikfoute, sluit "
+"ooglopende bots met die eerste probeerslag uit en kontroleer my eie werk. "
+"Niks word ooit na ’n KI-diens gestuur nie."
+
+msgid ""
+"A lockout is a time-out for one address after too many wrong passwords. It "
+"ends by itself; a second one lasts much longer. A browser that has signed in"
+" here before is never locked out by its address, and a locked-out person can"
+" email themselves an unlock link."
+msgstr ""
+"’n Uitsluiting is ’n blaaskans vir een adres ná te veel verkeerde wagwoorde."
+" Dit eindig vanself; ’n tweede een duur baie langer. ’n Blaaier wat al "
+"voorheen hier ingeteken het, word nooit weens sy adres uitgesluit nie, en ’n"
+" uitgeslote persoon kan vir hulself ’n ontsluitskakel e-pos."
+
+msgid ""
+"When someone signs in with the right password, I remember that browser as a "
+"private fingerprint. From then on their typos never count against their "
+"address, and a lockout on a shared connection does not stop them."
+msgstr ""
+"Wanneer iemand met die regte wagwoord inteken, onthou ek daardie blaaier as "
+"’n private vingerafdruk. Van dan af tel hulle tikfoute nooit teen hulle "
+"adres nie, en ’n uitsluiting op ’n gedeelde verbinding keer hulle nie."
+
+msgid ""
+"XML-RPC is an old back door into WordPress. The WordPress app and Jetpack "
+"use it — and so do bots that try hundreds of passwords in one request. "
+"Pingbacks misuse it. Turn XML-RPC off if you use neither the app nor "
+"Jetpack; pingbacks can almost always go."
+msgstr ""
+"XML-RPC is ’n ou agterdeur na WordPress. Die WordPress-toep en Jetpack "
+"gebruik dit — en so ook bots wat honderde wagwoorde in een versoek probeer. "
+"Pingbacks misbruik dit. Skakel XML-RPC af as jy nie die toep of Jetpack "
+"gebruik nie; pingbacks kan byna altyd weg."
+
+msgid ""
+"Two-factor sign-in asks for a second thing after the password — a code from "
+"an app or email, or a passkey — so a guessed or stolen password is not "
+"enough on its own. It is part of Login Security Pro."
+msgstr ""
+"Tweefaktor-intekening vra vir iets tweeds ná die wagwoord — ’n kode van ’n "
+"toep of e-pos, of ’n passkey — sodat ’n geraaide of gesteelde wagwoord op sy"
+" eie nie genoeg is nie. Dit is deel van Login Security Pro."
+
+msgid ""
+"When an address is locked out, the sign-in page offers “Email me an unlock "
+"link”. The link goes only to the email address of the account being signed "
+"in to, works once, expires soon and only ever unlocks its owner."
+msgstr ""
+"Wanneer ’n adres uitgesluit is, bied die intekenblad “Email me an unlock "
+"link” aan. Die skakel gaan net na die e-posadres van die rekening waarby "
+"ingeteken word, werk een keer, verval gou en ontsluit net sy eienaar."
+
+msgid ""
+"Every day and after every update the plugin checks its own setup — missing "
+"tables, damaged settings, a proxy setting that makes every visitor look like"
+" one address — and fixes what is safe to fix by itself. Anything that needs "
+"you is shown with one button."
+msgstr ""
+"Elke dag en ná elke opdatering kontroleer die plugin sy eie opstelling — "
+"ontbrekende tabelle, beskadigde instellings, ’n proxy-instelling wat elke "
+"besoeker soos een adres laat lyk — en maak self reg wat veilig is om reg te "
+"maak. Enigiets wat jou nodig het, word met een knoppie gewys."
+
+msgid ""
+"The allow list holds addresses that can never be locked out — say “never "
+"lock me out”. The deny list holds addresses and networks that are turned "
+"away before a password is even checked — say “block 45.155.205.233”."
+msgstr ""
+"Die toelaatlys hou adresse wat nooit uitgesluit kan word nie — sê “moet my "
+"nooit uitsluit nie”. Die weierlys hou adresse en netwerke wat weggewys word "
+"nog voordat ’n wagwoord nagegaan word — sê “blokkeer 45.155.205.233”."
+
+msgid ""
+"An invisible trap field on the sign-in form. People never see it; bots fill "
+"in every box, fall in and are blocked."
+msgstr ""
+"’n Onsigbare lokval-veld op die intekenvorm. Mense sien dit nooit nie; bots "
+"vul elke blokkie in, trap in die lokval en word geblokkeer."
+
+msgid ""
+"A human check (reCAPTCHA, Turnstile and friends) stops scripts before a "
+"password is even checked. It is in Login Security Pro. Bots it stops now "
+"show up here, and never count against anyone."
+msgstr ""
+"’n Mensetoets (reCAPTCHA, Turnstile en dies meer) keer skripte nog voordat "
+"’n wagwoord nagegaan word. Dit is in Login Security Pro. Bots wat dit keer, "
+"wys nou hier, en tel nooit teen iemand nie."
+
+msgid ""
+"With DadsFam AntiSpam installed too, I learn from the spammers it catches on"
+" your forms: an address caught spamming is treated with suspicion if it then"
+" tries to sign in."
+msgstr ""
+"Met DadsFam AntiSpam ook geïnstalleer, leer ek uit die strooiposversenders "
+"wat dit op jou vorms vang: ’n adres wat betrap is terwyl dit strooipos "
+"stuur, word met agterdog behandel as dit daarna probeer inteken."
+
+msgid ""
+"Everything stays on your server. I keep one-way fingerprints of browsers and"
+" networks, and the activity log you can see. Nothing is sent to DadsFam, an "
+"AI company or anyone else."
+msgstr ""
+"Alles bly op jou bediener. Ek hou eenrigting-vingerafdrukke van blaaiers en "
+"netwerke, en die aktiwiteitslog wat jy kan sien. Niks word na DadsFam, ’n "
+"KI-maatskappy of enigiemand anders gestuur nie."
+
+msgid ""
+"The session guard (Pro) ends a signed-in session the moment it turns up in a"
+" different browser on a different network — what a stolen sign-in cookie "
+"looks like. The person is emailed straight away."
+msgstr ""
+"Die sessiewag (Pro) beëindig ’n ingetekende sessie sodra dit in ’n ander "
+"blaaier op ’n ander netwerk opdaag — so lyk ’n gesteelde intekenkoekie. Die "
+"persoon kry dadelik ’n e-pos."
+
+msgid ""
+"The smart sign-in check (Pro) asks for an emailed code only when a sign-in "
+"looks unusual — a new browser on a new network, or right after someone was "
+"guessing that account’s password. Everyone else just signs in."
+msgstr ""
+"Die slim intekentoets (Pro) vra net vir ’n e-poskode wanneer ’n intekening "
+"ongewoon lyk — ’n nuwe blaaier op ’n nuwe netwerk, of net nadat iemand "
+"daardie rekening se wagwoord probeer raai het. Almal anders teken net in."
+
+msgid "Open Pro settings"
+msgstr "Maak Pro-instellings oop"
+
+msgid "Change the level"
+msgstr "Verander die vlak"
+
+msgid "What else can you explain?"
+msgstr "Wat anders kan jy verduidelik?"
+
+msgid ""
+"I can explain anything in this plugin: the Brain, the Autopilot, lockouts, "
+"recognised browsers, unlock links, self-repair, the allow and deny lists, "
+"the invisible trap, XML-RPC, protection levels, and Pro’s two-factor, human "
+"check, smart check and session guard. Ask “what is …?”."
+msgstr ""
+"Ek kan enigiets in hierdie plugin verduidelik: die Brein, die Autopilot, "
+"uitsluitings, herkende blaaiers, ontsluitskakels, selfherstel, die toelaat- "
+"en weierlyste, die onsigbare lokval, XML-RPC, beskermingsvlakke, en Pro se "
+"tweefaktor, mensetoets, slim toets en sessiewag. Vra “wat is …?”."
+
+msgid "What is a recognised browser?"
+msgstr "Wat is ’n herkende blaaier?"
+
+msgid "If you are ever locked out:"
+msgstr "As jy ooit uitgesluit word:"
+
+msgid ""
+"Press “Email me an unlock link” on the lockout message — it goes to your "
+"account’s email."
+msgstr ""
+"Druk “Email me an unlock link” op die uitsluitingsboodskap — dit gaan na jou"
+" rekening se e-pos."
+
+msgid "Or wait: the time-out ends by itself."
+msgstr "Of wag: die uitsluiting eindig vanself."
+
+msgid ""
+"Or, with access to the files, add define( 'DFLS_DISABLE_LOCKOUTS', true ); "
+"to wp-config.php, sign in, then remove it again."
+msgstr ""
+"Of, as jy by die lêers kan uitkom, voeg define( 'DFLS_DISABLE_LOCKOUTS', "
+"true ); by wp-config.php, teken in en haal dit dan weer uit."
+
+msgid ""
+"Your recognised browsers are never locked out by address in the first place."
+msgstr ""
+"Jou herkende blaaiers word in elk geval nooit weens hulle adres uitgesluit "
+"nie."
+
+msgid ""
+"Login Security Pro can move your sign-in page to a secret address of your "
+"choice, so bots never even find it. Visitors to the old address get a “page "
+"not found”."
+msgstr ""
+"Login Security Pro kan jou intekenblad na ’n geheime adres van jou keuse "
+"skuif, sodat bots dit nie eers kry nie. Besoekers aan die ou adres kry ’n "
+"“bladsy nie gevind nie”."
+
+msgid ""
+"Two-factor sign-in is in Login Security Pro: each person can use an app "
+"code, an emailed code or a passkey, and you can make it compulsory for "
+"administrators."
+msgstr ""
+"Tweefaktor-intekening is in Login Security Pro: elke persoon kan ’n "
+"toepkode, ’n e-poskode of ’n passkey gebruik, en jy kan dit verpligtend maak"
+" vir administrateurs."
+
+msgid ""
+"The Activity page has an “Export CSV” button: every sign-in attempt, with "
+"the Brain’s verdict for each."
+msgstr ""
+"Die Activity-bladsy het ’n “Export CSV”-knoppie: elke intekenpoging, met die"
+" Brein se uitspraak by elkeen."
+
+msgid "Open Activity"
+msgstr "Maak Activity oop"
+
+msgid ""
+"Every sign-in attempt is on the Activity page, each with a plain-English "
+"verdict. Or just ask me — “what happened today?”."
+msgstr ""
+"Elke intekenpoging is op die Activity-bladsy, elkeen met ’n uitspraak in "
+"gewone taal. Of vra my net — “wat het vandag gebeur?”."
+
+msgid ""
+"At the bottom of the Brain page there is “Start the Brain afresh”. It "
+"forgets what it learned about bots; your people can be kept."
+msgstr ""
+"Onderaan die Brain-bladsy is “Start the Brain afresh”. Dit vergeet wat dit "
+"oor bots geleer het; jou mense kan behou word."
+
+msgid "Open the Brain page"
+msgstr "Maak die Brain-bladsy oop"
+
+msgid ""
+"Lockout emails and new-sign-in emails are under Settings → Emails. Or say "
+"“turn on lockout emails”."
+msgstr ""
+"Uitsluitings-e-posse en e-posse oor nuwe intekenings is onder Settings → "
+"Emails. Of sê “skakel uitsluitings-e-posse aan”."
+
+msgid ""
+"Just tell me: “block 45.155.205.233”, “unlock 203.0.113.7”, “let everyone "
+"back in” or “never lock me out”. I show you the button, you press it."
+msgstr ""
+"Sê net vir my: “blokkeer 45.155.205.233”, “ontsluit 203.0.113.7”, “laat "
+"almal weer in” of “moet my nooit uitsluit nie”. Ek wys jou die knoppie, jy "
+"druk dit."
+
+msgid ""
+"Tell me what you want to do in plain words and I will do it or take you "
+"there — for example “how do I unlock myself?” or “how do I export the log?”."
+msgstr ""
+"Sê vir my in gewone woorde wat jy wil doen, en ek doen dit of neem jou "
+"soontoe — byvoorbeeld “hoe kan ek myself ontsluit?” of “hoe kan ek die log "
+"uitvoer?”."
+
+msgid ""
+"%s nothing needed doing by itself: no repairs, and the Autopilot stayed "
+"calm."
+msgstr ""
+"%s hoef niks vanself gedoen te word nie: geen herstelwerk nie, en die "
+"Autopilot het kalm gebly."
+
+msgid "What I did by myself — nobody asked me to:"
+msgstr "Wat ek self gedoen het — niemand het my gevra nie:"
+
+msgid "How accurate are you?"
+msgstr "Hoe akkuraat is jy?"
+
+msgid ""
+"The weekly letter is on: every Monday morning I email my plain-English story"
+" of the week to %s."
+msgstr ""
+"Die weeklikse brief is aan: elke Maandagoggend e-pos ek my storie van die "
+"week in gewone taal na %s."
+
+msgid "Send one now"
+msgstr "Stuur nou een"
+
+msgid ""
+"I can email you my plain-English story every Monday morning: how many "
+"attacks, how many I stopped on the first try, what I did by myself, and "
+"whether any real person was locked out. It goes to %s."
+msgstr ""
+"Ek kan elke Maandagoggend my storie in gewone taal vir jou e-pos: hoeveel "
+"aanvalle, hoeveel ek met die eerste probeerslag gestop het, wat ek self "
+"gedoen het, en of enige regte persoon uitgesluit is. Dit gaan na %s."
+
+msgid "Yes, email me every Monday"
+msgstr "Ja, e-pos my elke Maandag"
+
+msgid "Send me one now to see"
+msgstr "Stuur nou vir my een om te sien"
+
+msgid "Done."
+msgstr "Klaar."
+
+msgid "There is nothing to undo any more."
+msgstr "Daar is niks meer om te ontdoen nie."
+
+msgid "Undone — %s is off the deny list again."
+msgstr "Ontdoen — %s is weer van die weierlys af."
+
+msgid "Undone — %s is off the allow list again."
+msgstr "Ontdoen — %s is weer van die toelaatlys af."
+
+msgid "Undone — the settings are back to what they were."
+msgstr "Ontdoen — die instellings is terug soos dit was."
+
+msgid "Sent to %s. Have a look in your inbox."
+msgstr "Gestuur na %s. Kyk gerus in jou inkassie."
+
+msgid ""
+"WordPress could not send the email. Check that your site can send email (an "
+"SMTP plugin helps)."
+msgstr ""
+"WordPress kon nie die e-pos stuur nie. Maak seker jou webwerf kan e-pos "
+"stuur (’n SMTP-plugin help)."
+
+msgid "That person no longer exists."
+msgstr "Daardie persoon bestaan nie meer nie."
+
+msgid ""
+"Done. Their browsers will be recognised again after their next sign-in."
+msgstr ""
+"Klaar. Hulle blaaiers sal ná hulle volgende intekening weer herken word."
+
+msgid "I cannot change that setting from here."
+msgstr "Ek kan nie daardie instelling van hier af verander nie."
+
+msgid "Done — the setting is saved."
+msgstr "Klaar — die instelling is gestoor."
+
+msgid "I checked everything: all healthy, nothing needed fixing."
+msgstr "Ek het alles nagegaan: alles gesond, niks hoef reggemaak te word nie."
+
+msgid "Needs you:"
+msgstr "Het jou nodig:"
+
+msgid "I do not know how to do that."
+msgstr "Ek weet nie hoe om dit te doen nie."
+
+msgid "Undo"
+msgstr "Ontdoen"
+
+msgid "That is not a network I can block."
+msgstr "Dit is nie ’n netwerk wat ek kan blokkeer nie."
+
+msgid "Refused: the address you are using is inside that network."
+msgstr "Geweier: die adres wat jy gebruik, is binne daardie netwerk."
+
+msgid ""
+"Refused: your own people, your server or your allow list are in that "
+"network."
+msgstr ""
+"Geweier: jou eie mense, jou bediener of jou toelaatlys is in daardie "
+"netwerk."
+
+msgid ""
+"Done — %s is on the deny list. Nobody from it can try your sign-in page."
+msgstr ""
+"Klaar — %s is op die weierlys. Niemand daarvandaan kan jou intekenblad "
+"probeer nie."
+
+msgid "Done — %1$s can sign in again (%2$s address was unlocked)."
+msgid_plural "Done — %1$s can sign in again (%2$s addresses were unlocked)."
+msgstr[0] "Klaar — %1$s kan weer inteken (%2$s adres is ontsluit)."
+msgstr[1] "Klaar — %1$s kan weer inteken (%2$s adresse is ontsluit)."
+
+msgid "Done — %s other session ended. This browser stays signed in."
+msgid_plural "Done — %s other sessions ended. This browser stays signed in."
+msgstr[0] ""
+"Klaar — %s ander sessie is beëindig. Hierdie blaaier bly ingeteken."
+msgstr[1] ""
+"Klaar — %s ander sessies is beëindig. Hierdie blaaier bly ingeteken."
+
+msgid "Done — %1$s is signed out everywhere (%2$s session ended)."
+msgid_plural "Done — %1$s is signed out everywhere (%2$s sessions ended)."
+msgstr[0] "Klaar — %1$s is oral uitgeteken (%2$s sessie beëindig)."
+msgstr[1] "Klaar — %1$s is oral uitgeteken (%2$s sessies beëindig)."
+
+msgid "Calm"
+msgstr "Kalm"
+
+msgid "Normal traffic. Nothing extra is switched on."
+msgstr "Normale verkeer. Niks ekstra is aangeskakel nie."
+
+msgid "Watchful"
+msgstr "Waaksaam"
+
+msgid ""
+"More knocking than usual. Every attempt is still being turned away — it is "
+"keeping a closer eye."
+msgstr ""
+"Meer geklop as gewoonlik. Elke poging word steeds weggewys — dit hou net "
+"fyner dop."
+
+msgid "Shields up"
+msgstr "Skilde op"
+
+msgid ""
+"An attack is under way. Strangers get half the usual tries and a longer "
+"time-out until it has been quiet for an hour. Your own people are not "
+"affected."
+msgstr ""
+"’n Aanval is aan die gang. Vreemdelinge kry die helfte van die gewone kanse "
+"en ’n langer uitsluiting totdat dit ’n uur lank stil was. Jou eie mense word"
+" nie geraak nie."
+
+msgid ""
+"Shields up: %1$s attempts in ten minutes, %2$s in the last hour. Strangers "
+"now get half the tries and a longer time-out."
+msgstr ""
+"Skilde op: %1$s pogings in tien minute, %2$s in die laaste uur. Vreemdelinge"
+" kry nou die helfte van die kanse en ’n langer uitsluiting."
+
+msgid ""
+"Watchful: %s attempts in the last hour — well above normal for this site."
+msgstr ""
+"Waaksaam: %s pogings in die laaste uur — ver bo normaal vir hierdie webwerf."
+
+msgid "All quiet for an hour — shields lowered, everything back to normal."
+msgstr "’n Uur lank alles stil — skilde laat sak, alles terug na normaal."
+
+msgid "Quieter now — dropped back to Watchful."
+msgstr "Nou stiller — terug na Waaksaam."
+
+msgid ""
+"<strong>Access paused.</strong> Sign-ins from your network are paused for a "
+"while because of attacks coming from it."
+msgstr ""
+"<strong>Toegang onderbreek.</strong> Intekenings vanaf jou netwerk is ’n ruk"
+" lank onderbreek weens aanvalle wat daarvandaan kom."
+
+msgid "Is this you? Email me an unlock link"
+msgstr "Is dit jy? E-pos vir my ’n ontsluitskakel"
+
+msgid "Sign-ins through XML-RPC are paused while this site is under attack."
+msgstr ""
+"Intekenings deur XML-RPC is onderbreek terwyl hierdie webwerf aangeval word."
+
+msgid ""
+"Blocked the range %1$s for a day — %2$s networks inside it were already "
+"blocked for attacking."
+msgstr ""
+"Die reeks %1$s vir ’n dag geblokkeer — %2$s netwerke daarin was reeds weens "
+"aanvalle geblokkeer."
+
+msgid ""
+"Blocked the network %1$s for %2$s day — %3$s of its addresses made %4$s "
+"attacks."
+msgid_plural ""
+"Blocked the network %1$s for %2$s days — %3$s of its addresses made %4$s "
+"attacks."
+msgstr[0] ""
+"Die netwerk %1$s vir %2$s dag geblokkeer — %3$s van sy adresse het %4$s "
+"aanvalle gemaak."
+msgstr[1] ""
+"Die netwerk %1$s vir %2$s dae geblokkeer — %3$s van sy adresse het %4$s "
+"aanvalle gemaak."
+
+msgid "You lifted the block on %s. It will not be blocked again for a week."
+msgstr ""
+"Jy het die blokkade op %s opgehef. Dit sal vir ’n week nie weer geblokkeer "
+"word nie."
+
+msgid "no browser name at all"
+msgstr "glad geen blaaiernaam nie"
+
+msgid "a script or hacking tool, not a web browser"
+msgstr "’n skrip of kraakgereedskap, nie ’n webblaaier nie"
+
+msgid "an invisible robot browser"
+msgstr "’n onsigbare robotblaaier"
+
+msgid "a browser version years out of date"
+msgstr "’n blaaierweergawe wat jare verouderd is"
+
+msgid "another web server, not a person"
+msgstr "’n ander webbediener, nie ’n mens nie"
+
+msgid "no cookies at all"
+msgstr "glad geen koekies nie"
+
+msgid "posted straight at the sign-in form without opening it"
+msgstr "het reguit na die intekenvorm gepos sonder om dit oop te maak"
+
+msgid "no language setting (every real browser sends one)"
+msgstr "geen taalinstelling nie (elke regte blaaier stuur een)"
+
+msgid "did not come from your sign-in page"
+msgstr "het nie van jou intekenblad af gekom nie"
+
+msgid "came from another website"
+msgstr "het van ’n ander webwerf af gekom"
+
+msgid "an old-fashioned connection only tools still use"
+msgstr "’n outydse verbinding wat net gereedskap nog gebruik"
+
+msgid "tries seconds apart, faster than anyone types"
+msgstr "pogings sekondes uitmekaar, vinniger as wat enigiemand tik"
+
+msgid "one address trying many different usernames"
+msgstr "een adres wat baie verskillende gebruikersname probeer"
+
+msgid "the same username tried from many addresses at once"
+msgstr ""
+"dieselfde gebruikersnaam wat terselfdertyd vanaf baie adresse probeer word"
+
+msgid "used the old XML-RPC back door"
+msgstr "het die ou XML-RPC-agterdeur gebruik"
+
+msgid "this address was locked out or blocked this week"
+msgstr "hierdie adres is hierdie week uitgesluit of geblokkeer"
+
+msgid "a network none of your people use"
+msgstr "’n netwerk wat nie een van jou mense gebruik nie"
+
+msgid "the human check thought it looked robotic"
+msgstr "die mensetoets het gedink dit lyk soos ’n robot"
+
+msgid "this address sent spam to your forms (caught by DadsFam AntiSpam)"
+msgstr ""
+"hierdie adres het strooipos na jou vorms gestuur (gevang deur DadsFam "
+"AntiSpam)"
+
+msgid "a browser that has signed in to this account before"
+msgstr "’n blaaier wat al voorheen by hierdie rekening ingeteken het"
+
+msgid "a browser that has signed in here before"
+msgstr "’n blaaier wat al voorheen hier ingeteken het"
+
+msgid "a network your real people sign in from"
+msgstr "’n netwerk waarvandaan jou regte mense inteken"
+
+msgid "the same provider your real people use"
+msgstr "dieselfde verskaffer wat jou regte mense gebruik"
+
+msgid "used the normal sign-in page"
+msgstr "het die gewone intekenblad gebruik"
+
+msgid "used the shop account page"
+msgstr "het die winkel se rekeningblad gebruik"
+
+msgid "signed in with an email address"
+msgstr "het met ’n e-posadres ingeteken"
+
+msgid "passed the human check"
+msgstr "het die mensetoets geslaag"
+
+msgid "came in through the website API"
+msgstr "het deur die webwerf se API ingekom"
+
+msgid "used a custom sign-in form"
+msgstr "het ’n pasgemaakte intekenvorm gebruik"
+
+msgid "the browser (%s)"
+msgstr "die blaaier (%s)"
+
+msgid "the country (%s)"
+msgstr "die land (%s)"
+
+msgid "the time of day"
+msgstr "die tyd van die dag"
+
+msgid "An unknown browser"
+msgstr "’n Onbekende blaaier"
+
+msgid "%1$s on %2$s"
+msgstr "%1$s op %2$s"
+
+msgid "a browser and a network this person has never signed in from"
+msgstr ""
+"’n blaaier en ’n netwerk waarvandaan hierdie persoon nog nooit ingeteken het"
+" nie"
+
+msgid "the request looks automated"
+msgstr "die versoek lyk outomaties"
+
+msgid ""
+"someone has been guessing this account’s password today (%1$s tries from "
+"%2$s addresses)"
+msgstr ""
+"iemand het vandag hierdie rekening se wagwoord probeer raai (%1$s pogings "
+"vanaf %2$s adresse)"
+
+msgid "Real person"
+msgstr "Regte mens"
+
+msgid "Attack"
+msgstr "Aanval"
+
+msgid "%d%% bot"
+msgstr "%d%% bot"
+
+msgid "Probably a bot"
+msgstr "Waarskynlik ’n bot"
+
+msgid "Can’t tell yet"
+msgstr "Kan nog nie sê nie"
+
+msgid "Looks like a person"
+msgstr "Lyk soos ’n mens"
+
+msgid "but %s"
+msgstr "maar %s"
+
+msgid "%1$s: %2$s."
+msgstr "%1$s: %2$s."
+
+msgid ""
+"The Brain checked its own work and found it had doubted a real person, so it"
+" now needs to be %1$s%% sure before it acts (it was %2$s%%)."
+msgstr ""
+"Die Brein het sy eie werk nagegaan en gevind dat hy ’n regte mens betwyfel "
+"het, so nou moet hy %1$s%% seker wees voordat hy optree (dit was %2$s%%)."
+
+msgid "I check my own work: no wrong password has needed judging yet."
+msgstr ""
+"Ek kontroleer my eie werk: geen verkeerde wagwoord moes nog beoordeel word "
+"nie."
+
+msgid ""
+"I check my own work: of %s wrong password I judged, I never mistook a real "
+"person for a bot."
+msgid_plural ""
+"I check my own work: of %s wrong passwords I judged, I never mistook a real "
+"person for a bot."
+msgstr[0] ""
+"Ek kontroleer my eie werk: van %s verkeerde wagwoord wat ek beoordeel het, "
+"het ek nooit ’n regte mens vir ’n bot aangesien nie."
+msgstr[1] ""
+"Ek kontroleer my eie werk: van %s verkeerde wagwoorde wat ek beoordeel het, "
+"het ek nooit ’n regte mens vir ’n bot aangesien nie."
+
+msgid ""
+"I check my own work: I doubted a real person %1$s times out of %2$s, so I "
+"now need to be %3$s%% sure before I act."
+msgstr ""
+"Ek kontroleer my eie werk: ek het ’n regte mens %1$s keer uit %2$s betwyfel,"
+" so nou moet ek %3$s%% seker wees voordat ek optree."
+
+msgid ""
+"Worked out that only bots use the username “%1$s”: %2$s different addresses "
+"tried it and nobody here has it. From now on one try is enough to lock them "
+"out."
+msgstr ""
+"Uitgewerk dat net bots die gebruikersnaam “%1$s” gebruik: %2$s verskillende "
+"adresse het dit probeer en niemand hier het dit nie. Van nou af is een "
+"poging genoeg om hulle uit te sluit."
+
+msgid "Fell into the invisible bot trap."
+msgstr "Het in die onsigbare botlokval getrap."
+
+msgid "On your deny list."
+msgstr "Op jou weierlys."
+
+msgid "Its whole network is blocked by the Autopilot."
+msgstr "Sy hele netwerk is deur die Autopilot geblokkeer."
+
+msgid "Tried the XML-RPC door while the shields were up."
+msgstr "Het die XML-RPC-deur probeer terwyl die skilde op was."
+
+msgid "Stopped by the human check (CAPTCHA) before a password was checked."
+msgstr "Deur die mensetoets (CAPTCHA) gestop voordat ’n wagwoord nagegaan is."
+
+msgid "Turned away before a password was checked."
+msgstr "Weggewys voordat ’n wagwoord nagegaan is."
+
+msgid "Blocked"
+msgstr "Geblokkeer"
+
+msgid "Locked out"
+msgstr "Uitgesluit"
+
+msgid "Locked out on the first try — the Brain was sure it was a bot."
+msgstr ""
+"Met die eerste probeerslag uitgesluit — die Brein was seker dit was ’n bot."
+
+msgid ""
+"Locked out on the first try — strangers were guessing this account’s "
+"password from several addresses."
+msgstr ""
+"Met die eerste probeerslag uitgesluit — vreemdelinge het hierdie rekening se"
+" wagwoord vanaf verskeie adresse probeer raai."
+
+msgid ""
+"Locked out on the first try — it used a username the Brain worked out only "
+"bots use."
+msgstr ""
+"Met die eerste probeerslag uitgesluit — dit het ’n gebruikersnaam gebruik "
+"wat, soos die Brein uitgewerk het, net bots gebruik."
+
+msgid "Locked out on the first try — it used a username only bots use."
+msgstr ""
+"Met die eerste probeerslag uitgesluit — dit het ’n gebruikersnaam gebruik "
+"wat net bots gebruik."
+
+msgid "Too many wrong passwords."
+msgstr "Te veel verkeerde wagwoorde."
+
+msgid "Signed in with the right password."
+msgstr "Met die regte wagwoord ingeteken."
+
+msgid "Unlocked"
+msgstr "Ontsluit"
+
+msgid "Let themselves back in with the emailed unlock link."
+msgstr "Het hulself weer ingelaat met die ontsluitskakel per e-pos."
+
+msgid "A typo — the right password followed soon after."
+msgstr "’n Tikfout — die regte wagwoord het kort daarna gevolg."
+
+msgid "Tried a username that does not exist here."
+msgstr "Het ’n gebruikersnaam probeer wat nie hier bestaan nie."
+
+msgid "%s nobody tried to break in. Quiet is good."
+msgstr "%s het niemand probeer inbreek nie. Stil is goed."
+
+msgid "%1$s there was %2$s break-in attempt %3$s."
+msgid_plural "%1$s there were %2$s break-in attempts %3$s."
+msgstr[0] "%1$s was daar %2$s inbraakpoging %3$s."
+msgstr[1] "%1$s was daar %2$s inbraakpogings %3$s."
+
+msgid "I stopped %s bot on its very first try."
+msgid_plural "I stopped %s bots on their very first try."
+msgstr[0] "Ek het %s bot met sy heel eerste probeerslag gestop."
+msgstr[1] "Ek het %s bots met hulle heel eerste probeerslag gestop."
+
+msgid "%s was stopped by the human check before a password was even checked."
+msgid_plural ""
+"%s were stopped by the human check before a password was even checked."
+msgstr[0] ""
+"%s is deur die mensetoets gestop nog voordat ’n wagwoord nagegaan is."
+msgstr[1] ""
+"%s is deur die mensetoets gestop nog voordat ’n wagwoord nagegaan is."
+
+msgid "The Autopilot kept %s attacking network away."
+msgid_plural "The Autopilot kept %s attacking networks away."
+msgstr[0] "Die Autopilot het %s aanvallende netwerk weggehou."
+msgstr[1] "Die Autopilot het %s aanvallende netwerke weggehou."
+
+msgid "The usernames bots tried most: %s."
+msgstr "Die gebruikersname wat bots die meeste probeer het: %s."
+
+msgid "They come most around %s."
+msgstr "Hulle kom meestal omtrent %s."
+
+msgid "Your people signed in %s time"
+msgid_plural "Your people signed in %s times"
+msgstr[0] "Jou mense het %s keer ingeteken"
+msgstr[1] "Jou mense het %s keer ingeteken"
+
+msgid ", and I forgave %s typo"
+msgid_plural ", and I forgave %s typos"
+msgstr[0] ", en ek het %s tikfout vergewe"
+msgstr[1] ", en ek het %s tikfoute vergewe"
+
+msgid "%s person let themselves back in with the emailed unlock link."
+msgid_plural "%s people let themselves back in with the emailed unlock link."
+msgstr[0] ""
+"%s persoon het hulself weer ingelaat met die ontsluitskakel per e-pos."
+msgstr[1] ""
+"%s mense het hulself weer ingelaat met die ontsluitskakel per e-pos."
+
+msgid "No real person was locked out."
+msgstr "Geen regte mens is uitgesluit nie."
+
+msgid "%s address that later signed in properly was locked out for a while."
+msgid_plural ""
+"%s addresses that later signed in properly were locked out for a while."
+msgstr[0] ""
+"%s adres wat later behoorlik ingeteken het, was ’n rukkie uitgesluit."
+msgstr[1] ""
+"%s adresse wat later behoorlik ingeteken het, was ’n rukkie uitgesluit."
+
+msgid ""
+"Your Login Security settings had been damaged and could not be read, so they"
+" were put back to the safe defaults."
+msgstr ""
+"Jou Login Security-instellings was beskadig en kon nie gelees word nie, so "
+"dit is teruggestel na die veilige verstekwaardes."
+
+msgid "Rebuilt a missing database table (%s)."
+msgstr "’n Ontbrekende databasistabel is herbou (%s)."
+
+msgid ""
+"Your site is behind Cloudflare, but the plugin was reading Cloudflare’s "
+"address instead of each visitor’s — so one bot could have locked everybody "
+"out. Switched to “Cloudflare”, which only believes Cloudflare itself."
+msgstr ""
+"Jou webwerf is agter Cloudflare, maar die plugin het Cloudflare se adres "
+"gelees in plaas van elke besoeker s’n — so een bot kon almal uitgesluit het."
+" Oorgeskakel na “Cloudflare”, wat net Cloudflare self glo."
+
+msgid ""
+"Every visitor was arriving through your host’s own proxy (%s), so they all "
+"looked like one address. The plugin now reads the real address that proxy "
+"passes on — and only from that proxy."
+msgstr ""
+"Elke besoeker het deur jou gasheer se eie proxy (%s) gekom, so hulle het "
+"almal soos een adres gelyk. Die plugin lees nou die regte adres wat daardie "
+"proxy aanstuur — en net van daardie proxy af."
+
+msgid ""
+"Took %s off the deny list — it was also on your allow list, and the allow "
+"list always wins."
+msgstr ""
+"%s van die weierlys afgehaal — dit was ook op jou toelaatlys, en die "
+"toelaatlys wen altyd."
+
+msgid "Tidied duplicate entries out of your deny list."
+msgstr "Duplikaatinskrywings uit jou weierlys opgeruim."
+
+msgid ""
+"Took “%s” off the bot-username list, because a real account on this site "
+"uses that name."
+msgstr ""
+"“%s” van die bot-gebruikersnaamlys afgehaal, want ’n regte rekening op "
+"hierdie webwerf gebruik daardie naam."
+
+msgid ""
+"Lifted a lockout on this server’s own address (%s) — a site must never lock "
+"itself out."
+msgstr ""
+"’n Uitsluiting op hierdie bediener se eie adres (%s) opgehef — ’n webwerf "
+"mag homself nooit uitsluit nie."
+
+msgid ""
+"Re-scheduled the plugin’s background jobs (daily tidy-up, self-repair and "
+"the Autopilot), which were missing."
+msgstr ""
+"Die plugin se agtergrondtake (daaglikse opruiming, selfherstel en die "
+"Autopilot), wat ontbreek het, is weer geskeduleer."
+
+msgid ""
+"The Brain’s memory had been damaged, so it was started afresh from what it "
+"knew on day one. The people it recognises were kept."
+msgstr ""
+"Die Brein se geheue was beskadig, so dit is van voor af begin met wat dit op"
+" dag een geweet het. Die mense wat dit herken, is behou."
+
+msgid ""
+"Removed %s “wrong password” record with no username — nothing was guessed, "
+"so it never was one."
+msgid_plural ""
+"Removed %s “wrong password” records with no username — nothing was guessed, "
+"so they never were."
+msgstr[0] ""
+"%s “verkeerde wagwoord”-rekord sonder gebruikersnaam verwyder — niks is "
+"geraai nie, so dit was nooit een nie."
+msgstr[1] ""
+"%s “verkeerde wagwoord”-rekords sonder gebruikersnaam verwyder — niks is "
+"geraai nie, so dit was nooit een nie."
+
+msgid "Cleared %s expired lockout record."
+msgid_plural "Cleared %s expired lockout records."
+msgstr[0] "%s verstreke uitsluitingsrekord skoongemaak."
+msgstr[1] "%s verstreke uitsluitingsrekords skoongemaak."
+
+msgid "Lifted %s Autopilot block that covered an address on your allow list."
+msgid_plural ""
+"Lifted %s Autopilot blocks that covered addresses on your allow list."
+msgstr[0] ""
+"%s Autopilot-blokkade opgehef wat ’n adres op jou toelaatlys gedek het."
+msgstr[1] ""
+"%s Autopilot-blokkades opgehef wat adresse op jou toelaatlys gedek het."
+
+msgid ""
+"The recovery line DFLS_DISABLE_LOCKOUTS is in wp-config.php, so nobody is "
+"being locked out. Remove it once you are back in."
+msgstr ""
+"Die herstelreël DFLS_DISABLE_LOCKOUTS is in wp-config.php, so niemand word "
+"uitgesluit nie. Haal dit uit sodra jy weer in is."
+
+msgid ""
+"%s is also limiting sign-ins. Two plugins doing the same job can lock people"
+" out twice over — switch that feature off in one of them."
+msgstr ""
+"%s beperk ook intekenings. Twee plugins wat dieselfde werk doen, kan mense "
+"dubbel uitsluit — skakel daardie funksie in een van hulle af."
+
+msgid ""
+"There is an account called “admin” — the first username every bot tries. "
+"Create a new administrator with a different name, then delete “admin”."
+msgstr ""
+"Daar is ’n rekening genaamd “admin” — die eerste gebruikersnaam wat elke bot"
+" probeer. Skep ’n nuwe administrateur met ’n ander naam en skrap dan "
+"“admin”."
+
+msgid ""
+"The plugin cannot work out visitors’ addresses on this server, so it cannot "
+"lock anyone out. Ask your host which header carries the visitor’s address."
+msgstr ""
+"Die plugin kan nie besoekers se adresse op hierdie bediener uitwerk nie, so "
+"dit kan niemand uitsluit nie. Vra jou gasheer watter kopstuk (header) die "
+"besoeker se adres dra."
+
+msgid "It will check itself for the first time within the day."
+msgstr "Dit sal homself binne die dag vir die eerste keer nagaan."
+
+msgid "Checked itself %s ago — everything healthy, nothing needed fixing."
+msgstr ""
+"Het homself %s gelede nagegaan — alles gesond, niks hoef reggemaak te word "
+"nie."
+
+msgid "Fixed %1$s thing by itself this week. Last checked %2$s ago."
+msgid_plural "Fixed %1$s things by itself this week. Last checked %2$s ago."
+msgstr[0] ""
+"%1$s ding vanself reggemaak hierdie week. Laas nagegaan %2$s gelede."
+msgstr[1] ""
+"%1$s dinge vanself reggemaak hierdie week. Laas nagegaan %2$s gelede."
+
+msgid ""
+"For sites where people often mistype. Bots still get shut out, just a little"
+" later."
+msgstr ""
+"Vir webwerwe waar mense dikwels verkeerd tik. Bots word steeds uitgesluit, "
+"net ’n bietjie later."
+
+msgid ""
+"Recommended. Five wrong tries, a 15-minute time-out, and a 24-hour ban for "
+"repeat offenders."
+msgstr ""
+"Aanbeveel. Vyf verkeerde pogings, ’n uitsluiting van 15 minute, en ’n verbod"
+" van 24 uur vir herhaalde oortreders."
+
+msgid ""
+"For sites under regular attack. Three wrong tries and a long time-out. Put "
+"your own IP on the allow list first."
+msgstr ""
+"Vir webwerwe wat gereeld aangeval word. Drie verkeerde pogings en ’n lang "
+"uitsluiting. Sit eers jou eie IP op die toelaatlys."
+
+msgid "Settings"
+msgstr "Instellings"
+
+msgid "Go Pro"
+msgstr "Kry Pro"

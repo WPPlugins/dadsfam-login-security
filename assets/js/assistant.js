@@ -174,7 +174,7 @@
 						}
 						b.disabled = true;
 						b.textContent = cfg.i18n.working;
-						post( 'dfls_do', { act: a.act, arg: a.arg || '' } ).then( function ( d ) {
+						post( 'dfls_do', { act: a.act, arg: a.arg || '', lang: ctx.lang || '' } ).then( function ( d ) {
 							acts.remove();
 							message( 'brain', d );
 						} ).catch( function ( err ) {

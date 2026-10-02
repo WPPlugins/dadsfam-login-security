@@ -347,12 +347,13 @@ class DFLS_Admin {
 		} elseif ( $failed >= 25 || $active >= 3 || DFLS_Autopilot::level() >= 1 ) {
 			$state    = 'warn';
 			$headline = __( 'Bots are knocking — and being turned away', 'dadsfam-login-security' );
-			$detail   = sprintf(
-				/* translators: 1: failed attempts, 2: lockouts. */
-				__( '%1$s wrong passwords and %2$s lockouts in the last 24 hours. That is the protection doing its job. Nothing to do, unless one of the locked-out addresses below is someone you know.', 'dadsfam-login-security' ),
-				number_format_i18n( $failed ),
-				number_format_i18n( $lock24 )
-			);
+			/* translators: 1: failed attempts, 2: lockouts. */
+			$older = __( '%1$s wrong passwords and %2$s lockouts in the last 24 hours. That is the protection doing its job. Nothing to do, unless one of the locked-out addresses below is someone you know.', 'dadsfam-login-security' );
+			/* translators: 1: wrong passwords, e.g. "1 wrong password"; 2: lockouts, e.g. "1 lockout". */
+			$fresh  = __( '%1$s and %2$s in the last 24 hours. That is the protection doing its job. Nothing to do, unless one of the locked-out addresses below is someone you know.', 'dadsfam-login-security' );
+			$detail = DFLS_Plugin::reads( $fresh, $older, 'in the last 24 hours' )
+				? sprintf( $fresh, DFLS_Plugin::count_of( $failed, 'wrong' ), DFLS_Plugin::count_of( $lock24, 'lockout' ) )
+				: sprintf( $older, number_format_i18n( $failed ), number_format_i18n( $lock24 ) );
 		} else {
 			$state    = 'safe';
 			$headline = __( 'Your sign-in page is protected', 'dadsfam-login-security' );
@@ -568,16 +569,19 @@ class DFLS_Admin {
 
 	private function stat_tiles( $stats, $active ) {
 		$tiles = array(
-			array( 'failed_today', __( 'Wrong passwords today', 'dadsfam-login-security' ), (int) $stats['failed_today'], __( 'Since midnight', 'dadsfam-login-security' ), 'blue' ),
+			array( 'failed_today', __( 'Wrong passwords today', 'dadsfam-login-security' ), (int) $stats['failed_today'], __( 'Since midnight', 'dadsfam-login-security' ), 'blue', __( 'Wrong password today', 'dadsfam-login-security' ), 'rong password' ),
 			array( 'active', __( 'Locked out right now', 'dadsfam-login-security' ), (int) $active, __( 'Time-outs still running', 'dadsfam-login-security' ), 'amber' ),
-			array( 'lockouts_7d', __( 'Lockouts this week', 'dadsfam-login-security' ), (int) $stats['lockouts_7d'], __( 'Last 7 days', 'dadsfam-login-security' ), 'violet' ),
+			array( 'lockouts_7d', __( 'Lockouts this week', 'dadsfam-login-security' ), (int) $stats['lockouts_7d'], __( 'Last 7 days', 'dadsfam-login-security' ), 'violet', __( 'Lockout this week', 'dadsfam-login-security' ), 'ockout' ),
 			array( 'blocked_7d', __( 'Blocked outright', 'dadsfam-login-security' ), (int) $stats['blocked_7d'], __( 'Deny list, bot traps · 7 days', 'dadsfam-login-security' ), 'red' ),
 		);
 		echo '<div class="dfls-stats" id="dfls-stats">';
 		foreach ( $tiles as $t ) {
 			echo '<div class="dfls-stat is-' . esc_attr( $t[4] ) . '" data-stat="' . esc_attr( $t[0] ) . '">';
 			echo '<span class="dfls-stat-num" data-value="' . esc_attr( $t[2] ) . '">' . esc_html( number_format_i18n( $t[2] ) ) . '</span>';
-			echo '<span class="dfls-stat-lbl">' . esc_html( $t[1] ) . '</span>';
+			// Singular label for a count of one (when it reads in the language on screen); the script
+			// switches between the two as the number updates live.
+			$one = isset( $t[5] ) ? DFLS_Plugin::one_or_many( 1, $t[5], $t[1], $t[6] ) : '';
+			echo '<span class="dfls-stat-lbl"' . ( '' !== $one ? ' data-one="' . esc_attr( $one ) . '" data-many="' . esc_attr( $t[1] ) . '"' : '' ) . '>' . esc_html( ( '' !== $one && 1 === (int) $t[2] ) ? $one : $t[1] ) . '</span>';
 			echo '<span class="dfls-stat-sub">' . esc_html( $t[3] ) . '</span>';
 			echo '</div>';
 		}
@@ -781,11 +785,7 @@ class DFLS_Admin {
 			array(
 				'icon' => 'dashicons-admin-users',
 				'q'    => __( 'I have locked myself out', 'dadsfam-login-security' ),
-				'a'    => sprintf(
-					/* translators: %d: minutes. */
-					__( 'Wait %d minutes and try again with the right password — the time-out ends on its own. In a hurry? Over FTP or your host’s file manager, add this line to wp-config.php and every lockout is switched off until you remove it: define( \'DFLS_DISABLE_LOCKOUTS\', true );', 'dadsfam-login-security' ),
-					(int) DFLS_Plugin::get( 'lockout_duration', 15 )
-				),
+				'a'    => self::wait_minutes( (int) DFLS_Plugin::get( 'lockout_duration', 15 ) ),
 				'cta'  => '',
 				'url'  => '',
 			),
@@ -954,8 +954,8 @@ class DFLS_Admin {
 		echo '<div class="dfls-stats">';
 		$mini = array(
 			array( __( 'Signed in (24h)', 'dadsfam-login-security' ), $stats['success_24h'], 'green' ),
-			array( __( 'Wrong passwords (24h)', 'dadsfam-login-security' ), $stats['failed_24h'], 'blue' ),
-			array( __( 'Lockouts (7d)', 'dadsfam-login-security' ), $stats['lockouts_7d'], 'amber' ),
+			array( DFLS_Plugin::one_or_many( $stats['failed_24h'], __( 'Wrong password (24h)', 'dadsfam-login-security' ), __( 'Wrong passwords (24h)', 'dadsfam-login-security' ), 'rong password' ), $stats['failed_24h'], 'blue' ),
+			array( DFLS_Plugin::one_or_many( $stats['lockouts_7d'], __( 'Lockout (7d)', 'dadsfam-login-security' ), __( 'Lockouts (7d)', 'dadsfam-login-security' ), 'ockout' ), $stats['lockouts_7d'], 'amber' ),
 			array( __( 'Everything on record', 'dadsfam-login-security' ), $stats['total'], 'slate' ),
 		);
 		foreach ( $mini as $m ) {
@@ -1414,7 +1414,12 @@ class DFLS_Admin {
 		$out = fopen( 'php://output', 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
 		fputcsv( $out, array( 'Time', 'Status', 'Username', 'IP', 'User agent', 'Brain score', 'Signals' ), ',', '"', '' );
 		foreach ( (array) $rows as $r ) {
-			fputcsv( $out, array( $r->log_time, $r->status, $r->username, $r->ip, $r->user_agent, $r->score, $r->signals ), ',', '"', '' );
+			$cells = array( $r->log_time, $r->status, $r->username, $r->ip, $r->user_agent, $r->score, $r->signals );
+			foreach ( $cells as $i => $cell ) {
+				$cell        = (string) $cell;
+				$cells[ $i ] = ( '' !== $cell && false !== strpos( "=+-@\t\r", $cell[0] ) ) ? "'" . $cell : $cell; // Never a formula in Excel.
+			}
+			fputcsv( $out, $cells, ',', '"', '' );
 		}
 		fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 		exit;
@@ -1571,12 +1576,26 @@ class DFLS_Admin {
 		echo '<div class="dfls-widget">';
 		echo '<div class="dfls-widget-line"><span class="dfls-widget-dot" style="background:' . esc_attr( $dot ) . '"></span><strong>' . esc_html( $line ) . '</strong></div>';
 		echo '<ul class="dfls-widget-stats">';
-		echo '<li><strong>' . esc_html( number_format_i18n( $failed ) ) . '</strong><span>' . esc_html__( 'wrong passwords, 24h', 'dadsfam-login-security' ) . '</span></li>';
+		echo '<li><strong>' . esc_html( number_format_i18n( $failed ) ) . '</strong><span>' . esc_html( DFLS_Plugin::one_or_many( $failed, __( 'wrong password, 24h', 'dadsfam-login-security' ), __( 'wrong passwords, 24h', 'dadsfam-login-security' ), 'rong password' ) ) . '</span></li>';
 		echo '<li><strong>' . esc_html( number_format_i18n( $active ) ) . '</strong><span>' . esc_html__( 'locked out now', 'dadsfam-login-security' ) . '</span></li>';
-		echo '<li><strong>' . esc_html( number_format_i18n( (int) $stats['lockouts_7d'] ) ) . '</strong><span>' . esc_html__( 'lockouts, 7 days', 'dadsfam-login-security' ) . '</span></li>';
+		echo '<li><strong>' . esc_html( number_format_i18n( (int) $stats['lockouts_7d'] ) ) . '</strong><span>' . esc_html( DFLS_Plugin::one_or_many( $stats['lockouts_7d'], __( 'lockout, 7 days', 'dadsfam-login-security' ), __( 'lockouts, 7 days', 'dadsfam-login-security' ), 'ockout' ) ) . '</span></li>';
 		echo '</ul>';
 		DFLS_Admin_Brain::ask_card( true );
 		echo '<p class="dfls-widget-links"><a href="' . esc_url( self::page_url( DFLS_Admin_Brain::PAGE_BRAIN ) ) . '" class="button button-primary">' . esc_html__( 'Open the Brain', 'dadsfam-login-security' ) . '</a> <a href="' . esc_url( self::page_url( self::PARENT ) ) . '" class="button button-secondary">' . esc_html__( 'Open Login Security', 'dadsfam-login-security' ) . '</a></p>';
 		echo '</div>';
+	}
+
+	/**
+	 * "Wait 15 minutes and try again ..." - "1 minute" when the time-out is one minute long.
+	 *
+	 * @param int $min Time-out length in minutes.
+	 * @return string
+	 */
+	private static function wait_minutes( $min ) {
+		/* translators: %d: minutes. */
+		$older = __( 'Wait %d minutes and try again with the right password — the time-out ends on its own. In a hurry? Over FTP or your host’s file manager, add this line to wp-config.php and every lockout is switched off until you remove it: define( \'DFLS_DISABLE_LOCKOUTS\', true );', 'dadsfam-login-security' );
+		/* translators: %s: how long, e.g. "1 minute" or "15 minutes". */
+		$fresh = __( 'Wait %s and try again with the right password — the time-out ends on its own. In a hurry? Over FTP or your host’s file manager, add this line to wp-config.php and every lockout is switched off until you remove it: define( \'DFLS_DISABLE_LOCKOUTS\', true );', 'dadsfam-login-security' );
+		return DFLS_Plugin::reads( $fresh, $older, 'and try again with the right password' ) ? sprintf( $fresh, DFLS_Plugin::count_of( $min, 'minute' ) ) : sprintf( $older, $min );
 	}
 }

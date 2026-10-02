@@ -16,7 +16,7 @@ class DFLS_Admin_Brain {
 
 	const PAGE_BRAIN     = 'dfls-brain';
 	const PAGE_SUPPORT   = 'dfls-support';
-	const PAGE_CHANGELOG = 'dfls-whats-new';
+	const PAGE_CHANGELOG = DFLS_Changelog::PAGE;
 
 	public static function init() {
 		add_filter( 'dfls_admin_tabs', array( __CLASS__, 'late_tabs' ), 99 );
@@ -92,7 +92,7 @@ class DFLS_Admin_Brain {
 			$c       = DFLS_Brain::counts();
 			$facts[] = sprintf(
 				/* translators: 1: people, 2: browsers. */
-				__( 'The Brain recognises %1$s people and %2$s of their browsers', 'dadsfam-login-security' ),
+				_n( 'The Brain recognises %1$s person and %2$s of their browsers', 'The Brain recognises %1$s people and %2$s of their browsers', (int) $c['people'], 'dadsfam-login-security' ),
 				number_format_i18n( $c['people'] ),
 				number_format_i18n( $c['browsers'] )
 			);
@@ -280,13 +280,18 @@ class DFLS_Admin_Brain {
 		echo '<div class="dfls-brainstrip-copy"><strong>' . esc_html( $on ? __( 'The Brain is on duty', 'dadsfam-login-security' ) : __( 'The Brain is switched off', 'dadsfam-login-security' ) ) . '</strong>';
 		if ( $on ) {
 			echo '<span>' . esc_html(
-				sprintf(
-					/* translators: 1: autopilot level, 2: people, 3: bots stopped, 4: people spared. */
-					__( 'Autopilot: %1$s · knows %2$s people · stopped %3$s bots on the first try · spared real people %4$s lockouts', 'dadsfam-login-security' ),
-					$ap['label'],
-					number_format_i18n( $c['people'] ),
-					number_format_i18n( (int) $st['sure'] ),
-					number_format_i18n( (int) $st['spared'] )
+				implode(
+					' · ',
+					array(
+						/* translators: %s: autopilot level. */
+						sprintf( __( 'Autopilot: %s', 'dadsfam-login-security' ), $ap['label'] ),
+						/* translators: %s: number of people. */
+						sprintf( _n( 'knows %s person', 'knows %s people', (int) $c['people'], 'dadsfam-login-security' ), number_format_i18n( $c['people'] ) ),
+						/* translators: %s: number of bots. */
+						sprintf( _n( 'stopped %s bot on the first try', 'stopped %s bots on the first try', (int) $st['sure'], 'dadsfam-login-security' ), number_format_i18n( (int) $st['sure'] ) ),
+						/* translators: %s: number of lockouts. */
+						sprintf( _n( 'spared real people %s lockout', 'spared real people %s lockouts', (int) $st['spared'], 'dadsfam-login-security' ), number_format_i18n( (int) $st['spared'] ) ),
+					)
 				)
 			) . '</span>';
 			echo '<span class="dfls-brainstrip-doc">' . esc_html( $doc['sentence'] ) . '</span>';
@@ -350,12 +355,13 @@ class DFLS_Admin_Brain {
 		} else {
 			$state    = 'calm';
 			$headline = __( 'Calm. It knows your people and is watching for bots.', 'dadsfam-login-security' );
-			$detail   = sprintf(
-				/* translators: 1: real sign-ins learned from, 2: attacks learned from. */
-				__( 'It has learned from %1$s real sign-ins and %2$s attacks on this site. A browser that has signed in before is never locked out by its address, and nothing it knows ever leaves this site.', 'dadsfam-login-security' ),
-				number_format_i18n( $sum['learned_h'] ),
-				number_format_i18n( $sum['learned_a'] )
-			);
+			/* translators: 1: real sign-ins learned from, 2: attacks learned from. */
+			$older = __( 'It has learned from %1$s real sign-ins and %2$s attacks on this site. A browser that has signed in before is never locked out by its address, and nothing it knows ever leaves this site.', 'dadsfam-login-security' );
+			/* translators: 1: real sign-ins, e.g. "1 real sign-in"; 2: attacks, e.g. "1 attack". */
+			$fresh  = __( 'It has learned from %1$s and %2$s on this site. A browser that has signed in before is never locked out by its address, and nothing it knows ever leaves this site.', 'dadsfam-login-security' );
+			$detail = DFLS_Plugin::reads( $fresh, $older, 'It has learned from' )
+				? sprintf( $fresh, DFLS_Plugin::count_of( $sum['learned_h'], 'real_signin' ), DFLS_Plugin::count_of( $sum['learned_a'], 'attack' ) )
+				: sprintf( $older, number_format_i18n( $sum['learned_h'] ), number_format_i18n( $sum['learned_a'] ) );
 		}
 		$mode = ! $sum['on'] ? __( 'Off', 'dadsfam-login-security' ) : ( $sum['acting'] ? __( 'Learning and acting', 'dadsfam-login-security' ) : __( 'Learning, advising only', 'dadsfam-login-security' ) );
 		echo '<section class="dfls-brain-hero is-' . esc_attr( $state ) . '" aria-label="' . esc_attr__( 'The Brain', 'dadsfam-login-security' ) . '">';
@@ -366,10 +372,10 @@ class DFLS_Admin_Brain {
 		echo '<h2>' . esc_html( $headline ) . '</h2><p>' . esc_html( $detail ) . '</p>';
 		echo '<div class="dfls-brain-stats">';
 		$tiles = array(
-			array( $sum['people'], __( 'people it recognises', 'dadsfam-login-security' ) ),
-			array( $sum['browsers'], __( 'browsers it trusts', 'dadsfam-login-security' ) ),
-			array( (int) $st['sure'], __( 'bots stopped on the first try', 'dadsfam-login-security' ) ),
-			array( (int) $st['spared'] + (int) $st['rescued'], __( 'lockouts real people were spared', 'dadsfam-login-security' ) ),
+			array( $sum['people'], _n( 'person it recognises', 'people it recognises', (int) $sum['people'], 'dadsfam-login-security' ) ),
+			array( $sum['browsers'], _n( 'browser it trusts', 'browsers it trusts', (int) $sum['browsers'], 'dadsfam-login-security' ) ),
+			array( (int) $st['sure'], _n( 'bot stopped on the first try', 'bots stopped on the first try', (int) $st['sure'], 'dadsfam-login-security' ) ),
+			array( (int) $st['spared'] + (int) $st['rescued'], _n( 'lockout real people were spared', 'lockouts real people were spared', (int) $st['spared'] + (int) $st['rescued'], 'dadsfam-login-security' ) ),
 		);
 		foreach ( $tiles as $t ) {
 			echo '<div><strong>' . esc_html( number_format_i18n( (int) $t[0] ) ) . '</strong><span>' . esc_html( $t[1] ) . '</span></div>';
@@ -580,13 +586,7 @@ class DFLS_Admin_Brain {
 			echo '<li><span class="dfls-avatar" aria-hidden="true">' . esc_html( strtoupper( $init ) ) . '</span><div class="dfls-person">';
 			echo '<strong>' . esc_html( $name ) . '</strong>';
 			echo '<span>' . esc_html(
-				sprintf(
-					/* translators: 1: sign-ins, 2: browsers, 3: time ago. */
-					__( '%1$s sign-ins · %2$s recognised browsers · last seen %3$s ago', 'dadsfam-login-security' ),
-					number_format_i18n( (int) $pr['logins'] ),
-					number_format_i18n( count( $pr['devices'] ) ),
-					$pr['last'] ? human_time_diff( (int) $pr['last'], time() ) : '—'
-				)
+				self::seen_line( (int) $pr['logins'], count( $pr['devices'] ), $pr['last'] ? human_time_diff( (int) $pr['last'], time() ) : '—' )
 			) . '</span>';
 			if ( $devs ) {
 				echo '<em>' . esc_html( implode( ' · ', array_unique( $devs ) ) ) . '</em>';
@@ -695,84 +695,7 @@ class DFLS_Admin_Brain {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
-		$versions = array(
-			array(
-				'2.2.0',
-				__( '29 September 2026', 'dadsfam-login-security' ),
-				__( 'The Brain, everywhere', 'dadsfam-login-security' ),
-				array(
-					__( 'Ask the Brain is now on your Login Security dashboard and in a box on the WordPress dashboard itself — the first thing you see after signing in.', 'dadsfam-login-security' ),
-					__( 'It holds a real conversation: it forgives typos, understands Afrikaans as well as English, and remembers what you were talking about — “why can’t Sarah sign in?” then “unlock her”, “how many attacks this month?” then “and last month?”.', 'dadsfam-login-security' ),
-					__( 'Answers come with the numbers, the trend against the period before and a small chart: “when was the last attack?”, “when do they attack?”, “which usernames do bots try?”, “what is my IP?”.', 'dadsfam-login-security' ),
-					__( 'It explains every feature in plain English (“what is the Autopilot?”) and answers how-to questions with a button to the right screen (“how do I unlock myself?”).', 'dadsfam-login-security' ),
-					__( 'Lost phone? Ask “who is signed in right now?” or “sign Sarah out of every device”.', 'dadsfam-login-security' ),
-					__( 'A heat-map on the Brain page shows when the attacks come, and the Brain keeps a diary of everything it did by itself.', 'dadsfam-login-security' ),
-					__( 'The Brain’s weekly letter: its plain-English story of the week, emailed every Monday. Off until you switch it on.', 'dadsfam-login-security' ),
-				),
-				array(),
-			),
-			array(
-				'2.1.0',
-				__( '29 September 2026', 'dadsfam-login-security' ),
-				__( 'Ask the Brain', 'dadsfam-login-security' ),
-				array(
-					__( 'Ask the Brain: type a question in plain English — “is my site safe?”, “why can’t Sarah sign in?”, “unlock 203.0.113.7”, “make it stricter” — and it answers from what it knows about your site, with the fix as one button. Its own language engine runs on your site; nothing is sent to an AI service.', 'dadsfam-login-security' ),
-					__( 'It checks its own work. When a real person it had doubted signs in, it notes the mistake; twice in a month and it demands more certainty before acting, then eases back after a clean month.', 'dadsfam-login-security' ),
-					__( 'It works out by itself which usernames only bots use — once several different addresses try a name nobody here has — and locks them out on the first try. Never on a network your people use.', 'dadsfam-login-security' ),
-					__( 'It learns from DadsFam AntiSpam: an address caught sending spam to your forms is treated with suspicion if it then tries to sign in.', 'dadsfam-login-security' ),
-					__( 'It shows which real accounts are having their passwords guessed. With Pro, the smart sign-in check now also asks for a code when someone signs in straight after a guessing spree on that account.', 'dadsfam-login-security' ),
-					__( 'A weekly story in plain English: attacks, bots stopped on the first try, typos forgiven, and whether any real person was locked out.', 'dadsfam-login-security' ),
-				),
-				array(
-					__( 'Bots stopped by a CAPTCHA never showed up here, so a site under attack could look quiet. They are now counted, and never as a strike against anyone.', 'dadsfam-login-security' ),
-				),
-			),
-			array(
-				'2.0.0',
-				__( '28 September 2026', 'dadsfam-login-security' ),
-				__( 'Its own Brain', 'dadsfam-login-security' ),
-				array(
-					__( 'The Brain: the plugin now learns, on your site and nowhere else, who your real people are and how bots behave — and explains every sign-in attempt in plain words (“97% bot: posted straight at the form without opening it, no language setting”).', 'dadsfam-login-security' ),
-					__( 'Recognised browsers: a browser that has signed in before is never locked out by its address again, and its typos do not count against it — so a customer on the same connection as a bot, or a family sharing one line, keeps getting in.', 'dadsfam-login-security' ),
-					__( 'Obvious bots are locked out on their first wrong password, but only when the Brain is almost certain and two hard clues agree. Real browsers can never trip it.', 'dadsfam-login-security' ),
-					__( 'Autopilot: raises the shields during an attack (strangers get half the tries), keeps attacking networks away for a day, three days, then a week, and lowers everything again once it is quiet. Networks your people use are never touched.', 'dadsfam-login-security' ),
-					__( 'Unlock by email: the lockout message now offers an unlock link that goes to the account’s own email address.', 'dadsfam-login-security' ),
-					__( 'Self-repair: fixes the Cloudflare and proxy settings that let one bot lock everybody out, rebuilds missing tables, stops the site locking itself out, and says what it did.', 'dadsfam-login-security' ),
-					__( 'Smarter new-sign-in emails: only when both the browser and the network are new to that person, not every time a phone changes address.', 'dadsfam-login-security' ),
-					__( 'Remote control through WordPress Abilities, a Support tab and this What’s new tab.', 'dadsfam-login-security' ),
-				),
-				array(
-					__( 'Opening the sign-in page was being counted as a wrong password. With “Don’t say which part was wrong” switched on (the default), WordPress’s harmless “the fields are empty” answer was turned into “incorrect password”, so every visit to the page cost a strike — enough on its own to lock a real person out on the Strict setting. Fixed at the source, the phantom records are removed on update, and anyone who signed in successfully and was still locked out is let back in.', 'dadsfam-login-security' ),
-				),
-			),
-			array(
-				'1.7.1',
-				__( '13 September 2026', 'dadsfam-login-security' ),
-				__( 'Review fixes', 'dadsfam-login-security' ),
-				array(),
-				array(
-					__( 'Removed our branding from the emails the plugin sends to your users, and fixed the plugin’s homepage link.', 'dadsfam-login-security' ),
-				),
-			),
-			array(
-				'1.7.0',
-				__( '10 September 2026', 'dadsfam-login-security' ),
-				__( 'Find any setting', 'dadsfam-login-security' ),
-				array(
-					__( 'A search box that filters every setting, and a save bar that lights up when something has changed.', 'dadsfam-login-security' ),
-				),
-				array(),
-			),
-			array(
-				'1.6.0',
-				__( '1 September 2026', 'dadsfam-login-security' ),
-				__( 'New dashboard', 'dadsfam-login-security' ),
-				array(
-					__( 'The DadsFam dashboard, “Never lock me out”, instant lockout for bot usernames, protection levels, Cloudflare and proxy support, and the DFLS_DISABLE_LOCKOUTS recovery switch.', 'dadsfam-login-security' ),
-				),
-				array(),
-			),
-		);
+		$versions = DFLS_Changelog::versions();
 		DFLS_Admin::shell_open( self::PAGE_CHANGELOG );
 		echo '<div class="dfls-changelog">';
 		foreach ( $versions as $v ) {
@@ -795,5 +718,23 @@ class DFLS_Admin_Brain {
 		}
 		echo '<p class="dfls-muted">' . esc_html__( 'Older versions are listed on the plugin’s WordPress.org page.', 'dadsfam-login-security' ) . '</p></div>';
 		DFLS_Admin::shell_close();
+	}
+
+	/**
+	 * "3 sign-ins · 2 recognised browsers · last seen 5 mins ago" - with the singular for one.
+	 *
+	 * @param int    $logins  Sign-ins.
+	 * @param int    $devices Recognised browsers.
+	 * @param string $ago     How long ago.
+	 * @return string
+	 */
+	private static function seen_line( $logins, $devices, $ago ) {
+		/* translators: 1: sign-ins, 2: browsers, 3: time ago. */
+		$older = __( '%1$s sign-ins · %2$s recognised browsers · last seen %3$s ago', 'dadsfam-login-security' );
+		/* translators: 1: sign-ins, e.g. "1 sign-in"; 2: browsers, e.g. "1 recognised browser"; 3: time ago. */
+		$fresh = __( '%1$s · %2$s · last seen %3$s ago', 'dadsfam-login-security' );
+		return DFLS_Plugin::reads( $fresh, $older, 'last seen' )
+			? sprintf( $fresh, DFLS_Plugin::count_of( $logins, 'signin' ), DFLS_Plugin::count_of( $devices, 'browser' ), $ago )
+			: sprintf( $older, number_format_i18n( $logins ), number_format_i18n( $devices ), $ago );
 	}
 }

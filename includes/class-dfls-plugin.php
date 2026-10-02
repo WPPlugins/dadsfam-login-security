@@ -290,6 +290,26 @@ class DFLS_Plugin {
 	}
 
 	/**
+	 * The key a lockout is kept under. IPv4: the address. IPv6: its /64 block,
+	 * because every IPv6 connection owns billions of addresses and could
+	 * otherwise hop to a fresh one after every lockout.
+	 *
+	 * @param string $ip Address (or an existing key, returned unchanged).
+	 * @return string
+	 */
+	public static function lock_key( $ip ) {
+		$ip = (string) $ip;
+		if ( false === strpos( $ip, ':' ) || false !== strpos( $ip, '/' ) || ! filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6 ) ) {
+			return $ip;
+		}
+		$bin = inet_pton( $ip );
+		if ( false === $bin || 16 !== strlen( $bin ) || 0 === strpos( $bin, str_repeat( chr( 0 ), 10 ) . chr( 255 ) . chr( 255 ) ) ) {
+			return $ip; // IPv4 written the IPv6 way: keep it as it is.
+		}
+		return inet_ntop( substr( $bin, 0, 8 ) . str_repeat( chr( 0 ), 8 ) ) . '/64';
+	}
+
+	/**
 	 * CIDR match for IPv4 and IPv6 using inet_pton.
 	 *
 	 * @param string $ip
@@ -428,5 +448,83 @@ class DFLS_Plugin {
 	 */
 	public static function pro_active() {
 		return defined( 'DFLSP_VERSION' );
+	}
+
+	/**
+	 * Whether a newer wording reads in the language on screen: it has been translated, or the
+	 * older wording has not (so this is English). Otherwise the translated older wording stays,
+	 * so fixing the English never flips a translated sentence back into English.
+	 *
+	 * @param string $fresh Newer wording, already through __().
+	 * @param string $older Older wording, already through __().
+	 * @param string $mark  English words found in both wordings.
+	 * @return bool
+	 */
+	public static function reads( $fresh, $older, $mark ) {
+		return false === strpos( $fresh, $mark ) || false !== strpos( $older, $mark );
+	}
+
+	/**
+	 * The singular wording for a count of exactly one - where it reads in the language on screen.
+	 *
+	 * @param int    $n    The count.
+	 * @param string $one  Singular wording, already through __().
+	 * @param string $many Plural wording, already through __().
+	 * @param string $mark English words found in both wordings.
+	 * @return string
+	 */
+	public static function one_or_many( $n, $one, $many, $mark ) {
+		return ( 1 === (int) $n && self::reads( $one, $many, $mark ) ) ? $one : $many;
+	}
+
+	/**
+	 * A count with its word, singular or plural: "1 address", "5 addresses".
+	 *
+	 * @param int    $n    The count.
+	 * @param string $what What is counted.
+	 * @return string
+	 */
+	public static function count_of( $n, $what ) {
+		$n   = (int) $n;
+		$num = number_format_i18n( $n );
+		switch ( $what ) {
+			case 'address':
+				/* translators: %s: number of addresses. */
+				return sprintf( _n( '%s address', '%s addresses', $n, 'dadsfam-login-security' ), $num );
+			case 'network':
+				/* translators: %s: number of networks. */
+				return sprintf( _n( '%s network', '%s networks', $n, 'dadsfam-login-security' ), $num );
+			case 'time':
+				/* translators: %s: how many times. */
+				return sprintf( _n( '%s time', '%s times', $n, 'dadsfam-login-security' ), $num );
+			case 'browser':
+				/* translators: %s: number of recognised browsers. */
+				return sprintf( _n( '%s recognised browser', '%s recognised browsers', $n, 'dadsfam-login-security' ), $num );
+			case 'signin':
+				/* translators: %s: number of sign-ins. */
+				return sprintf( _n( '%s sign-in', '%s sign-ins', $n, 'dadsfam-login-security' ), $num );
+			case 'real_signin':
+				/* translators: %s: number of real (human) sign-ins. */
+				return sprintf( _n( '%s real sign-in', '%s real sign-ins', $n, 'dadsfam-login-security' ), $num );
+			case 'attack':
+				/* translators: %s: number of attacks. */
+				return sprintf( _n( '%s attack', '%s attacks', $n, 'dadsfam-login-security' ), $num );
+			case 'try':
+				/* translators: %s: number of tries. */
+				return sprintf( _n( '%s try', '%s tries', $n, 'dadsfam-login-security' ), $num );
+			case 'wrong':
+				/* translators: %s: number of wrong passwords. */
+				return sprintf( _n( '%s wrong password', '%s wrong passwords', $n, 'dadsfam-login-security' ), $num );
+			case 'lockout':
+				/* translators: %s: number of lockouts. */
+				return sprintf( _n( '%s lockout', '%s lockouts', $n, 'dadsfam-login-security' ), $num );
+			case 'minute':
+				/* translators: %s: number of minutes. */
+				return sprintf( _n( '%s minute', '%s minutes', $n, 'dadsfam-login-security' ), $num );
+			case 'person':
+				/* translators: %s: number of people. */
+				return sprintf( _n( '%s person', '%s people', $n, 'dadsfam-login-security' ), $num );
+		}
+		return $num;
 	}
 }

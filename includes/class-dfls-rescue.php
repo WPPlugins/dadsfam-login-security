@@ -94,7 +94,7 @@ class DFLS_Rescue {
 	 */
 	private static function request( $who ) {
 		$ip     = DFLS_Plugin::get_ip();
-		$ip_key = 'dfls_rs_ip_' . md5( $ip );
+		$ip_key = 'dfls_rs_ip_' . md5( DFLS_Plugin::lock_key( $ip ) );
 		$count  = (int) get_transient( $ip_key );
 		if ( $count >= self::PER_IP_HOUR ) {
 			return;
