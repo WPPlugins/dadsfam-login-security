@@ -16,11 +16,17 @@ class DFLS_Hardening {
 
 		// Block ?author=N enumeration + REST /wp/v2/users scraping.
 		if ( DFLS_Plugin::get( 'block_user_enum' ) ) {
-			add_action( 'template_redirect', array( $this, 'block_author_scan' ) );
+			// Priority 1: WordPress's own redirect_canonical (priority 10, added first) would
+			// otherwise turn ?author=1 into /author/<username>/ before this ever ran.
+			add_action( 'template_redirect', array( $this, 'block_author_scan' ), 1 );
 			add_filter( 'rest_endpoints', array( $this, 'filter_rest_user_endpoints' ) );
 			add_filter( 'rest_authentication_errors', array( $this, 'maybe_block_users_route' ), 99 );
 			// Strip the oembed author URL too (leaks the author slug).
 			add_filter( 'oembed_response_data', array( $this, 'strip_oembed_author' ) );
+			// The user sitemap lists every author page, and that address is the username.
+			add_filter( 'wp_sitemaps_add_provider', array( $this, 'drop_user_sitemap' ), 10, 2 );
+			// Registered users' comments carry a "comment-author-<username>" class.
+			add_filter( 'comment_class', array( $this, 'strip_comment_author_class' ) );
 		}
 
 		// Fully disable XML-RPC.
@@ -45,26 +51,63 @@ class DFLS_Hardening {
 		────────────────────────────────────────────────────────────────── */
 
 	/**
-	 * Redirect ?author=N (and /?author=N) probes used to harvest usernames.
-	 * Logged-in users are unaffected so author archives still work in-admin.
+	 * Keep usernames out of reach. ?author=N probes and author pages (whose address is the
+	 * username) send anyone who can't write posts to the home page, and so do made-up
+	 * author addresses, so nothing confirms that a username exists. People who write
+	 * (authors, editors, admins) still get author pages as normal.
 	 */
 	public function block_author_scan() {
-		if ( is_user_logged_in() ) {
+		if ( current_user_can( 'edit_posts' ) ) {
 			return;
 		}
-		// Only care about the front end author probe.
-		if ( ! isset( $_REQUEST['author'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$probe = false;
+		if ( isset( $_REQUEST['author'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			// Only ever compared with a digit pattern, never used or printed.
+			$raw    = wp_unslash( $_REQUEST['author'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+			$author = is_array( $raw ) ? reset( $raw ) : $raw;
+			// A numeric author parameter is the tell-tale enumeration attempt.
+			$probe = is_scalar( $author ) && 1 === preg_match( '/^\s*\d+/', (string) $author );
+		}
+		// A made-up author address is a 404 by now (WordPress has already cleared is_author()),
+		// so look at the requested name too; real and made-up answer the same.
+		if ( ! $probe && ! is_author() && '' === (string) get_query_var( 'author_name' ) ) {
 			return;
 		}
-		$author = sanitize_text_field( wp_unslash( $_REQUEST['author'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		// A numeric author param is the tell-tale enumeration attempt.
-		if ( is_array( $author ) ) {
-			$author = reset( $author );
+		// 302, not 301: browsers keep a 301 for good, and the setting can be switched off.
+		wp_safe_redirect( home_url( '/' ), 302 );
+		exit;
+	}
+
+	/**
+	 * Leave the user sitemap out: it lists every author page, and that address is the username.
+	 *
+	 * @param WP_Sitemaps_Provider|false $provider Sitemap provider.
+	 * @param string                     $name     Provider name.
+	 * @return WP_Sitemaps_Provider|false
+	 */
+	public function drop_user_sitemap( $provider, $name ) {
+		return 'users' === $name ? false : $provider;
+	}
+
+	/**
+	 * Drop the "comment-author-<username>" class WordPress puts on registered users' comments,
+	 * for anyone who can't write posts.
+	 *
+	 * @param string[] $classes Comment classes.
+	 * @return string[]
+	 */
+	public function strip_comment_author_class( $classes ) {
+		if ( current_user_can( 'edit_posts' ) ) {
+			return $classes;
 		}
-		if ( preg_match( '/^\s*\d+/', (string) $author ) ) {
-			wp_safe_redirect( home_url( '/' ), 301 );
-			exit;
-		}
+		return array_values(
+			array_filter(
+				(array) $classes,
+				static function ( $css ) {
+					return 0 !== strpos( (string) $css, 'comment-author-' );
+				}
+			)
+		);
 	}
 
 	/**

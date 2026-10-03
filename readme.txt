@@ -4,7 +4,7 @@ Tags: login, security, brute force, lockout, limit login attempts
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.6.1
+Stable tag: 2.6.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -119,6 +119,13 @@ Only apps that still use XML-RPC, such as the old WordPress mobile app or some r
 
 == Changelog ==
 
+= 2.6.2 =
+Usernames stay hidden.
+* Fixed: on sites with normal web addresses, WordPress's own redirect ran before "Hide the list of usernames", so /?author=1 led straight to the admin's author page and showed their username. The protection now runs first.
+* Author pages (their address is the username) now send visitors - and signed-in customers or members who can't write posts - to the home page. Made-up author addresses do the same, so nothing confirms that a username exists. Authors, editors and admins still see author pages.
+* The user sitemap, which listed every author page, is left out, and comments by registered users no longer carry the username as a hidden label.
+* All of it is part of "Hide the list of usernames" and switches off with it.
+
 = 2.6.1 =
 * Fixed: when something happened exactly once, the Brain and the screens said "1 addresses in 1 networks", "signed in 1 times from 1 recognised browsers", "1 real sign-ins" and "1 lockouts". Every count now uses the singular for one - including the Dashboard tiles as their numbers update live, and the lockout page when the time-out is set to one minute.
 
@@ -195,6 +202,10 @@ Security release — every fix below was proven with a real attack against a tes
 Older versions are listed in changelog.txt.
 
 == Upgrade Notice ==
+
+= 2.6.2 =
+Closes a gap that let bots find the admin username through /?author=1 and author pages on sites with normal web addresses.
+
 = 2.6.1 =
 Wording fix: "1 address", not "1 addresses" - everywhere the Brain and the screens count things.
 

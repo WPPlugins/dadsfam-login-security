@@ -24,6 +24,17 @@ final class DFLS_Changelog {
 	public static function versions() {
 		return array(
 			array(
+				'2.6.2',
+				__( '3 October 2026', 'dadsfam-login-security' ),
+				__( 'Usernames stay hidden', 'dadsfam-login-security' ),
+				array(),
+				array(
+					__( 'On sites with normal web addresses, WordPress’s own redirect ran before “Hide the list of usernames”, so /?author=1 led straight to the admin’s author page and showed their username. The protection now runs first.', 'dadsfam-login-security' ),
+					__( 'Author pages (their address is the username) now send visitors, and signed-in customers or members who can’t write posts, to the home page. Made-up author addresses do the same, so nothing confirms that a username exists. Authors, editors and admins still see author pages.', 'dadsfam-login-security' ),
+					__( 'The user sitemap, which listed every author page, is left out, and comments by registered users no longer carry the username as a hidden label.', 'dadsfam-login-security' ),
+				),
+			),
+			array(
 				'2.6.1',
 				__( '30 September 2026', 'dadsfam-login-security' ),
 				__( 'Says “1 address”, not “1 addresses”', 'dadsfam-login-security' ),

@@ -2,14 +2,14 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: DadsFam Login Security 2.6.1\n"
+"Project-Id-Version: DadsFam Login Security 2.6.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/dadsfam-login-security\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-09-30T14:57:47+00:00\n"
+"POT-Creation-Date: 2026-10-03T11:38:15+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: dadsfam-login-security\n"
@@ -172,7 +172,7 @@ msgstr ""
 #: includes/admin/class-dfls-admin-brain.php:392
 #: includes/admin/class-dfls-admin-brain.php:393
 #: includes/class-dfls-abilities.php:76
-#: includes/class-dfls-changelog.php:113
+#: includes/class-dfls-changelog.php:124
 msgid "Ask the Brain"
 msgstr ""
 
@@ -4036,275 +4036,295 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: includes/class-dfls-changelog.php:28
-#: includes/class-dfls-changelog.php:38
-msgid "30 September 2026"
+msgid "3 October 2026"
 msgstr ""
 
 #: includes/class-dfls-changelog.php:29
-msgid "Says “1 address”, not “1 addresses”"
+msgid "Usernames stay hidden"
 msgstr ""
 
 #: includes/class-dfls-changelog.php:32
-msgid "When something happened exactly once, the Brain and the screens said “1 addresses in 1 networks”, “signed in 1 times from 1 recognised browsers”, “1 real sign-ins” and “1 lockouts”. Every count now uses the singular for one."
+msgid "On sites with normal web addresses, WordPress’s own redirect ran before “Hide the list of usernames”, so /?author=1 led straight to the admin’s author page and showed their username. The protection now runs first."
 msgstr ""
 
 #: includes/class-dfls-changelog.php:33
-msgid "The Dashboard tiles switch between “Lockout” and “Lockouts” as their numbers update live, and the lockout page says “Wait 1 minute” when the time-out is one minute."
+msgid "Author pages (their address is the username) now send visitors, and signed-in customers or members who can’t write posts, to the home page. Made-up author addresses do the same, so nothing confirms that a username exists. Authors, editors and admins still see author pages."
+msgstr ""
+
+#: includes/class-dfls-changelog.php:34
+msgid "The user sitemap, which listed every author page, is left out, and comments by registered users no longer carry the username as a hidden label."
 msgstr ""
 
 #: includes/class-dfls-changelog.php:39
-msgid "It understands what you mean"
+#: includes/class-dfls-changelog.php:49
+msgid "30 September 2026"
 msgstr ""
 
-#: includes/class-dfls-changelog.php:41
-msgid "The Brain now understands questions by their meaning, not just the words it was taught: “who are the burglars?”, “anyone in the penalty box?” and “give me the rundown” all get the right answer."
-msgstr ""
-
-#: includes/class-dfls-changelog.php:42
-msgid "When it is not sure, it asks “Is it one of these?” and shows the likely questions as buttons, instead of giving up."
+#: includes/class-dfls-changelog.php:40
+msgid "Says “1 address”, not “1 addresses”"
 msgstr ""
 
 #: includes/class-dfls-changelog.php:43
-msgid "It all runs on your own site: a thesaurus, example questions and a table of word meanings ship inside the plugin as plain text, and nothing is sent anywhere."
+msgid "When something happened exactly once, the Brain and the screens said “1 addresses in 1 networks”, “signed in 1 times from 1 recognised browsers”, “1 real sign-ins” and “1 lockouts”. Every count now uses the singular for one."
 msgstr ""
 
 #: includes/class-dfls-changelog.php:44
-msgid "Safe by design: understanding by meaning only ever chooses what to show you. Blocking, unlocking or changing a setting still needs the exact words and your click."
+msgid "The Dashboard tiles switch between “Lockout” and “Lockouts” as their numbers update live, and the lockout page says “Wait 1 minute” when the time-out is one minute."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:47
-msgid "“Who is …?” and “What did …?” questions without an address or a name were answered with the lockout list. They now get the answer they asked for."
+#: includes/class-dfls-changelog.php:50
+msgid "It understands what you mean"
 msgstr ""
 
-#: includes/class-dfls-changelog.php:48
-msgid "“Who is on the …?” and “Who is in …?” questions were taken to mean “who is online”."
+#: includes/class-dfls-changelog.php:52
+msgid "The Brain now understands questions by their meaning, not just the words it was taught: “who are the burglars?”, “anyone in the penalty box?” and “give me the rundown” all get the right answer."
 msgstr ""
 
 #: includes/class-dfls-changelog.php:53
-#: includes/class-dfls-changelog.php:69
-#: includes/class-dfls-changelog.php:84
-#: includes/class-dfls-changelog.php:97
-#: includes/class-dfls-changelog.php:112
-msgid "29 September 2026"
+msgid "When it is not sure, it asks “Is it one of these?” and shows the likely questions as buttons, instead of giving up."
 msgstr ""
 
 #: includes/class-dfls-changelog.php:54
-msgid "Ask it anything"
+msgid "It all runs on your own site: a thesaurus, example questions and a table of word meanings ship inside the plugin as plain text, and nothing is sent anywhere."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:56
-msgid "The Brain understands far more everyday questions — “has anyone tried breaking in?”, “show me the baddies”, “something feels wrong”."
-msgstr ""
-
-#: includes/class-dfls-changelog.php:57
-msgid "“I think someone got into my account” gets a real answer: everyone who actually signed in over the last 14 days, and a button that signs you out of your other devices."
+#: includes/class-dfls-changelog.php:55
+msgid "Safe by design: understanding by meaning only ever chooses what to show you. Blocking, unlocking or changing a setting still needs the exact words and your click."
 msgstr ""
 
 #: includes/class-dfls-changelog.php:58
-msgid "Ask “do you send my data to OpenAI?”, “what are you?”, “what version is this?” or “what is new?” and it answers plainly."
+msgid "“Who is …?” and “What did …?” questions without an address or a name were answered with the lockout list. They now get the answer they asked for."
 msgstr ""
 
 #: includes/class-dfls-changelog.php:59
-msgid "Type “undo” to take back your last settings change, or “forget Sarah’s browsers” after a lost phone."
-msgstr ""
-
-#: includes/class-dfls-changelog.php:62
-msgid "The typo-fixer rewrote real words — “strong” was read as “strict”, “offline” as “online”, “ever” as “never”. It now leaves real words alone."
-msgstr ""
-
-#: includes/class-dfls-changelog.php:63
-msgid "Questions about two-factor, CAPTCHA, country blocking and password strength now get the right answer about what Pro adds."
+msgid "“Who is on the …?” and “Who is in …?” questions were taken to mean “who is online”."
 msgstr ""
 
 #: includes/class-dfls-changelog.php:64
-msgid "Very long pasted text is trimmed before the Brain reads it, so it always answers quickly."
+#: includes/class-dfls-changelog.php:80
+#: includes/class-dfls-changelog.php:95
+#: includes/class-dfls-changelog.php:108
+#: includes/class-dfls-changelog.php:123
+msgid "29 September 2026"
+msgstr ""
+
+#: includes/class-dfls-changelog.php:65
+msgid "Ask it anything"
+msgstr ""
+
+#: includes/class-dfls-changelog.php:67
+msgid "The Brain understands far more everyday questions — “has anyone tried breaking in?”, “show me the baddies”, “something feels wrong”."
+msgstr ""
+
+#: includes/class-dfls-changelog.php:68
+msgid "“I think someone got into my account” gets a real answer: everyone who actually signed in over the last 14 days, and a button that signs you out of your other devices."
+msgstr ""
+
+#: includes/class-dfls-changelog.php:69
+msgid "Ask “do you send my data to OpenAI?”, “what are you?”, “what version is this?” or “what is new?” and it answers plainly."
 msgstr ""
 
 #: includes/class-dfls-changelog.php:70
-msgid "Locked tight"
-msgstr ""
-
-#: includes/class-dfls-changelog.php:72
-msgid "When strangers from several addresses guess one real account’s password, every further stranger is locked out on the first wrong try. Your own people are never affected."
+msgid "Type “undo” to take back your last settings change, or “forget Sarah’s browsers” after a lost phone."
 msgstr ""
 
 #: includes/class-dfls-changelog.php:73
-msgid "“Lost your password?” can no longer flood anyone’s inbox, and it never reveals whether an account exists."
+msgid "The typo-fixer rewrote real words — “strong” was read as “strict”, “offline” as “online”, “ever” as “never”. It now leaves real words alone."
 msgstr ""
 
 #: includes/class-dfls-changelog.php:74
-msgid "Wrong application passwords over the REST API now count toward lockouts."
+msgid "Questions about two-factor, CAPTCHA, country blocking and password strength now get the right answer about what Pro adds."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:77
-msgid "Many guesses fired at the same moment could slip past the limit. Strikes are now counted in one database step."
+#: includes/class-dfls-changelog.php:75
+msgid "Very long pasted text is trimmed before the Brain reads it, so it always answers quickly."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:78
-msgid "An IPv6 attacker could hop to a fresh address after each lockout. Lockouts now cover the whole /64 block."
+#: includes/class-dfls-changelog.php:81
+msgid "Locked tight"
 msgstr ""
 
-#: includes/class-dfls-changelog.php:79
-msgid "The Activity CSV export could carry spreadsheet formulas typed in as usernames."
+#: includes/class-dfls-changelog.php:83
+msgid "When strangers from several addresses guess one real account’s password, every further stranger is locked out on the first wrong try. Your own people are never affected."
+msgstr ""
+
+#: includes/class-dfls-changelog.php:84
+msgid "“Lost your password?” can no longer flood anyone’s inbox, and it never reveals whether an account exists."
 msgstr ""
 
 #: includes/class-dfls-changelog.php:85
-msgid "Praat Afrikaans"
-msgstr ""
-
-#: includes/class-dfls-changelog.php:87
-msgid "Ask the Brain in Afrikaans and it answers in Afrikaans — the answers, the buttons, the numbers and the times. Switch language mid-conversation and it follows you."
+msgid "Wrong application passwords over the REST API now count toward lockouts."
 msgstr ""
 
 #: includes/class-dfls-changelog.php:88
-msgid "An Undo button after blocking or trusting an address, changing the protection level or flipping a switch from the chat."
+msgid "Many guesses fired at the same moment could slip past the limit. Strikes are now counted in one database step."
 msgstr ""
 
 #: includes/class-dfls-changelog.php:89
-msgid "The Dashboard and Ask the Brain now fit a phone screen: no sideways scrolling, full-width answers."
+msgid "An IPv6 attacker could hop to a fresh address after each lockout. Lockouts now cover the whole /64 block."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:92
-msgid "The lost-phone answer for your own account said “Forget my’s browsers”."
+#: includes/class-dfls-changelog.php:90
+msgid "The Activity CSV export could carry spreadsheet formulas typed in as usernames."
+msgstr ""
+
+#: includes/class-dfls-changelog.php:96
+msgid "Praat Afrikaans"
 msgstr ""
 
 #: includes/class-dfls-changelog.php:98
-msgid "The Brain, everywhere"
+msgid "Ask the Brain in Afrikaans and it answers in Afrikaans — the answers, the buttons, the numbers and the times. Switch language mid-conversation and it follows you."
+msgstr ""
+
+#: includes/class-dfls-changelog.php:99
+msgid "An Undo button after blocking or trusting an address, changing the protection level or flipping a switch from the chat."
 msgstr ""
 
 #: includes/class-dfls-changelog.php:100
-msgid "Ask the Brain is now on your Login Security dashboard and in a box on the WordPress dashboard itself — the first thing you see after signing in."
-msgstr ""
-
-#: includes/class-dfls-changelog.php:101
-msgid "It holds a real conversation: it forgives typos, understands Afrikaans as well as English, and remembers what you were talking about — “why can’t Sarah sign in?” then “unlock her”, “how many attacks this month?” then “and last month?”."
-msgstr ""
-
-#: includes/class-dfls-changelog.php:102
-msgid "Answers come with the numbers, the trend against the period before and a small chart: “when was the last attack?”, “when do they attack?”, “which usernames do bots try?”, “what is my IP?”."
+msgid "The Dashboard and Ask the Brain now fit a phone screen: no sideways scrolling, full-width answers."
 msgstr ""
 
 #: includes/class-dfls-changelog.php:103
+msgid "The lost-phone answer for your own account said “Forget my’s browsers”."
+msgstr ""
+
+#: includes/class-dfls-changelog.php:109
+msgid "The Brain, everywhere"
+msgstr ""
+
+#: includes/class-dfls-changelog.php:111
+msgid "Ask the Brain is now on your Login Security dashboard and in a box on the WordPress dashboard itself — the first thing you see after signing in."
+msgstr ""
+
+#: includes/class-dfls-changelog.php:112
+msgid "It holds a real conversation: it forgives typos, understands Afrikaans as well as English, and remembers what you were talking about — “why can’t Sarah sign in?” then “unlock her”, “how many attacks this month?” then “and last month?”."
+msgstr ""
+
+#: includes/class-dfls-changelog.php:113
+msgid "Answers come with the numbers, the trend against the period before and a small chart: “when was the last attack?”, “when do they attack?”, “which usernames do bots try?”, “what is my IP?”."
+msgstr ""
+
+#: includes/class-dfls-changelog.php:114
 msgid "It explains every feature in plain English (“what is the Autopilot?”) and answers how-to questions with a button to the right screen (“how do I unlock myself?”)."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:104
+#: includes/class-dfls-changelog.php:115
 msgid "Lost phone? Ask “who is signed in right now?” or “sign Sarah out of every device”."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:105
+#: includes/class-dfls-changelog.php:116
 msgid "A heat-map on the Brain page shows when the attacks come, and the Brain keeps a diary of everything it did by itself."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:106
+#: includes/class-dfls-changelog.php:117
 msgid "The Brain’s weekly letter: its plain-English story of the week, emailed every Monday. Off until you switch it on."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:115
+#: includes/class-dfls-changelog.php:126
 msgid "Ask the Brain: type a question in plain English — “is my site safe?”, “why can’t Sarah sign in?”, “unlock 203.0.113.7”, “make it stricter” — and it answers from what it knows about your site, with the fix as one button. Its own language engine runs on your site; nothing is sent to an AI service."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:116
+#: includes/class-dfls-changelog.php:127
 msgid "It checks its own work. When a real person it had doubted signs in, it notes the mistake; twice in a month and it demands more certainty before acting, then eases back after a clean month."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:117
+#: includes/class-dfls-changelog.php:128
 msgid "It works out by itself which usernames only bots use — once several different addresses try a name nobody here has — and locks them out on the first try. Never on a network your people use."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:118
+#: includes/class-dfls-changelog.php:129
 msgid "It learns from DadsFam AntiSpam: an address caught sending spam to your forms is treated with suspicion if it then tries to sign in."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:119
+#: includes/class-dfls-changelog.php:130
 msgid "It shows which real accounts are having their passwords guessed. With Pro, the smart sign-in check now also asks for a code when someone signs in straight after a guessing spree on that account."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:120
+#: includes/class-dfls-changelog.php:131
 msgid "A weekly story in plain English: attacks, bots stopped on the first try, typos forgiven, and whether any real person was locked out."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:123
+#: includes/class-dfls-changelog.php:134
 msgid "Bots stopped by a CAPTCHA never showed up here, so a site under attack could look quiet. They are now counted, and never as a strike against anyone."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:128
+#: includes/class-dfls-changelog.php:139
 msgid "28 September 2026"
 msgstr ""
 
-#: includes/class-dfls-changelog.php:129
+#: includes/class-dfls-changelog.php:140
 msgid "Its own Brain"
 msgstr ""
 
-#: includes/class-dfls-changelog.php:131
+#: includes/class-dfls-changelog.php:142
 msgid "The Brain: the plugin now learns, on your site and nowhere else, who your real people are and how bots behave — and explains every sign-in attempt in plain words (“97% bot: posted straight at the form without opening it, no language setting”)."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:132
+#: includes/class-dfls-changelog.php:143
 msgid "Recognised browsers: a browser that has signed in before is never locked out by its address again, and its typos do not count against it — so a customer on the same connection as a bot, or a family sharing one line, keeps getting in."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:133
+#: includes/class-dfls-changelog.php:144
 msgid "Obvious bots are locked out on their first wrong password, but only when the Brain is almost certain and two hard clues agree. Real browsers can never trip it."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:134
+#: includes/class-dfls-changelog.php:145
 msgid "Autopilot: raises the shields during an attack (strangers get half the tries), keeps attacking networks away for a day, three days, then a week, and lowers everything again once it is quiet. Networks your people use are never touched."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:135
+#: includes/class-dfls-changelog.php:146
 msgid "Unlock by email: the lockout message now offers an unlock link that goes to the account’s own email address."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:136
+#: includes/class-dfls-changelog.php:147
 msgid "Self-repair: fixes the Cloudflare and proxy settings that let one bot lock everybody out, rebuilds missing tables, stops the site locking itself out, and says what it did."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:137
+#: includes/class-dfls-changelog.php:148
 msgid "Smarter new-sign-in emails: only when both the browser and the network are new to that person, not every time a phone changes address."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:138
+#: includes/class-dfls-changelog.php:149
 msgid "Remote control through WordPress Abilities, a Support tab and this What’s new tab."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:141
+#: includes/class-dfls-changelog.php:152
 msgid "Opening the sign-in page was being counted as a wrong password. With “Don’t say which part was wrong” switched on (the default), WordPress’s harmless “the fields are empty” answer was turned into “incorrect password”, so every visit to the page cost a strike — enough on its own to lock a real person out on the Strict setting. Fixed at the source, the phantom records are removed on update, and anyone who signed in successfully and was still locked out is let back in."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:146
+#: includes/class-dfls-changelog.php:157
 msgid "13 September 2026"
 msgstr ""
 
-#: includes/class-dfls-changelog.php:147
+#: includes/class-dfls-changelog.php:158
 msgid "Review fixes"
 msgstr ""
 
-#: includes/class-dfls-changelog.php:150
+#: includes/class-dfls-changelog.php:161
 msgid "Removed our branding from the emails the plugin sends to your users, and fixed the plugin’s homepage link."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:155
+#: includes/class-dfls-changelog.php:166
 msgid "10 September 2026"
 msgstr ""
 
-#: includes/class-dfls-changelog.php:156
+#: includes/class-dfls-changelog.php:167
 msgid "Find any setting"
 msgstr ""
 
-#: includes/class-dfls-changelog.php:158
+#: includes/class-dfls-changelog.php:169
 msgid "A search box that filters every setting, and a save bar that lights up when something has changed."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:164
+#: includes/class-dfls-changelog.php:175
 msgid "1 September 2026"
 msgstr ""
 
-#: includes/class-dfls-changelog.php:165
+#: includes/class-dfls-changelog.php:176
 msgid "New dashboard"
 msgstr ""
 
-#: includes/class-dfls-changelog.php:167
+#: includes/class-dfls-changelog.php:178
 msgid "The DadsFam dashboard, “Never lock me out”, instant lockout for bot usernames, protection levels, Cloudflare and proxy support, and the DFLS_DISABLE_LOCKOUTS recovery switch."
 msgstr ""
 
@@ -4418,7 +4438,7 @@ msgid_plural "Fixed %1$s things by itself this week. Last checked %2$s ago."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-dfls-hardening.php:111
+#: includes/class-dfls-hardening.php:154
 msgid "User listing is not available."
 msgstr ""
 
