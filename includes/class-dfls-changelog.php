@@ -24,6 +24,28 @@ final class DFLS_Changelog {
 	public static function versions() {
 		return array(
 			array(
+				'3.0.1',
+				__( '3 October 2026', 'dadsfam-login-security' ),
+				__( 'Never mistakes an attacker for the owner', 'dadsfam-login-security' ),
+				array(),
+				array(
+					__( 'Wrong passwords from many rotating addresses were counted as the account owner’s own when the Brain had not seen the owner sign in lately, so it said their password was “not working”. It now needs evidence (an address or browser the person really used) and says plainly that strangers are guessing, with a button to block their network.', 'dadsfam-login-security' ),
+					__( '“Device trusted” and “passkey added” now count as proof of the person’s own address.', 'dadsfam-login-security' ),
+					__( 'Slow guessing the Brain could not score is now blocked by itself too, but only when spread over six hours or more; tries that look like a person never count.', 'dadsfam-login-security' ),
+				),
+			),
+			array(
+				'3.0.0',
+				__( '3 October 2026', 'dadsfam-login-security' ),
+				__( 'The self-learning Brain', 'dadsfam-login-security' ),
+				array(
+					__( 'The Brain learns your words. When it does not understand you, it says what it thinks you mean; when you rephrase it or pick one of its guesses, it remembers and understands that wording next time. Ask “What have you learned?” to see it all, and forget it with one tap.', 'dadsfam-login-security' ),
+					__( 'It defends by itself against slow guessing: a network working through a real account’s password a few tries a day, too slowly for the usual rules. It tells you what it did, with an Undo button.', 'dadsfam-login-security' ),
+					__( 'Ask “How accurate are you?” or “Can I trust you?” for its own track record.', 'dadsfam-login-security' ),
+				),
+				array(),
+			),
+			array(
 				'2.9.0',
 				__( '3 October 2026', 'dadsfam-login-security' ),
 				__( 'The Brain notices things', 'dadsfam-login-security' ),

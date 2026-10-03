@@ -4,7 +4,7 @@ Tags: login, security, brute force, lockout, limit login attempts
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.9.0
+Stable tag: 3.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -119,6 +119,19 @@ Only apps that still use XML-RPC, such as the old WordPress mobile app or some r
 
 == Changelog ==
 
+= 3.0.1 =
+Found on a live site: the Brain must never mistake an attacker for the account's owner.
+* Fixed: wrong passwords from many rotating addresses (a VPN working through one account) were counted as the owner's own when the Brain had not seen the owner sign in lately, so it said their password was "not working" and offered a reset link. It now needs evidence - an address or browser the person really used - and says plainly that strangers are guessing, with a button to block their network.
+* Fixed: "device trusted" and "passkey added" now count as proof of the person's own address.
+* Fixed: slow guessing that the Brain could not score is now blocked by itself too, but only when it is spread over six hours or more; tries that look like a person never count.
+* Fixed: no more "their own An unknown browser".
+
+= 3.0.0 =
+The self-learning Brain.
+* New: the Brain learns your words. When it does not understand you, it says what it thinks you mean; when you rephrase it or pick one of its guesses, it remembers and understands that wording next time ("Got it"). Ask "What have you learned?" to see it all, and forget it with one tap.
+* New: it defends by itself against slow guessing - a network working through a real account's password a few tries a day, too slowly for the usual rules - and tells you what it did, with an Undo button.
+* New: ask "How accurate are you?" or "Can I trust you?" for its own track record.
+
 = 2.9.0 =
 The Brain notices things.
 * New: the Brain opens with what it noticed by itself - a real account whose password is being worked through slowly (with a one-tap block when the tries come from one network), people who joined this week and cannot get in, help you gave that has not worked yet.
@@ -222,6 +235,12 @@ Security release — every fix below was proven with a real attack against a tes
 Older versions are listed in changelog.txt.
 
 == Upgrade Notice ==
+
+= 3.0.1 =
+The Brain no longer mistakes an attacker for the account owner, and blocks slow unscored guessing by itself.
+
+= 3.0.0 =
+The self-learning Brain: it learns how you ask things, and blocks slow password guessing by itself (with Undo).
 
 = 2.9.0 =
 The Brain now tells you what it noticed by itself, and can show how it knows.

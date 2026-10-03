@@ -2,14 +2,14 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: DadsFam Login Security 2.9.0\n"
+"Project-Id-Version: DadsFam Login Security 3.0.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/dadsfam-login-security\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-03T13:26:09+00:00\n"
+"POT-Creation-Date: 2026-10-03T14:31:37+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: dadsfam-login-security\n"
@@ -174,7 +174,7 @@ msgstr ""
 #: includes/admin/class-dfls-admin.php:625
 #: includes/admin/class-dfls-admin.php:642
 #: includes/class-dfls-abilities.php:76
-#: includes/class-dfls-changelog.php:159
+#: includes/class-dfls-changelog.php:181
 msgid "Ask the Brain"
 msgstr ""
 
@@ -283,11 +283,11 @@ msgstr ""
 #. translators: %s: number of wrong passwords.
 #. translators: %s: number.
 #: includes/admin/class-dfls-admin-brain.php:428
-#: includes/class-dfls-assistant.php:1834
-#: includes/class-dfls-assistant.php:2208
-#: includes/class-dfls-assistant.php:2514
-#: includes/class-dfls-assistant.php:2516
-#: includes/class-dfls-assistant.php:2863
+#: includes/class-dfls-assistant.php:1892
+#: includes/class-dfls-assistant.php:2285
+#: includes/class-dfls-assistant.php:2609
+#: includes/class-dfls-assistant.php:2611
+#: includes/class-dfls-assistant.php:3174
 #: includes/class-dfls-plugin.php:517
 #, php-format
 msgid "%s wrong password"
@@ -366,10 +366,10 @@ msgstr ""
 #: includes/admin/class-dfls-admin-brain.php:490
 #: includes/admin/class-dfls-admin-brain.php:535
 #: includes/admin/class-dfls-admin.php:924
-#: includes/class-dfls-assistant.php:1369
-#: includes/class-dfls-assistant.php:1781
-#: includes/class-dfls-assistant.php:2264
-#: includes/class-dfls-assistant.php:3285
+#: includes/class-dfls-assistant.php:1427
+#: includes/class-dfls-assistant.php:1839
+#: includes/class-dfls-assistant.php:2341
+#: includes/class-dfls-assistant.php:3596
 #, php-format
 msgid "%s ago"
 msgstr ""
@@ -440,7 +440,7 @@ msgid "Needs you"
 msgstr ""
 
 #: includes/admin/class-dfls-admin-brain.php:564
-#: includes/class-dfls-assistant.php:2794
+#: includes/class-dfls-assistant.php:3098
 msgid "Check everything now"
 msgstr ""
 
@@ -700,7 +700,7 @@ msgstr ""
 
 #: includes/admin/class-dfls-admin.php:165
 #: includes/admin/class-dfls-admin.php:668
-#: includes/class-dfls-assistant.php:1676
+#: includes/class-dfls-assistant.php:1734
 msgid "Nobody is locked out right now."
 msgstr ""
 
@@ -733,7 +733,7 @@ msgstr ""
 #: includes/admin/class-dfls-admin.php:172
 #: includes/admin/class-dfls-admin.php:901
 #: includes/admin/class-dfls-admin.php:1187
-#: includes/class-dfls-assistant.php:2758
+#: includes/class-dfls-assistant.php:3062
 msgid "Custom"
 msgstr ""
 
@@ -1075,8 +1075,9 @@ msgid "Needs a hand"
 msgstr ""
 
 #: includes/admin/class-dfls-admin.php:625
-#: includes/class-dfls-assistant.php:2404
-#: includes/class-dfls-assistant.php:2410
+#: includes/class-dfls-assistant.php:2499
+#: includes/class-dfls-assistant.php:2505
+#: includes/class-dfls-assistant.php:4187
 msgid "Who is having trouble signing in?"
 msgstr ""
 
@@ -1090,24 +1091,24 @@ msgstr ""
 
 #. translators: 1: name, 2: email address.
 #: includes/admin/class-dfls-admin.php:639
-#: includes/class-dfls-assistant.php:2071
-#: includes/class-dfls-assistant.php:2114
-#: includes/class-dfls-assistant.php:2426
+#: includes/class-dfls-assistant.php:2148
+#: includes/class-dfls-assistant.php:2191
+#: includes/class-dfls-assistant.php:2521
 #, php-format
 msgid "Tell me about %1$s (%2$s)"
 msgstr ""
 
 #: includes/admin/class-dfls-admin.php:647
-#: includes/class-dfls-assistant.php:2097
-#: includes/class-dfls-assistant.php:2119
+#: includes/class-dfls-assistant.php:2174
+#: includes/class-dfls-assistant.php:2196
 msgid "Sorted since you helped:"
 msgstr ""
 
 #: includes/admin/class-dfls-admin.php:656
 #: includes/class-dfls-abilities.php:112
-#: includes/class-dfls-assistant.php:1491
-#: includes/class-dfls-assistant.php:1697
-#: includes/class-dfls-assistant.php:2612
+#: includes/class-dfls-assistant.php:1549
+#: includes/class-dfls-assistant.php:1755
+#: includes/class-dfls-assistant.php:2916
 msgid "Let everyone back in"
 msgstr ""
 
@@ -1157,8 +1158,10 @@ msgstr ""
 #. translators: %s: number.
 #. translators: %s: number of tries.
 #: includes/admin/class-dfls-admin.php:742
-#: includes/class-dfls-assistant.php:2370
-#: includes/class-dfls-assistant.php:3018
+#: includes/class-dfls-assistant.php:2059
+#: includes/class-dfls-assistant.php:2465
+#: includes/class-dfls-assistant.php:3329
+#: includes/class-dfls-autopilot.php:633
 #: includes/class-dfls-plugin.php:514
 #, php-format
 msgid "%s try"
@@ -1241,8 +1244,8 @@ msgid "The free plugin keeps the door locked; Pro hides the door. It moves your 
 msgstr ""
 
 #: includes/admin/class-dfls-admin.php:849
-#: includes/class-dfls-assistant.php:3187
-#: includes/class-dfls-assistant.php:3224
+#: includes/class-dfls-assistant.php:3498
+#: includes/class-dfls-assistant.php:3535
 msgid "Open Pro settings"
 msgstr ""
 
@@ -1988,307 +1991,316 @@ msgstr ""
 msgid "Protection level set to %s."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:128
+#: includes/class-dfls-assistant.php:137
 msgid "Only administrators can ask the Brain."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:139
+#: includes/class-dfls-assistant.php:148
 msgid "Only administrators can do that."
 msgstr ""
 
 #. translators: %s: time span.
-#: includes/class-dfls-assistant.php:154
-#: includes/class-dfls-assistant.php:1190
-#: includes/class-dfls-assistant.php:1610
-#: includes/class-dfls-assistant.php:1676
-#: includes/class-dfls-assistant.php:2444
-#: includes/class-dfls-assistant.php:3588
-#: includes/class-dfls-assistant.php:3610
-#: includes/class-dfls-assistant.php:3625
-#: includes/class-dfls-assistant.php:3632
-#: includes/class-dfls-assistant.php:3669
-#: includes/class-dfls-assistant.php:3676
-#: includes/class-dfls-assistant.php:3715
-#: includes/class-dfls-assistant.php:3734
-#: includes/class-dfls-assistant.php:3854
+#: includes/class-dfls-assistant.php:163
+#: includes/class-dfls-assistant.php:1248
+#: includes/class-dfls-assistant.php:1668
+#: includes/class-dfls-assistant.php:1734
+#: includes/class-dfls-assistant.php:2539
+#: includes/class-dfls-assistant.php:3902
+#: includes/class-dfls-assistant.php:3924
+#: includes/class-dfls-assistant.php:3939
+#: includes/class-dfls-assistant.php:3946
+#: includes/class-dfls-assistant.php:3983
+#: includes/class-dfls-assistant.php:3990
+#: includes/class-dfls-assistant.php:4029
+#: includes/class-dfls-assistant.php:4048
+#: includes/class-dfls-assistant.php:4168
 msgid "Is my site safe?"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:154
-#: includes/class-dfls-assistant.php:1766
-#: includes/class-dfls-assistant.php:3264
-#: includes/class-dfls-assistant.php:3734
-#: includes/class-dfls-assistant.php:3778
-#: includes/class-dfls-assistant.php:3856
+#: includes/class-dfls-assistant.php:163
+#: includes/class-dfls-assistant.php:1824
+#: includes/class-dfls-assistant.php:3575
+#: includes/class-dfls-assistant.php:4048
+#: includes/class-dfls-assistant.php:4092
+#: includes/class-dfls-assistant.php:4170
 msgid "Who is locked out?"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1165
+#: includes/class-dfls-assistant.php:1213
 msgid "I did not quite catch that. I know about sign-ins, lockouts, attacks, your people and everything this plugin does. Try one of these:"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1191
-#: includes/class-dfls-assistant.php:1500
-#: includes/class-dfls-assistant.php:3860
+#. translators: %s: what you asked before.
+#: includes/class-dfls-assistant.php:1218
+#, php-format
+msgid "Got it: next time, “%s” means this."
+msgstr ""
+
+#: includes/class-dfls-assistant.php:1249
+#: includes/class-dfls-assistant.php:1558
+#: includes/class-dfls-assistant.php:4174
 msgid "How many attacks this month?"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1192
-#: includes/class-dfls-assistant.php:1500
-#: includes/class-dfls-assistant.php:1520
-#: includes/class-dfls-assistant.php:1592
-#: includes/class-dfls-assistant.php:1699
-#: includes/class-dfls-assistant.php:2669
-#: includes/class-dfls-assistant.php:2963
-#: includes/class-dfls-assistant.php:3588
-#: includes/class-dfls-assistant.php:3669
-#: includes/class-dfls-assistant.php:3683
-#: includes/class-dfls-assistant.php:3689
-#: includes/class-dfls-assistant.php:3778
-#: includes/class-dfls-assistant.php:3855
+#: includes/class-dfls-assistant.php:1250
+#: includes/class-dfls-assistant.php:1558
+#: includes/class-dfls-assistant.php:1578
+#: includes/class-dfls-assistant.php:1650
+#: includes/class-dfls-assistant.php:1757
+#: includes/class-dfls-assistant.php:2973
+#: includes/class-dfls-assistant.php:3274
+#: includes/class-dfls-assistant.php:3902
+#: includes/class-dfls-assistant.php:3983
+#: includes/class-dfls-assistant.php:3997
+#: includes/class-dfls-assistant.php:4003
+#: includes/class-dfls-assistant.php:4092
+#: includes/class-dfls-assistant.php:4169
 msgid "Who is attacking me?"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1193
-#: includes/class-dfls-assistant.php:1592
-#: includes/class-dfls-assistant.php:1668
-#: includes/class-dfls-assistant.php:2935
-#: includes/class-dfls-assistant.php:3861
+#: includes/class-dfls-assistant.php:1251
+#: includes/class-dfls-assistant.php:1650
+#: includes/class-dfls-assistant.php:1726
+#: includes/class-dfls-assistant.php:3246
+#: includes/class-dfls-assistant.php:4175
 msgid "When do they attack?"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1194
-#: includes/class-dfls-assistant.php:2901
-#: includes/class-dfls-assistant.php:3116
-#: includes/class-dfls-assistant.php:3610
-#: includes/class-dfls-assistant.php:3662
-#: includes/class-dfls-assistant.php:3859
+#: includes/class-dfls-assistant.php:1252
+#: includes/class-dfls-assistant.php:3212
+#: includes/class-dfls-assistant.php:3427
+#: includes/class-dfls-assistant.php:3924
+#: includes/class-dfls-assistant.php:3976
+#: includes/class-dfls-assistant.php:4173
 msgid "Who is signed in right now?"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1195
-#: includes/class-dfls-assistant.php:1520
-#: includes/class-dfls-assistant.php:2833
-#: includes/class-dfls-assistant.php:3865
+#: includes/class-dfls-assistant.php:1253
+#: includes/class-dfls-assistant.php:1578
+#: includes/class-dfls-assistant.php:2430
+#: includes/class-dfls-assistant.php:2762
+#: includes/class-dfls-assistant.php:3143
+#: includes/class-dfls-assistant.php:3144
+#: includes/class-dfls-assistant.php:4179
 msgid "What did you do by yourself?"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1268
-#: includes/class-dfls-assistant.php:3187
+#: includes/class-dfls-assistant.php:1326
+#: includes/class-dfls-assistant.php:3498
 msgid "See Login Security Pro"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1315
+#: includes/class-dfls-assistant.php:1373
 msgid "day"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1318
+#: includes/class-dfls-assistant.php:1376
 msgid "week"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1321
+#: includes/class-dfls-assistant.php:1379
 msgid "month"
 msgstr ""
 
 #. translators: %s: number of days.
-#: includes/class-dfls-assistant.php:1324
+#: includes/class-dfls-assistant.php:1382
 #, php-format
 msgid "%s days"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1333
+#: includes/class-dfls-assistant.php:1391
 #: includes/class-dfls-brain.php:2005
 msgid "In the last 24 hours"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1336
+#: includes/class-dfls-assistant.php:1394
 #: includes/class-dfls-brain.php:2005
 msgid "Since yesterday"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1339
+#: includes/class-dfls-assistant.php:1397
 msgid "This week"
 msgstr ""
 
 #. translators: %s: number of days.
-#: includes/class-dfls-assistant.php:1342
+#: includes/class-dfls-assistant.php:1400
 #: includes/class-dfls-brain.php:2007
 #, php-format
 msgid "In the last %s days"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1351
+#: includes/class-dfls-assistant.php:1409
 msgid "the day before"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1354
+#: includes/class-dfls-assistant.php:1412
 msgid "the week before"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1357
+#: includes/class-dfls-assistant.php:1415
 msgid "the month before"
 msgstr ""
 
 #. translators: %s: number of days.
-#: includes/class-dfls-assistant.php:1360
+#: includes/class-dfls-assistant.php:1418
 #, php-format
 msgid "the %s days before"
 msgstr ""
 
 #. translators: %s: number of days.
-#: includes/class-dfls-assistant.php:1384
+#: includes/class-dfls-assistant.php:1442
 #, php-format
 msgid "Break-in attempts per day, last %s days"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1395
-#: includes/class-dfls-assistant.php:1581
+#: includes/class-dfls-assistant.php:1453
+#: includes/class-dfls-assistant.php:1639
 #: includes/class-dfls-letter.php:58
 msgid "Break-in attempts"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1396
-#: includes/class-dfls-assistant.php:1582
+#: includes/class-dfls-assistant.php:1454
+#: includes/class-dfls-assistant.php:1640
 #: includes/class-dfls-letter.php:59
 msgid "Stopped on the first try"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1397
-#: includes/class-dfls-assistant.php:1583
+#: includes/class-dfls-assistant.php:1455
+#: includes/class-dfls-assistant.php:1641
 #: includes/class-dfls-letter.php:60
 msgid "Sign-ins by your people"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1398
+#: includes/class-dfls-assistant.php:1456
 #: includes/class-dfls-letter.php:61
 msgid "Real people locked out"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1404
+#: includes/class-dfls-assistant.php:1462
 msgid "Hi! I am the Brain. Ask me anything about who is trying to get into your site — plain English or Afrikaans, typos and all."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1410
-#: includes/class-dfls-assistant.php:2446
+#: includes/class-dfls-assistant.php:1468
+#: includes/class-dfls-assistant.php:2541
 msgid "What I noticed:"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1446
+#: includes/class-dfls-assistant.php:1504
 msgid "Ask me the way you would ask a person — I understand English and Afrikaans, forgive typos and remember what we were talking about. For example:"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1447
+#: includes/class-dfls-assistant.php:1505
 msgid "“Is my site safe?”, “How many attacks this month?”, “And last week?”"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1448
+#: includes/class-dfls-assistant.php:1506
 msgid "“Why can’t Sarah sign in?” then “Unlock her”"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1449
+#: includes/class-dfls-assistant.php:1507
 msgid "“When was the last attack?” then “Block it”"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1450
+#: includes/class-dfls-assistant.php:1508
 msgid "“Who is signed in right now?”, “Sarah lost her phone — sign her out everywhere”"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1451
+#: includes/class-dfls-assistant.php:1509
 msgid "“When do they attack?”, “Which usernames do bots try?”"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1452
+#: includes/class-dfls-assistant.php:1510
 msgid "“What is the Autopilot?”, “How do I unlock myself?”"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1453
+#: includes/class-dfls-assistant.php:1511
 msgid "“Make it stricter”, “Email me a report every Monday”, “What did you do by yourself?”"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1454
+#: includes/class-dfls-assistant.php:1512
 msgid "I answer from what this plugin knows about your site. Nothing changes until you press a button."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1472
+#: includes/class-dfls-assistant.php:1530
 msgid "Careful: lockouts are switched off by the DFLS_DISABLE_LOCKOUTS line in wp-config.php, so nobody is being locked out. Remove that line once you are back in."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1474
+#: includes/class-dfls-assistant.php:1532
 msgid "You are being attacked right now, and it is being handled: the shields are up, so strangers get half the usual tries and a longer time-out. Your own people are not affected."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1476
+#: includes/class-dfls-assistant.php:1534
 msgid "You are safe, but there is more knocking than usual, so I am keeping a closer eye on it."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1479
+#: includes/class-dfls-assistant.php:1537
 msgid "No need to worry: you are safe. Bots are knocking, as they do on every website, and they are being turned away."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1480
+#: includes/class-dfls-assistant.php:1538
 msgid "No need to worry: you are safe, and it is calm."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1482
+#: includes/class-dfls-assistant.php:1540
 msgid "Yes, you are safe. Bots are knocking, as they do on every website, and they are being turned away."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1484
+#: includes/class-dfls-assistant.php:1542
 msgid "Yes, you are safe. It is calm."
 msgstr ""
 
 #. translators: %s: number of addresses.
-#: includes/class-dfls-assistant.php:1490
-#: includes/class-dfls-assistant.php:3773
+#: includes/class-dfls-assistant.php:1548
+#: includes/class-dfls-assistant.php:4087
 #, php-format
 msgid "%s address is serving a time-out right now."
 msgid_plural "%s addresses are serving a time-out right now."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-dfls-assistant.php:1491
-#: includes/class-dfls-assistant.php:1697
+#: includes/class-dfls-assistant.php:1549
+#: includes/class-dfls-assistant.php:1755
 msgid "End every lockout and lift every Autopilot block?"
 msgstr ""
 
 #. translators: %s: number of networks.
-#: includes/class-dfls-assistant.php:1495
-#: includes/class-dfls-assistant.php:3764
+#: includes/class-dfls-assistant.php:1553
+#: includes/class-dfls-assistant.php:4078
 #, php-format
 msgid "The Autopilot is keeping %s attacking network away."
 msgid_plural "The Autopilot is keeping %s attacking networks away."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-dfls-assistant.php:1503
+#: includes/class-dfls-assistant.php:1561
 msgid "Wrong passwords, 24h"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1504
+#: includes/class-dfls-assistant.php:1562
 msgid "Lockouts, 24h"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1505
+#: includes/class-dfls-assistant.php:1563
 msgid "Sign-ins by your people, 24h"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1506
+#: includes/class-dfls-assistant.php:1564
 msgid "Locked out now"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1520
+#: includes/class-dfls-assistant.php:1578
 msgid "And the week before?"
 msgstr ""
 
 #. translators: 1: time span, 2: "12 break-in attempts", 3: number stopped on the first try.
-#: includes/class-dfls-assistant.php:1540
+#: includes/class-dfls-assistant.php:1598
 #, php-format
 msgid "%1$s: %2$s, and %3$s of them stopped on the very first try."
 msgstr ""
 
 #. translators: %s: number.
-#: includes/class-dfls-assistant.php:1543
-#: includes/class-dfls-assistant.php:1551
+#: includes/class-dfls-assistant.php:1601
+#: includes/class-dfls-assistant.php:1609
 #, php-format
 msgid "%s break-in attempt"
 msgid_plural "%s break-in attempts"
@@ -2296,51 +2308,51 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of break-in attempts with its noun, 2: the word week or month, 3: change in percent.
-#: includes/class-dfls-assistant.php:1554
+#: includes/class-dfls-assistant.php:1612
 #, php-format
 msgid "Compare: %1$s in the latest %2$s (%3$s)."
 msgstr ""
 
 #. translators: 1: number of break-in attempts with its noun, 2: the word week or month.
-#: includes/class-dfls-assistant.php:1556
+#: includes/class-dfls-assistant.php:1614
 #, php-format
 msgid "Compare: %1$s in the latest %2$s."
 msgstr ""
 
 #. translators: %s: "the week before".
-#: includes/class-dfls-assistant.php:1559
+#: includes/class-dfls-assistant.php:1617
 #, php-format
 msgid "There were none %s."
 msgstr ""
 
 #. translators: 1: "the week before", 2: percent.
-#: includes/class-dfls-assistant.php:1563
+#: includes/class-dfls-assistant.php:1621
 #, php-format
 msgid "That is more than %1$s (up %2$s). The Autopilot raises the shields by itself if it spikes."
 msgstr ""
 
 #. translators: 1: "the week before", 2: percent.
-#: includes/class-dfls-assistant.php:1566
+#: includes/class-dfls-assistant.php:1624
 #, php-format
 msgid "That is fewer than %1$s (down %2$s)."
 msgstr ""
 
 #. translators: %s: "the week before".
-#: includes/class-dfls-assistant.php:1569
+#: includes/class-dfls-assistant.php:1627
 #, php-format
 msgid "About the same as %s."
 msgstr ""
 
 #. translators: 1: number of sign-ins with its noun, 2: number of typos with its noun.
-#: includes/class-dfls-assistant.php:1574
+#: includes/class-dfls-assistant.php:1632
 #, php-format
 msgid "Your people signed in %1$s, and I forgave %2$s."
 msgstr ""
 
 #. translators: %s: number.
 #. translators: %s: how many times.
-#: includes/class-dfls-assistant.php:1576
-#: includes/class-dfls-assistant.php:2285
+#: includes/class-dfls-assistant.php:1634
+#: includes/class-dfls-assistant.php:2362
 #: includes/class-dfls-plugin.php:499
 #, php-format
 msgid "%s time"
@@ -2349,59 +2361,59 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number.
-#: includes/class-dfls-assistant.php:1578
+#: includes/class-dfls-assistant.php:1636
 #, php-format
 msgid "%s typo"
 msgid_plural "%s typos"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-dfls-assistant.php:1584
+#: includes/class-dfls-assistant.php:1642
 msgid "Typos forgiven"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1587
+#: includes/class-dfls-assistant.php:1645
 msgid "Stopped by the human check"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1592
+#: includes/class-dfls-assistant.php:1650
 msgid "And the month before?"
 msgstr ""
 
 #. translators: %s: time span.
-#: includes/class-dfls-assistant.php:1610
+#: includes/class-dfls-assistant.php:1668
 #, php-format
 msgid "Nobody. %s there have been no break-in attempts."
 msgstr ""
 
 #. translators: 1: time span, 2: addresses, 3: networks.
-#: includes/class-dfls-assistant.php:1634
+#: includes/class-dfls-assistant.php:1692
 #, php-format
 msgid "%1$s, %2$s addresses in %3$s networks attacked your sign-in page. The busiest:"
 msgstr ""
 
 #. translators: 1: time span, e.g. "This week"; 2: addresses, e.g. "1 address"; 3: networks, e.g. "2 networks".
-#: includes/class-dfls-assistant.php:1636
+#: includes/class-dfls-assistant.php:1694
 #, php-format
 msgid "%1$s, %2$s in %3$s attacked your sign-in page. The busiest:"
 msgstr ""
 
 #. translators: %s: time left.
-#: includes/class-dfls-assistant.php:1647
+#: includes/class-dfls-assistant.php:1705
 #, php-format
 msgid "the Autopilot is holding it back for %s"
 msgstr ""
 
 #. translators: 1: network, 2: number of attempts phrase, 3: number of addresses phrase.
 #. translators: 1: name, 2: wrong passwords phrase, 3: number of addresses phrase.
-#: includes/class-dfls-assistant.php:1651
-#: includes/class-dfls-assistant.php:2860
+#: includes/class-dfls-assistant.php:1709
+#: includes/class-dfls-assistant.php:3171
 #, php-format
 msgid "%1$s: %2$s %3$s"
 msgstr ""
 
 #. translators: %s: number.
-#: includes/class-dfls-assistant.php:1654
+#: includes/class-dfls-assistant.php:1712
 #, php-format
 msgid "%s attempt"
 msgid_plural "%s attempts"
@@ -2410,9 +2422,9 @@ msgstr[1] ""
 
 #. translators: %s: number.
 #. translators: %s: number of addresses.
-#: includes/class-dfls-assistant.php:1656
-#: includes/class-dfls-assistant.php:1836
-#: includes/class-dfls-assistant.php:2865
+#: includes/class-dfls-assistant.php:1714
+#: includes/class-dfls-assistant.php:1894
+#: includes/class-dfls-assistant.php:3176
 #: includes/class-dfls-brain.php:2022
 #, php-format
 msgid "from %s address"
@@ -2422,33 +2434,33 @@ msgstr[1] ""
 
 #. translators: %s: network.
 #. translators: %s: IP address.
-#: includes/class-dfls-assistant.php:1660
-#: includes/class-dfls-assistant.php:1762
-#: includes/class-dfls-assistant.php:2933
+#: includes/class-dfls-assistant.php:1718
+#: includes/class-dfls-assistant.php:1820
+#: includes/class-dfls-assistant.php:3244
 #, php-format
 msgid "Block %s for good"
 msgstr ""
 
 #. translators: %s: network.
-#: includes/class-dfls-assistant.php:1660
+#: includes/class-dfls-assistant.php:1718
 msgid "Add this whole network to the deny list?"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1663
+#: includes/class-dfls-assistant.php:1721
 msgid "None of these networks is one your own people use."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1668
-#: includes/class-dfls-assistant.php:3864
+#: includes/class-dfls-assistant.php:1726
+#: includes/class-dfls-assistant.php:4178
 msgid "Which usernames do bots try?"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1676
+#: includes/class-dfls-assistant.php:1734
 msgid "What happened this week?"
 msgstr ""
 
 #. translators: %s: number of addresses.
-#: includes/class-dfls-assistant.php:1680
+#: includes/class-dfls-assistant.php:1738
 #, php-format
 msgid "%s address is locked out:"
 msgid_plural "%s addresses are locked out:"
@@ -2456,179 +2468,180 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: IP address, 2: username, 3: time left.
-#: includes/class-dfls-assistant.php:1687
+#: includes/class-dfls-assistant.php:1745
 #, php-format
 msgid "%1$s (tried “%2$s”) — free again in %3$s"
 msgstr ""
 
 #. translators: %s: IP address.
 #. translators: %s: name.
-#: includes/class-dfls-assistant.php:1694
-#: includes/class-dfls-assistant.php:1827
-#: includes/class-dfls-assistant.php:2644
+#: includes/class-dfls-assistant.php:1752
+#: includes/class-dfls-assistant.php:1885
+#: includes/class-dfls-assistant.php:2948
 #, php-format
 msgid "Let %s back in"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1724
+#: includes/class-dfls-assistant.php:1782
 msgid "That is the address you are using right now."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1727
+#: includes/class-dfls-assistant.php:1785
 msgid "It is on your allow list, so it can never be locked out."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1729
+#: includes/class-dfls-assistant.php:1787
 msgid "It is on your deny list, so it is turned away every time."
 msgstr ""
 
 #. translators: %s: time left.
-#: includes/class-dfls-assistant.php:1733
+#: includes/class-dfls-assistant.php:1791
 #, php-format
 msgid "It is locked out for another %s."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1734
+#: includes/class-dfls-assistant.php:1792
 msgid "Let it back in"
 msgstr ""
 
 #. translators: %s: network.
-#: includes/class-dfls-assistant.php:1739
+#: includes/class-dfls-assistant.php:1797
 #, php-format
 msgid "Its network %s is being held back by the Autopilot."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1740
+#: includes/class-dfls-assistant.php:1798
 msgid "Lift the network block"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1744
+#: includes/class-dfls-assistant.php:1802
 msgid "Your own people sign in from this network."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1746
+#: includes/class-dfls-assistant.php:1804
 msgid "It belongs to the same provider some of your people use."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1749
+#: includes/class-dfls-assistant.php:1807
 msgid "DadsFam AntiSpam caught it sending spam to your forms in the last two weeks."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1752
+#: includes/class-dfls-assistant.php:1810
 msgid "It has not tried to sign in here."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1754
+#: includes/class-dfls-assistant.php:1812
 msgid "What it did lately:"
 msgstr ""
 
 #. translators: %s: IP address.
-#: includes/class-dfls-assistant.php:1762
-#: includes/class-dfls-assistant.php:2933
+#: includes/class-dfls-assistant.php:1820
+#: includes/class-dfls-assistant.php:3244
 msgid "Add this address to the deny list?"
 msgstr ""
 
 #. translators: %s: IP address.
-#: includes/class-dfls-assistant.php:1764
+#: includes/class-dfls-assistant.php:1822
 #, php-format
 msgid "Never lock %s out"
 msgstr ""
 
 #. translators: %s: IP address.
-#: includes/class-dfls-assistant.php:1764
+#: includes/class-dfls-assistant.php:1822
 msgid "Add this address to the allow list? It will never be locked out."
 msgstr ""
 
 #. translators: 1: name, 2: sign-ins, 3: browsers, 4: time ago.
-#: includes/class-dfls-assistant.php:1783
+#: includes/class-dfls-assistant.php:1841
 #, php-format
 msgid "%1$s has signed in %2$s times from %3$s recognised browsers, last %4$s."
 msgstr ""
 
 #. translators: 1: name; 2: how many times, e.g. "1 time"; 3: browsers, e.g. "1 recognised browser"; 4: time ago.
-#: includes/class-dfls-assistant.php:1785
+#: includes/class-dfls-assistant.php:1843
 #, php-format
 msgid "%1$s has signed in %2$s from %3$s, last %4$s."
 msgstr ""
 
 #. translators: %s: name.
-#: includes/class-dfls-assistant.php:1791
+#: includes/class-dfls-assistant.php:1849
 #, php-format
 msgid "I have not seen %s sign in yet, so I do not know their browsers."
 msgstr ""
 
 #. translators: 1: name, 2: addresses and browsers, 3: time left.
-#: includes/class-dfls-assistant.php:1820
+#: includes/class-dfls-assistant.php:1878
 #, php-format
 msgid "%1$s is locked out at %2$s after too many wrong passwords — free again in %3$s, or let them in now."
 msgstr ""
 
 #. translators: 1: wrong passwords phrase, 2: number of addresses phrase.
-#: includes/class-dfls-assistant.php:1832
+#: includes/class-dfls-assistant.php:1890
 #, php-format
 msgid "In the last 24 hours this account had %1$s %2$s."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1839
+#: includes/class-dfls-assistant.php:1897
 msgid "Most came from strangers, so someone is guessing this password. Make sure it is a strong one; with Pro you can also switch on two-factor codes."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1842
+#: includes/class-dfls-assistant.php:1900
 msgid "None of the addresses they use is locked out."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:1845
+#: includes/class-dfls-assistant.php:1903
 msgid "Nobody has typed a wrong password for this account in the last 24 hours."
 msgstr ""
 
 #. translators: %s: name.
-#: includes/class-dfls-assistant.php:1849
-#: includes/class-dfls-assistant.php:3134
+#: includes/class-dfls-assistant.php:1907
+#: includes/class-dfls-assistant.php:3445
 #, php-format
 msgid "Forget %s’s browsers"
 msgstr ""
 
 #. translators: %s: name.
-#: includes/class-dfls-assistant.php:1849
+#: includes/class-dfls-assistant.php:1907
 msgid "Forget every browser this person has signed in with? Use this if a phone or laptop was lost."
 msgstr ""
 
 #. translators: %s: name.
-#: includes/class-dfls-assistant.php:1869
+#: includes/class-dfls-assistant.php:1927
 #, php-format
 msgid "Is %s signed in right now?"
 msgstr ""
 
 #. translators: %s: name.
-#: includes/class-dfls-assistant.php:1869
-#: includes/class-dfls-assistant.php:2374
-#: includes/class-dfls-assistant.php:2833
-#: includes/class-dfls-assistant.php:3030
-#: includes/class-dfls-assistant.php:3863
+#: includes/class-dfls-assistant.php:1927
+#: includes/class-dfls-assistant.php:2469
+#: includes/class-dfls-assistant.php:3143
+#: includes/class-dfls-assistant.php:3144
+#: includes/class-dfls-assistant.php:3341
+#: includes/class-dfls-assistant.php:4177
 msgid "Which accounts are being targeted?"
 msgstr ""
 
 #. translators: %s: name.
-#: includes/class-dfls-assistant.php:1940
+#: includes/class-dfls-assistant.php:1998
 #, php-format
 msgid "Email %s a link to choose a new password"
 msgstr ""
 
 #. translators: 1: name, 2: email address.
-#: includes/class-dfls-assistant.php:1944
+#: includes/class-dfls-assistant.php:2002
 #, php-format
 msgid "Send %1$s an email (to %2$s) with a link to choose a new password?"
 msgstr ""
 
 #. translators: 1: name, 2: e.g. "3 wrong tries", 3: browser, 4: time ago.
-#: includes/class-dfls-assistant.php:1959
+#: includes/class-dfls-assistant.php:2017
 #, php-format
 msgid "In short: %1$s’s password is not working: %2$s from their own %3$s, the first %4$s, and no successful sign-in since. A link to choose a new password will sort it."
 msgstr ""
 
 #. translators: %s: number.
-#: includes/class-dfls-assistant.php:1962
-#: includes/class-dfls-assistant.php:1975
+#: includes/class-dfls-assistant.php:2020
+#: includes/class-dfls-assistant.php:2033
 #, php-format
 msgid "%s wrong try"
 msgid_plural "%s wrong tries"
@@ -2636,136 +2649,40 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: name, 2: e.g. "3 wrong tries", 3: browser, 4: time ago.
-#: includes/class-dfls-assistant.php:1972
+#: includes/class-dfls-assistant.php:2030
 #, php-format
 msgid "In short: %1$s has not got in yet: %2$s on their account from a %3$s, the first %4$s. If that was them, a link to choose a new password will sort it."
 msgstr ""
 
 #. translators: 1: name, 2: time ago.
-#: includes/class-dfls-assistant.php:1983
+#: includes/class-dfls-assistant.php:2045
 #, php-format
 msgid "In short: %1$s is fine. They signed in %2$s; the wrong passwords since came from strangers guessing, not from them."
 msgstr ""
 
 #. translators: 1: name, 2: time ago, 3: browser.
-#: includes/class-dfls-assistant.php:1985
+#: includes/class-dfls-assistant.php:2047
 #, php-format
 msgid "In short: %1$s is fine. They signed in %2$s from their %3$s, and nothing has gone wrong since."
 msgstr ""
 
 #. translators: 1: name, 2: time ago.
-#: includes/class-dfls-assistant.php:1989
+#: includes/class-dfls-assistant.php:2051
 #, php-format
 msgid "In short: %1$s knows their password (they got it right %2$s) but has not finished signing in yet."
 msgstr ""
 
-#. translators: %s: name.
-#: includes/class-dfls-assistant.php:1992
-#, php-format
-msgid "In short: %s has not tried to sign in this week, so nothing is wrong on this side."
-msgstr ""
-
-#. translators: 1: name, 2: time ago, 3: email address.
-#: includes/class-dfls-assistant.php:1997
-#, php-format
-msgid "In short: %1$s’s account was made %2$s and they have not signed in yet. If they say it does not work, check they use this email: %3$s, or send them a link to choose a password."
-msgstr ""
-
-#. translators: 1: number of people, 2: the word.
-#: includes/class-dfls-assistant.php:2075
-#, php-format
-msgid "I found %1$s people who could be “%2$s”. Which one do you mean?"
-msgstr ""
-
-#. translators: %s: e.g. "2 days".
-#: includes/class-dfls-assistant.php:2096
-#, php-format
-msgid "Nobody seems stuck: everyone who tried to sign in over the last %s got in, apart from bots guessing."
-msgstr ""
-
-#. translators: %s: e.g. "2 days".
-#: includes/class-dfls-assistant.php:2096
-#, php-format
-msgid "%s day"
-msgid_plural "%s days"
-msgstr[0] ""
-msgstr[1] ""
-
-#: includes/class-dfls-assistant.php:2099
-#: includes/class-dfls-assistant.php:3101
-#: includes/class-dfls-assistant.php:3858
-msgid "Who signed in today?"
-msgstr ""
-
-#: includes/class-dfls-assistant.php:2102
-msgid "These people may need a hand signing in:"
-msgstr ""
-
-#: includes/class-dfls-assistant.php:2202
-msgid "locked out after too many wrong passwords"
-msgstr ""
-
-#. translators: 1: e.g. "3 wrong passwords", 2: time ago.
-#: includes/class-dfls-assistant.php:2206
-#, php-format
-msgid "%1$s, the last %2$s, and not in since"
-msgstr ""
-
-#: includes/class-dfls-assistant.php:2258
-msgid "sent them a link to choose a new password"
-msgstr ""
-
-#: includes/class-dfls-assistant.php:2259
-msgid "let them back in"
-msgstr ""
-
-#: includes/class-dfls-assistant.php:2260
-msgid "cleared their waiting sign-in"
-msgstr ""
-
-#: includes/class-dfls-assistant.php:2262
-msgid "helped them"
-msgstr ""
-
-#. translators: 1: what you did, 2: time ago, 3: name, 4: time span.
-#: includes/class-dfls-assistant.php:2273
-#, php-format
-msgid "Sorted: you %1$s %2$s, and %3$s signed in %4$s later."
-msgstr ""
-
-#. translators: 1: name, 2: time span, 3: what you did.
-#: includes/class-dfls-assistant.php:2275
-#, php-format
-msgid "%1$s signed in %2$s after you %3$s"
-msgstr ""
-
-#. translators: 1: what you did, 2: time ago, 3: name, 4: e.g. "2 times".
-#: includes/class-dfls-assistant.php:2285
-#, php-format
-msgid "You %1$s %2$s; since then %3$s tried %4$s without getting in."
-msgstr ""
-
-#. translators: 1: what you did, 2: time ago, 3: name.
-#: includes/class-dfls-assistant.php:2287
-#, php-format
-msgid "You %1$s %2$s; %3$s has not tried since."
-msgstr ""
-
-#. translators: 1: what you did, 2: time ago.
-#: includes/class-dfls-assistant.php:2289
-#, php-format
-msgid "you %1$s %2$s"
-msgstr ""
-
 #. translators: 1: name, 2: e.g. "16 tries", 3: e.g. "8 addresses".
-#: includes/class-dfls-assistant.php:2367
+#: includes/class-dfls-assistant.php:2056
 #, php-format
-msgid "Someone is working slowly through %1$s’s password: %2$s this week from %3$s."
+msgid "In short: strangers are guessing %1$s’s password: %2$s from %3$s, and none of them got in. Nothing is wrong with %1$s’s own sign-in."
 msgstr ""
 
 #. translators: %s: number.
 #. translators: %s: number of addresses.
-#: includes/class-dfls-assistant.php:2372
+#: includes/class-dfls-assistant.php:2061
+#: includes/class-dfls-assistant.php:2467
+#: includes/class-dfls-autopilot.php:635
 #: includes/class-dfls-plugin.php:493
 #, php-format
 msgid "%s address"
@@ -2773,61 +2690,186 @@ msgid_plural "%s addresses"
 msgstr[0] ""
 msgstr[1] ""
 
+#. translators: %s: name.
+#: includes/class-dfls-assistant.php:2069
+#, php-format
+msgid "In short: %s has not tried to sign in this week, so nothing is wrong on this side."
+msgstr ""
+
+#. translators: 1: name, 2: time ago, 3: email address.
+#: includes/class-dfls-assistant.php:2074
+#, php-format
+msgid "In short: %1$s’s account was made %2$s and they have not signed in yet. If they say it does not work, check they use this email: %3$s, or send them a link to choose a password."
+msgstr ""
+
+#. translators: 1: number of people, 2: the word.
+#: includes/class-dfls-assistant.php:2152
+#, php-format
+msgid "I found %1$s people who could be “%2$s”. Which one do you mean?"
+msgstr ""
+
+#. translators: %s: e.g. "2 days".
+#: includes/class-dfls-assistant.php:2173
+#, php-format
+msgid "Nobody seems stuck: everyone who tried to sign in over the last %s got in, apart from bots guessing."
+msgstr ""
+
+#. translators: %s: e.g. "2 days".
+#: includes/class-dfls-assistant.php:2173
+#, php-format
+msgid "%s day"
+msgid_plural "%s days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-dfls-assistant.php:2176
+#: includes/class-dfls-assistant.php:3412
+#: includes/class-dfls-assistant.php:4172
+msgid "Who signed in today?"
+msgstr ""
+
+#: includes/class-dfls-assistant.php:2179
+msgid "These people may need a hand signing in:"
+msgstr ""
+
+#: includes/class-dfls-assistant.php:2279
+msgid "locked out after too many wrong passwords"
+msgstr ""
+
+#. translators: 1: e.g. "3 wrong passwords", 2: time ago.
+#: includes/class-dfls-assistant.php:2283
+#, php-format
+msgid "%1$s, the last %2$s, and not in since"
+msgstr ""
+
+#: includes/class-dfls-assistant.php:2335
+msgid "sent them a link to choose a new password"
+msgstr ""
+
+#: includes/class-dfls-assistant.php:2336
+msgid "let them back in"
+msgstr ""
+
+#: includes/class-dfls-assistant.php:2337
+msgid "cleared their waiting sign-in"
+msgstr ""
+
+#: includes/class-dfls-assistant.php:2339
+msgid "helped them"
+msgstr ""
+
+#. translators: 1: what you did, 2: time ago, 3: name, 4: time span.
+#: includes/class-dfls-assistant.php:2350
+#, php-format
+msgid "Sorted: you %1$s %2$s, and %3$s signed in %4$s later."
+msgstr ""
+
+#. translators: 1: name, 2: time span, 3: what you did.
+#: includes/class-dfls-assistant.php:2352
+#, php-format
+msgid "%1$s signed in %2$s after you %3$s"
+msgstr ""
+
+#. translators: 1: what you did, 2: time ago, 3: name, 4: e.g. "2 times".
+#: includes/class-dfls-assistant.php:2362
+#, php-format
+msgid "You %1$s %2$s; since then %3$s tried %4$s without getting in."
+msgstr ""
+
+#. translators: 1: what you did, 2: time ago, 3: name.
+#: includes/class-dfls-assistant.php:2364
+#, php-format
+msgid "You %1$s %2$s; %3$s has not tried since."
+msgstr ""
+
+#. translators: 1: what you did, 2: time ago.
+#: includes/class-dfls-assistant.php:2366
+#, php-format
+msgid "you %1$s %2$s"
+msgstr ""
+
+#. translators: 1: what it did and why, 2: time ago.
+#: includes/class-dfls-assistant.php:2421
+#, php-format
+msgid "%1$s (%2$s ago)"
+msgstr ""
+
+#. translators: %s: network.
+#: includes/class-dfls-assistant.php:2424
+#, php-format
+msgid "Undo: unblock %s"
+msgstr ""
+
+#. translators: %s: network.
+#: includes/class-dfls-assistant.php:2428
+#, php-format
+msgid "Lift the block on %s? It will not be blocked again for a week."
+msgstr ""
+
+#. translators: 1: name, 2: e.g. "16 tries", 3: e.g. "8 addresses".
+#: includes/class-dfls-assistant.php:2462
+#, php-format
+msgid "Someone is working slowly through %1$s’s password: %2$s this week from %3$s."
+msgstr ""
+
 #. translators: 1: number, 2: network, e.g. 146.70.255.x.
-#: includes/class-dfls-assistant.php:2379
+#: includes/class-dfls-assistant.php:2474
 #, php-format
 msgid "%1$s of them came from one network, %2$s."
 msgstr ""
 
 #. translators: %s: network, e.g. 146.70.255.0/24.
-#: includes/class-dfls-assistant.php:2382
+#. translators: %s: network.
+#: includes/class-dfls-assistant.php:2477
+#: includes/class-dfls-assistant.php:2812
 #, php-format
 msgid "Block %s"
 msgstr ""
 
 #. translators: %s: network.
-#: includes/class-dfls-assistant.php:2386
+#: includes/class-dfls-assistant.php:2481
+#: includes/class-dfls-assistant.php:2816
 #, php-format
 msgid "Block every address in %s from your sign-in page?"
 msgstr ""
 
 #. translators: %s: number of people.
-#: includes/class-dfls-assistant.php:2403
+#: includes/class-dfls-assistant.php:2498
 #, php-format
 msgid "%s people who joined this week have not managed to sign in yet. The welcome email or the password step may be confusing them."
 msgstr ""
 
 #. translators: %s: number of people.
-#: includes/class-dfls-assistant.php:2409
+#: includes/class-dfls-assistant.php:2504
 #, php-format
 msgid "%s person may need a hand signing in."
 msgid_plural "%s people may need a hand signing in."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-dfls-assistant.php:2424
+#: includes/class-dfls-assistant.php:2519
 msgid "A phone call may help."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2444
+#: includes/class-dfls-assistant.php:2539
 msgid "Nothing needs you right now: no real account is under slow attack, nobody is stuck signing in, and every bit of help you gave worked."
 msgstr ""
 
 #. translators: %s: name.
-#: includes/class-dfls-assistant.php:2495
+#: includes/class-dfls-assistant.php:2590
 #, php-format
 msgid "Here is what I looked at for %s over the last 7 days:"
 msgstr ""
 
 #. translators: 1: e.g. "3 sign-ins", 2: time ago, 3: browser.
-#: includes/class-dfls-assistant.php:2500
+#: includes/class-dfls-assistant.php:2595
 #, php-format
 msgid "Sign-ins: %1$s, the last %2$s from their %3$s."
 msgstr ""
 
 #. translators: %s: number.
 #. translators: %s: number of sign-ins.
-#: includes/class-dfls-assistant.php:2502
+#: includes/class-dfls-assistant.php:2597
 #: includes/class-dfls-plugin.php:505
 #, php-format
 msgid "%s sign-in"
@@ -2835,473 +2877,536 @@ msgid_plural "%s sign-ins"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-dfls-assistant.php:2507
+#: includes/class-dfls-assistant.php:2602
 msgid "Sign-ins: none this week."
 msgstr ""
 
 #. translators: 1: e.g. "2 wrong passwords", 2: e.g. "5 wrong passwords".
-#: includes/class-dfls-assistant.php:2512
+#: includes/class-dfls-assistant.php:2607
 #, php-format
 msgid "Wrong passwords: %1$s from addresses they use (it looked like a person typing), %2$s from strangers (new addresses that scored like bots)."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2518
+#: includes/class-dfls-assistant.php:2613
 msgid "Wrong passwords: none."
 msgstr ""
 
 #. translators: %s: addresses.
-#: includes/class-dfls-assistant.php:2526
+#: includes/class-dfls-assistant.php:2621
 #, php-format
 msgid "Locked out: yes, at %s."
 msgstr ""
 
 #. translators: %s: addresses.
-#: includes/class-dfls-assistant.php:2526
+#: includes/class-dfls-assistant.php:2621
 msgid "Locked out: no."
 msgstr ""
 
 #. translators: %s: time ago.
-#: includes/class-dfls-assistant.php:2536
+#: includes/class-dfls-assistant.php:2631
 #, php-format
 msgid "Account made %s."
 msgstr ""
 
 #. translators: %s: the conclusion.
-#: includes/class-dfls-assistant.php:2539
+#: includes/class-dfls-assistant.php:2634
 #, php-format
 msgid "That is how I got to: %s"
 msgstr ""
 
+#. translators: %s: number.
+#: includes/class-dfls-assistant.php:2746
+#, php-format
+msgid "You taught me %s way of asking:"
+msgid_plural "You taught me %s ways of asking:"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: what you asked, 2: the answer it now gives.
+#: includes/class-dfls-assistant.php:2749
+#, php-format
+msgid "“%1$s” now gets “%2$s”"
+msgstr ""
+
+#: includes/class-dfls-assistant.php:2752
+msgid "You have not had to teach me any new ways of asking yet. When I do not understand you and you rephrase it, or pick one of my guesses, I remember it for next time."
+msgstr ""
+
+#. translators: %s: number.
+#: includes/class-dfls-assistant.php:2757
+#, php-format
+msgid "By myself I have learned %s username that only bots use here."
+msgid_plural "By myself I have learned %s usernames that only bots use here."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number out of 100.
+#: includes/class-dfls-assistant.php:2760
+#, php-format
+msgid "I call a sign-in a bot from %s out of 100, and I move that line myself when I get one wrong."
+msgstr ""
+
+#: includes/class-dfls-assistant.php:2761
+msgid "Forget what you taught me"
+msgstr ""
+
+#: includes/class-dfls-assistant.php:2761
+msgid "Forget the ways you taught me to ask things?"
+msgstr ""
+
+#: includes/class-dfls-assistant.php:2762
+#: includes/class-dfls-assistant.php:3952
+#: includes/class-dfls-assistant.php:4180
+msgid "How smart are you?"
+msgstr ""
+
+#: includes/class-dfls-assistant.php:2828
+msgid "browser"
+msgstr ""
+
 #. translators: %s: IP address.
-#: includes/class-dfls-assistant.php:2601
+#: includes/class-dfls-assistant.php:2905
 #, php-format
 msgid "%s is not locked out, so it can already try again."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2611
+#: includes/class-dfls-assistant.php:2915
 msgid "I can end every lockout and lift every Autopilot block at once. Real attackers will simply be locked out again if they keep going."
 msgstr ""
 
 #. translators: %s: name.
-#: includes/class-dfls-assistant.php:2638
+#: includes/class-dfls-assistant.php:2942
 #, php-format
 msgid "%s is not locked out anywhere, so they can sign in right now. If it still does not work, it is the password: the “Lost your password?” link on the sign-in page sends a new one."
 msgstr ""
 
 #. translators: 1: name, 2: addresses and browsers.
-#: includes/class-dfls-assistant.php:2642
+#: includes/class-dfls-assistant.php:2946
 #, php-format
 msgid "Ready: this lets %1$s back in at %2$s straight away. Bots that were guessing the password stay locked out."
 msgstr ""
 
 #. translators: %s: network.
-#: includes/class-dfls-assistant.php:2656
+#: includes/class-dfls-assistant.php:2960
 #, php-format
 msgid "Block the whole network %s? Nobody from it will be able to try your sign-in page. I will refuse if your own address or anything on your allow list is inside it."
 msgstr ""
 
 #. translators: %s: network.
-#: includes/class-dfls-assistant.php:2656
+#: includes/class-dfls-assistant.php:2960
 msgid "Block it for good"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2661
+#: includes/class-dfls-assistant.php:2965
 msgid "That is the address you are using right now, so I will not block it — you would lock yourself out."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2664
+#: includes/class-dfls-assistant.php:2968
 msgid "That address is on your allow list. Take it off the allow list first if you really want to block it."
 msgstr ""
 
 #. translators: %s: IP address.
-#: includes/class-dfls-assistant.php:2667
+#: includes/class-dfls-assistant.php:2971
 #, php-format
 msgid "Block %s for good? It will be turned away every time, before a password is even checked."
 msgstr ""
 
 #. translators: %s: IP address.
-#: includes/class-dfls-assistant.php:2667
+#: includes/class-dfls-assistant.php:2971
 msgid "Block it"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2669
+#: includes/class-dfls-assistant.php:2973
 msgid "Tell me which address or network to block, for example “block 45.155.205.233” or “block 45.155.205.0/24”."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2678
+#: includes/class-dfls-assistant.php:2982
 msgid "Tell me which address to trust, for example “never lock 203.0.113.7 out” — or say “never lock me out” for the address you are using now."
 msgstr ""
 
 #. translators: %s: IP address.
-#: includes/class-dfls-assistant.php:2682
+#: includes/class-dfls-assistant.php:2986
 #, php-format
 msgid "%s is already on your allow list, so it can never be locked out."
 msgstr ""
 
 #. translators: %s: IP address.
-#: includes/class-dfls-assistant.php:2685
+#: includes/class-dfls-assistant.php:2989
 #, php-format
 msgid "Put %s on your allow list? It will never be locked out, whatever happens."
 msgstr ""
 
 #. translators: %s: IP address.
-#: includes/class-dfls-assistant.php:2685
+#: includes/class-dfls-assistant.php:2989
 msgid "Never lock it out"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2694
+#: includes/class-dfls-assistant.php:2998
 msgid "Recognised browsers are still never locked out, so your people are safe either way."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2694
+#: includes/class-dfls-assistant.php:2998
 msgid "Switch to Strict"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2697
+#: includes/class-dfls-assistant.php:3001
 msgid "Good for sites where people often forget passwords."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2697
+#: includes/class-dfls-assistant.php:3001
 msgid "Switch to Relaxed"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2700
+#: includes/class-dfls-assistant.php:3004
 msgid "It is what most sites need."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2700
+#: includes/class-dfls-assistant.php:3004
 msgid "Switch to Balanced"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2703
+#: includes/class-dfls-assistant.php:3007
 msgid "the Autopilot"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2704
+#: includes/class-dfls-assistant.php:3008
 msgid "locking obvious bots out on the first try"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2705
+#: includes/class-dfls-assistant.php:3009
 msgid "unlock links by email"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2706
+#: includes/class-dfls-assistant.php:3010
 msgid "self-repair"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2707
+#: includes/class-dfls-assistant.php:3011
 msgid "recognised browsers"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2708
+#: includes/class-dfls-assistant.php:3012
 msgid "blocking XML-RPC"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2709
+#: includes/class-dfls-assistant.php:3013
 msgid "the weekly email"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2710
+#: includes/class-dfls-assistant.php:3014
 msgid "lockout emails"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2711
+#: includes/class-dfls-assistant.php:3015
 msgid "the Brain"
 msgstr ""
 
 #. translators: %s: feature.
-#: includes/class-dfls-assistant.php:2723
+#: includes/class-dfls-assistant.php:3027
 #, php-format
 msgid "Nothing to do: %s is already on."
 msgstr ""
 
 #. translators: %s: feature.
-#: includes/class-dfls-assistant.php:2725
+#: includes/class-dfls-assistant.php:3029
 #, php-format
 msgid "Nothing to do: %s is already off."
 msgstr ""
 
 #. translators: %s: feature.
-#: includes/class-dfls-assistant.php:2731
+#: includes/class-dfls-assistant.php:3035
 #, php-format
 msgid "Switch %s on?"
 msgstr ""
 
 #. translators: %s: feature.
-#: includes/class-dfls-assistant.php:2733
+#: includes/class-dfls-assistant.php:3037
 #, php-format
 msgid "Switch %s off? I recommend keeping it on — it only ever protects real people."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2734
-#: includes/class-dfls-assistant.php:2749
+#: includes/class-dfls-assistant.php:3038
+#: includes/class-dfls-assistant.php:3053
 msgid "Switch it on"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2734
-#: includes/class-dfls-assistant.php:3300
+#: includes/class-dfls-assistant.php:3038
+#: includes/class-dfls-assistant.php:3611
 msgid "Switch it off"
 msgstr ""
 
 #. translators: %s: feature.
-#: includes/class-dfls-assistant.php:2744
+#: includes/class-dfls-assistant.php:3048
 #, php-format
 msgid "Yes. Switched on: %s."
 msgstr ""
 
 #. translators: %s: feature.
-#: includes/class-dfls-assistant.php:2748
+#: includes/class-dfls-assistant.php:3052
 #, php-format
 msgid "No. Switched off: %s."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2755
+#: includes/class-dfls-assistant.php:3059
 #: includes/class-dfls-plugin.php:364
 msgid "Relaxed"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2756
+#: includes/class-dfls-assistant.php:3060
 #: includes/class-dfls-plugin.php:375
 msgid "Balanced"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2757
+#: includes/class-dfls-assistant.php:3061
 #: includes/class-dfls-plugin.php:386
 msgid "Strict"
 msgstr ""
 
 #. translators: %s: protection level.
-#: includes/class-dfls-assistant.php:2762
+#: includes/class-dfls-assistant.php:3066
 #, php-format
 msgid "Your protection level is %s. Say “make it stricter”, “switch to relaxed”, or “turn off the Autopilot” and I will set it up."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2763
-#: includes/class-dfls-assistant.php:3252
-#: includes/class-dfls-assistant.php:3266
-#: includes/class-dfls-assistant.php:3777
+#: includes/class-dfls-assistant.php:3067
+#: includes/class-dfls-assistant.php:3563
+#: includes/class-dfls-assistant.php:3577
+#: includes/class-dfls-assistant.php:4091
 msgid "Open the settings"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2764
+#: includes/class-dfls-assistant.php:3068
 msgid "Make it stricter"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2764
-#: includes/class-dfls-assistant.php:3199
+#: includes/class-dfls-assistant.php:3068
+#: includes/class-dfls-assistant.php:3510
 msgid "What is the Autopilot?"
 msgstr ""
 
 #. translators: 1: level, 2: tries, 3: minutes, 4: minutes, 5: time-outs, 6: long time-out.
-#: includes/class-dfls-assistant.php:2780
+#: includes/class-dfls-assistant.php:3084
 #, php-format
 msgid "%1$s: %2$s wrong passwords within %3$s minutes gives a %4$s-minute time-out; after %5$s time-outs it lasts %6$s."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2793
+#: includes/class-dfls-assistant.php:3097
 msgid "I can check everything again now and fix what is safe to fix by myself."
 msgstr ""
 
 #. translators: 1: sign-ins, 2: attacks, 3: people, 4: browsers.
-#: includes/class-dfls-assistant.php:2802
+#: includes/class-dfls-assistant.php:3106
 #, php-format
 msgid "I have learned from %1$s real sign-ins and %2$s attacks on this site, and I recognise %3$s people and %4$s of their browsers."
 msgstr ""
 
 #. translators: 1: sign-ins, 2: attacks, 3: people (always one), 4: browsers.
-#: includes/class-dfls-assistant.php:2804
+#: includes/class-dfls-assistant.php:3108
 #, php-format
 msgid "I have learned from %1$s real sign-ins and %2$s attacks on this site, and I recognise %3$s person and %4$s of their browsers."
 msgstr ""
 
 #. translators: 1: real sign-ins, e.g. "1 real sign-in"; 2: attacks, e.g. "1 attack"; 3: people, e.g. "1 person"; 4: browsers.
-#: includes/class-dfls-assistant.php:2808
+#: includes/class-dfls-assistant.php:3112
 #, php-format
 msgid "I have learned from %1$s and %2$s on this site, and I recognise %3$s and %4$s of their browsers."
 msgstr ""
 
 #. translators: %s: usernames.
-#: includes/class-dfls-assistant.php:2818
+#: includes/class-dfls-assistant.php:3122
 #, php-format
 msgid "Usernames I worked out that only bots use: %s."
 msgstr ""
 
+#. translators: %s: number.
+#: includes/class-dfls-assistant.php:3127
+#, php-format
+msgid "You taught me %s new way of asking, and I remember it."
+msgid_plural "You taught me %s new ways of asking, and I remember them."
+msgstr[0] ""
+msgstr[1] ""
+
 #. translators: %s: signals.
-#: includes/class-dfls-assistant.php:2828
+#: includes/class-dfls-assistant.php:3137
 #, php-format
 msgid "The strongest signs of a bot on this site: %s."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2836
+#: includes/class-dfls-assistant.php:3143
+#: includes/class-dfls-assistant.php:4189
+msgid "What have you learned?"
+msgstr ""
+
+#: includes/class-dfls-assistant.php:3147
 msgid "Attempts judged"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2837
+#: includes/class-dfls-assistant.php:3148
 msgid "Real people doubted"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2838
+#: includes/class-dfls-assistant.php:3149
 msgid "People it knows"
 msgstr ""
 
 #. translators: %s: percent.
-#: includes/class-dfls-assistant.php:2840
+#: includes/class-dfls-assistant.php:3151
 msgid "Certainty before it acts"
 msgstr ""
 
 #. translators: %s: percent.
-#: includes/class-dfls-assistant.php:2840
+#: includes/class-dfls-assistant.php:3151
 #, php-format
 msgid "%s%%"
 msgstr ""
 
 #. translators: %s: time span.
-#: includes/class-dfls-assistant.php:2853
+#: includes/class-dfls-assistant.php:3164
 #, php-format
 msgid "%s none of your real accounts had its password guessed. Bots only tried usernames that do not exist here."
 msgstr ""
 
 #. translators: %s: time span.
-#: includes/class-dfls-assistant.php:2856
+#: includes/class-dfls-assistant.php:3167
 #, php-format
 msgid "%s these real accounts had their passwords guessed:"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2868
+#: includes/class-dfls-assistant.php:3179
 msgid "Recognised browsers keep these people getting in. Give these accounts strong passwords; with Pro, switch on two-factor codes or the smart sign-in check for them."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2870
-#: includes/class-dfls-assistant.php:3227
+#: includes/class-dfls-assistant.php:3181
+#: includes/class-dfls-assistant.php:3538
 msgid "Set up two-factor"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2881
+#: includes/class-dfls-assistant.php:3192
 msgid "Nobody has signed in during that time."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2884
+#: includes/class-dfls-assistant.php:3195
 msgid "Who signed in:"
 msgstr ""
 
 #. translators: 1: name, 2: time ago, 3: browser, 4: address.
-#: includes/class-dfls-assistant.php:2894
-#: includes/class-dfls-assistant.php:3602
+#: includes/class-dfls-assistant.php:3205
+#: includes/class-dfls-assistant.php:3916
 #, php-format
 msgid "%1$s — %2$s, %3$s, from %4$s"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2909
+#: includes/class-dfls-assistant.php:3220
 msgid "There has not been a single break-in attempt since the activity log started. Quiet is good."
 msgstr ""
 
 #. translators: 1: time ago, 2: IP address, 3: username.
-#: includes/class-dfls-assistant.php:2915
+#: includes/class-dfls-assistant.php:3226
 #, php-format
 msgid "The last one was %1$s: %2$s tried “%3$s”."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2927
+#: includes/class-dfls-assistant.php:3238
 msgid "It is still locked out."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2929
+#: includes/class-dfls-assistant.php:3240
 msgid "Its whole network is being held back by the Autopilot."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2935
+#: includes/class-dfls-assistant.php:3246
 msgid "Tell me more about it"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2942
+#: includes/class-dfls-assistant.php:3253
 msgid "There have not been enough break-in attempts in the last month to see a pattern. Quiet is good — and I watch around the clock either way."
 msgstr ""
 
 #. translators: 1: day of the week, 2: time of day, 3: time of day.
-#: includes/class-dfls-assistant.php:2949
+#: includes/class-dfls-assistant.php:3260
 #, php-format
 msgid "Most attempts come on %1$s, and around %2$s on any day. The quietest time is around %3$s."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2950
+#: includes/class-dfls-assistant.php:3261
 msgid "Bots run on timers, so this pattern tends to repeat. I watch around the clock either way, and the Autopilot raises the shields by itself when a wave starts."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2962
+#: includes/class-dfls-assistant.php:3273
 msgid "See the heat-map"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2966
+#: includes/class-dfls-assistant.php:3277
 msgid "Break-in attempts by hour of the day (midnight → midnight), last 4 weeks"
 msgstr ""
 
 #. translators: %s: IP address.
-#: includes/class-dfls-assistant.php:2978
+#: includes/class-dfls-assistant.php:3289
 #, php-format
 msgid "You are using %s."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2982
+#: includes/class-dfls-assistant.php:3293
 msgid "It is on your allow list, so you can never be locked out from here."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2984
+#: includes/class-dfls-assistant.php:3295
 msgid "Your browser is recognised, so your own typos never lock you out — but if you want to be extra safe from here, put this address on the allow list."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2985
-#: includes/class-dfls-assistant.php:3189
-#: includes/class-dfls-assistant.php:3212
-#: includes/class-dfls-assistant.php:3260
+#: includes/class-dfls-assistant.php:3296
+#: includes/class-dfls-assistant.php:3500
+#: includes/class-dfls-assistant.php:3523
+#: includes/class-dfls-assistant.php:3571
 msgid "Never lock me out from here"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:2988
+#: includes/class-dfls-assistant.php:3299
 msgid "Your people sign in from this network, so the Autopilot will never block it."
 msgstr ""
 
 #. translators: %s: time span.
-#: includes/class-dfls-assistant.php:3003
+#: includes/class-dfls-assistant.php:3314
 #, php-format
 msgid "%s no bot tried any username here."
 msgstr ""
 
 #. translators: %s: time span.
-#: includes/class-dfls-assistant.php:3006
+#: includes/class-dfls-assistant.php:3317
 #, php-format
 msgid "%s, the usernames tried most:"
 msgstr ""
 
 #. translators: 1: username, 2: number of tries phrase, 3: note.
-#: includes/class-dfls-assistant.php:3015
+#: includes/class-dfls-assistant.php:3326
 #, php-format
 msgid "%1$s — %2$s%3$s"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3019
+#: includes/class-dfls-assistant.php:3330
 msgid "(a real account here)"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3023
+#: includes/class-dfls-assistant.php:3334
 msgid "Some of these are real accounts, so give them strong passwords — or two-factor codes with Pro."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3024
+#: includes/class-dfls-assistant.php:3335
 msgid "None of them is a real account here, so those tries could never work."
 msgstr ""
 
 #. translators: %s: usernames.
-#: includes/class-dfls-assistant.php:3028
+#: includes/class-dfls-assistant.php:3339
 #, php-format
 msgid "Names I worked out only bots use (one try locks them out): %s."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3081
+#: includes/class-dfls-assistant.php:3392
 msgid "Nobody is signed in right now."
 msgstr ""
 
 #. translators: %s: number of people.
-#: includes/class-dfls-assistant.php:3084
+#: includes/class-dfls-assistant.php:3395
 #, php-format
 msgid "%s person is signed in right now:"
 msgid_plural "%s people are signed in right now:"
@@ -3309,21 +3414,21 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: name, 2: number of devices phrase, 3: time ago, 4: browser.
-#: includes/class-dfls-assistant.php:3089
+#: includes/class-dfls-assistant.php:3400
 #, php-format
 msgid "%1$s — %2$s, since %3$s ago (%4$s)"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3090
+#: includes/class-dfls-assistant.php:3401
 msgid "You"
 msgstr ""
 
 #. translators: %s: number.
 #. translators: %s: number of devices phrase.
 #. translators: 1: name, 2: number of devices phrase.
-#: includes/class-dfls-assistant.php:3092
-#: includes/class-dfls-assistant.php:3124
-#: includes/class-dfls-assistant.php:3126
+#: includes/class-dfls-assistant.php:3403
+#: includes/class-dfls-assistant.php:3435
+#: includes/class-dfls-assistant.php:3437
 #, php-format
 msgid "%s device"
 msgid_plural "%s devices"
@@ -3331,356 +3436,360 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: name.
-#: includes/class-dfls-assistant.php:3098
+#: includes/class-dfls-assistant.php:3409
 #, php-format
 msgid "Sign %s out everywhere"
 msgstr ""
 
 #. translators: %s: name.
-#: includes/class-dfls-assistant.php:3098
+#: includes/class-dfls-assistant.php:3409
 msgid "End every session this person has, on every device?"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3116
+#: includes/class-dfls-assistant.php:3427
 msgid "Tell me who, for example “sign Sarah out of every device”. Use it when a phone or laptop is lost or stolen."
 msgstr ""
 
 #. translators: %s: number of devices phrase.
-#: includes/class-dfls-assistant.php:3124
+#: includes/class-dfls-assistant.php:3435
 #, php-format
 msgid "You are signed in on %s. I can sign you out everywhere except this browser."
 msgstr ""
 
 #. translators: 1: name, 2: number of devices phrase.
-#: includes/class-dfls-assistant.php:3126
+#: includes/class-dfls-assistant.php:3437
 #, php-format
 msgid "%1$s is signed in on %2$s. I can end every one of those sessions now."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3127
+#: includes/class-dfls-assistant.php:3438
 msgid "If a phone or laptop was stolen, also change the password — and forget its browsers so it is treated as a stranger."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3130
+#: includes/class-dfls-assistant.php:3441
 msgid "Sign me out everywhere else"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3130
-#: includes/class-dfls-assistant.php:3656
+#: includes/class-dfls-assistant.php:3441
+#: includes/class-dfls-assistant.php:3970
 msgid "Sign out of every device"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3130
-#: includes/class-dfls-assistant.php:3656
+#: includes/class-dfls-assistant.php:3441
+#: includes/class-dfls-assistant.php:3970
 msgid "End these sessions now?"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3132
+#: includes/class-dfls-assistant.php:3443
 msgid "Forget my browsers"
 msgstr ""
 
 #. translators: %s: name.
-#: includes/class-dfls-assistant.php:3132
-#: includes/class-dfls-assistant.php:3134
+#: includes/class-dfls-assistant.php:3443
+#: includes/class-dfls-assistant.php:3445
 msgid "Forget every browser this person has signed in with?"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3142
+#: includes/class-dfls-assistant.php:3453
 msgid "The Autopilot watches the whole site, not one address. When attacks spike it raises the shields — strangers get half the usual tries and a longer time-out — and keeps attacking networks away for a while. Once it has been quiet for an hour it lowers everything again by itself. Networks your people use are never blocked."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3143
+#: includes/class-dfls-assistant.php:3454
 msgid "When several different addresses try a username nobody here has, I learn that only bots use it, and from then on one try locks them out. Never on a network your people use, and never a name close to a real person’s."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3144
+#: includes/class-dfls-assistant.php:3455
 msgid "I am this plugin’s own intelligence, running on your site. I learn what your real people look like (their browsers and networks) and what bots do, judge every wrong password, forgive real people’s typos, lock obvious bots out on the first try and check my own work. Nothing is ever sent to an AI service."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3145
+#: includes/class-dfls-assistant.php:3456
 msgid "A lockout is a time-out for one address after too many wrong passwords. It ends by itself; a second one lasts much longer. A browser that has signed in here before is never locked out by its address, and a locked-out person can email themselves an unlock link."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3146
+#: includes/class-dfls-assistant.php:3457
 msgid "When someone signs in with the right password, I remember that browser as a private fingerprint. From then on their typos never count against their address, and a lockout on a shared connection does not stop them."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3147
+#: includes/class-dfls-assistant.php:3458
 msgid "XML-RPC is an old back door into WordPress. The WordPress app and Jetpack use it — and so do bots that try hundreds of passwords in one request. Pingbacks misuse it. Turn XML-RPC off if you use neither the app nor Jetpack; pingbacks can almost always go."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3148
+#: includes/class-dfls-assistant.php:3459
 msgid "Two-factor sign-in asks for a second thing after the password — a code from an app or email, or a passkey — so a guessed or stolen password is not enough on its own. It is part of Login Security Pro."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3150
+#: includes/class-dfls-assistant.php:3461
 msgid "When an address is locked out, the sign-in page offers “Email me an unlock link”. The link goes only to the email address of the account being signed in to, works once, expires soon and only ever unlocks its owner."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3151
+#: includes/class-dfls-assistant.php:3462
 msgid "Every day and after every update the plugin checks its own setup — missing tables, damaged settings, a proxy setting that makes every visitor look like one address — and fixes what is safe to fix by itself. Anything that needs you is shown with one button."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3152
+#: includes/class-dfls-assistant.php:3463
 msgid "The allow list holds addresses that can never be locked out — say “never lock me out”. The deny list holds addresses and networks that are turned away before a password is even checked — say “block 45.155.205.233”."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3153
+#: includes/class-dfls-assistant.php:3464
 msgid "An invisible trap field on the sign-in form. People never see it; bots fill in every box, fall in and are blocked."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3154
+#: includes/class-dfls-assistant.php:3465
 msgid "A human check (reCAPTCHA, Turnstile and friends) stops scripts before a password is even checked. It is in Login Security Pro. Bots it stops now show up here, and never count against anyone."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3155
+#: includes/class-dfls-assistant.php:3466
 msgid "With DadsFam AntiSpam installed too, I learn from the spammers it catches on your forms: an address caught spamming is treated with suspicion if it then tries to sign in."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3156
+#: includes/class-dfls-assistant.php:3467
 msgid "Everything stays on your server. I keep one-way fingerprints of browsers and networks, and the activity log you can see. Nothing is sent to DadsFam, an AI company or anyone else."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3157
+#: includes/class-dfls-assistant.php:3468
 msgid "The session guard (Pro) ends a signed-in session the moment it turns up in a different browser on a different network — what a stolen sign-in cookie looks like. The person is emailed straight away."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3158
+#: includes/class-dfls-assistant.php:3469
 msgid "The smart sign-in check (Pro) asks for an emailed code only when a sign-in looks unusual — a new browser on a new network, or right after someone was guessing that account’s password. Everyone else just signs in."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3191
+#: includes/class-dfls-assistant.php:3502
 msgid "Change the level"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3193
+#: includes/class-dfls-assistant.php:3504
 msgid "What else can you explain?"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3197
+#: includes/class-dfls-assistant.php:3508
 msgid "I can explain anything in this plugin: the Brain, the Autopilot, lockouts, recognised browsers, unlock links, self-repair, the allow and deny lists, the invisible trap, XML-RPC, protection levels, and Pro’s two-factor, human check, smart check and session guard. Ask “what is …?”."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3199
+#: includes/class-dfls-assistant.php:3510
 msgid "What is a recognised browser?"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3215
+#: includes/class-dfls-assistant.php:3526
 msgid "If you are ever locked out:"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3216
+#: includes/class-dfls-assistant.php:3527
 msgid "Press “Email me an unlock link” on the lockout message — it goes to your account’s email."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3217
+#: includes/class-dfls-assistant.php:3528
 msgid "Or wait: the time-out ends by itself."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3218
+#: includes/class-dfls-assistant.php:3529
 msgid "Or, with access to the files, add define( 'DFLS_DISABLE_LOCKOUTS', true ); to wp-config.php, sign in, then remove it again."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3219
+#: includes/class-dfls-assistant.php:3530
 msgid "Your recognised browsers are never locked out by address in the first place."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3224
+#: includes/class-dfls-assistant.php:3535
 msgid "Login Security Pro can move your sign-in page to a secret address of your choice, so bots never even find it. Visitors to the old address get a “page not found”."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3227
+#: includes/class-dfls-assistant.php:3538
 msgid "Two-factor sign-in is in Login Security Pro: each person can use an app code, an emailed code or a passkey, and you can make it compulsory for administrators."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3230
+#: includes/class-dfls-assistant.php:3541
 msgid "The Activity page has an “Export CSV” button: every sign-in attempt, with the Brain’s verdict for each."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3230
-#: includes/class-dfls-assistant.php:3239
-#: includes/class-dfls-assistant.php:3243
+#: includes/class-dfls-assistant.php:3541
+#: includes/class-dfls-assistant.php:3550
+#: includes/class-dfls-assistant.php:3554
 msgid "Open Activity"
 msgstr ""
 
 #. translators: %s: number of days.
-#: includes/class-dfls-assistant.php:3237
+#: includes/class-dfls-assistant.php:3548
 #, php-format
 msgid "The Activity page has a “Clear log” button at the top. Entries older than %s day also tidy themselves away once a day."
 msgid_plural "The Activity page has a “Clear log” button at the top. Entries older than %s days also tidy themselves away once a day."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-dfls-assistant.php:3238
+#: includes/class-dfls-assistant.php:3549
 msgid "The Activity page has a “Clear log” button at the top. Right now entries are kept forever; you can change that under Settings, “Keep activity for”."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3243
+#: includes/class-dfls-assistant.php:3554
 msgid "Every sign-in attempt is on the Activity page, each with a plain-English verdict. Or just ask me — “what happened today?”."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3246
+#: includes/class-dfls-assistant.php:3557
 msgid "At the bottom of the Brain page there is “Start the Brain afresh”. It forgets what it learned about bots; your people can be kept."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3246
+#: includes/class-dfls-assistant.php:3557
 msgid "Open the Brain page"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3252
+#: includes/class-dfls-assistant.php:3563
 msgid "Lockout emails and new-sign-in emails are under Settings → Emails. Or say “turn on lockout emails”."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3256
+#: includes/class-dfls-assistant.php:3567
 msgid "The address you are using now is already on the allow list, so it is never locked out. For another address, just tell me — for example “trust 203.0.113.7”."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3259
+#: includes/class-dfls-assistant.php:3570
 msgid "Press the button and the address you are using now goes on the allow list, so it is never locked out. For another address, just tell me — for example “trust 203.0.113.7”."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3264
+#: includes/class-dfls-assistant.php:3575
 msgid "Just tell me: “block 45.155.205.233”, “unlock 203.0.113.7”, “let everyone back in” or “never lock me out”. I show you the button, you press it."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3266
+#: includes/class-dfls-assistant.php:3577
 msgid "Tell me what you want to do in plain words and I will do it or take you there — for example “how do I unlock myself?” or “how do I export the log?”."
 msgstr ""
 
 #. translators: %s: time span.
-#: includes/class-dfls-assistant.php:3279
+#: includes/class-dfls-assistant.php:3590
 #, php-format
 msgid "%s nothing needed doing by itself: no repairs, and the Autopilot stayed calm."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3282
+#: includes/class-dfls-assistant.php:3593
 msgid "What I did by myself — nobody asked me to:"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3288
+#: includes/class-dfls-assistant.php:3599
 msgid "How accurate are you?"
 msgstr ""
 
 #. translators: %s: email address.
-#: includes/class-dfls-assistant.php:3297
+#: includes/class-dfls-assistant.php:3608
 #, php-format
 msgid "The weekly letter is on: every Monday morning I email my plain-English story of the week to %s."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3299
+#: includes/class-dfls-assistant.php:3610
 msgid "Send one now"
 msgstr ""
 
 #. translators: %s: email address.
-#: includes/class-dfls-assistant.php:3304
+#: includes/class-dfls-assistant.php:3615
 #, php-format
 msgid "I can email you my plain-English story every Monday morning: how many attacks, how many I stopped on the first try, what I did by myself, and whether any real person was locked out. It goes to %s."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3306
+#: includes/class-dfls-assistant.php:3617
 msgid "Yes, email me every Monday"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3307
+#: includes/class-dfls-assistant.php:3618
 msgid "Send me one now to see"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3329
+#: includes/class-dfls-assistant.php:3640
 msgid "Done."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3355
-#: includes/class-dfls-assistant.php:3408
-#: includes/class-dfls-assistant.php:3524
-#: includes/class-dfls-assistant.php:3551
+#: includes/class-dfls-assistant.php:3659
+msgid "Done. I forgot the ways you taught me to ask things."
+msgstr ""
+
+#: includes/class-dfls-assistant.php:3669
+#: includes/class-dfls-assistant.php:3722
+#: includes/class-dfls-assistant.php:3838
+#: includes/class-dfls-assistant.php:3865
 msgid "That person no longer exists."
 msgstr ""
 
 #. translators: 1: name, 2: email address.
-#: includes/class-dfls-assistant.php:3373
+#: includes/class-dfls-assistant.php:3687
 #, php-format
 msgid "Sent. %1$s has an email at %2$s with a link to choose a new password."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3383
-#: includes/class-dfls-assistant.php:3395
+#: includes/class-dfls-assistant.php:3697
+#: includes/class-dfls-assistant.php:3709
 msgid "There is nothing to undo any more."
 msgstr ""
 
 #. translators: %s: IP address or network.
-#: includes/class-dfls-assistant.php:3388
+#: includes/class-dfls-assistant.php:3702
 #, php-format
 msgid "Undone — %s is off the deny list again."
 msgstr ""
 
 #. translators: %s: IP address.
-#: includes/class-dfls-assistant.php:3390
+#: includes/class-dfls-assistant.php:3704
 #, php-format
 msgid "Undone — %s is off the allow list again."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3399
+#: includes/class-dfls-assistant.php:3713
 msgid "Undone — the settings are back to what they were."
 msgstr ""
 
 #. translators: %s: email address.
-#: includes/class-dfls-assistant.php:3403
+#: includes/class-dfls-assistant.php:3717
 #, php-format
 msgid "Sent to %s. Have a look in your inbox."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3404
+#: includes/class-dfls-assistant.php:3718
 msgid "WordPress could not send the email. Check that your site can send email (an SMTP plugin helps)."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3411
+#: includes/class-dfls-assistant.php:3725
 msgid "Done. Their browsers will be recognised again after their next sign-in."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3417
+#: includes/class-dfls-assistant.php:3731
 msgid "I cannot change that setting from here."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3420
+#: includes/class-dfls-assistant.php:3734
 msgid "Done — the setting is saved."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3424
+#: includes/class-dfls-assistant.php:3738
 msgid "I checked everything: all healthy, nothing needed fixing."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3431
+#: includes/class-dfls-assistant.php:3745
 msgid "Needs you:"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3443
+#: includes/class-dfls-assistant.php:3757
 msgid "I do not know how to do that."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3463
+#: includes/class-dfls-assistant.php:3777
 msgid "Undo"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3496
+#: includes/class-dfls-assistant.php:3810
 msgid "That is not a network I can block."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3500
+#: includes/class-dfls-assistant.php:3814
 msgid "Refused: the address you are using is inside that network."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3503
+#: includes/class-dfls-assistant.php:3817
 msgid "Refused: your own people, your server or your allow list are in that network."
 msgstr ""
 
 #. translators: %s: network.
-#: includes/class-dfls-assistant.php:3510
+#: includes/class-dfls-assistant.php:3824
 #, php-format
 msgid "Done — %s is on the deny list. Nobody from it can try your sign-in page."
 msgstr ""
 
 #. translators: 1: name, 2: number of addresses.
-#: includes/class-dfls-assistant.php:3539
+#: includes/class-dfls-assistant.php:3853
 #, php-format
 msgid "Done — %1$s can sign in again (%2$s address was unlocked)."
 msgid_plural "Done — %1$s can sign in again (%2$s addresses were unlocked)."
@@ -3688,7 +3797,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of sessions.
-#: includes/class-dfls-assistant.php:3559
+#: includes/class-dfls-assistant.php:3873
 #, php-format
 msgid "Done — %s other session ended. This browser stays signed in."
 msgid_plural "Done — %s other sessions ended. This browser stays signed in."
@@ -3696,197 +3805,196 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: name, 2: number of sessions.
-#: includes/class-dfls-assistant.php:3564
+#: includes/class-dfls-assistant.php:3878
 #, php-format
 msgid "Done — %1$s is signed out everywhere (%2$s session ended)."
 msgid_plural "Done — %1$s is signed out everywhere (%2$s sessions ended)."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-dfls-assistant.php:3578
+#: includes/class-dfls-assistant.php:3892
 msgid "Sign me out of my other devices"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3581
+#: includes/class-dfls-assistant.php:3895
 msgid "End every other session on your account? Your other devices will have to sign in again."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3586
+#: includes/class-dfls-assistant.php:3900
 msgid "Nobody has signed in successfully in the last 14 days — so nobody got in. If you would still like to be sure, you can end every other session on your account and change your password."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3592
+#: includes/class-dfls-assistant.php:3906
 msgid "Here is everyone who actually signed in over the last 14 days — this is who got in. If you recognise them all, nothing slipped past:"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3609
+#: includes/class-dfls-assistant.php:3923
 msgid "See a sign-in you do not recognise? Press the button below, then change that account’s password."
 msgstr ""
 
 #. translators: %s: version number.
-#: includes/class-dfls-assistant.php:3623
+#: includes/class-dfls-assistant.php:3937
 #, php-format
 msgid "This is DadsFam Login Security, version %s."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3625
-#: includes/class-dfls-assistant.php:3869
+#: includes/class-dfls-assistant.php:3939
+#: includes/class-dfls-assistant.php:4183
 msgid "What is new?"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3630
+#: includes/class-dfls-assistant.php:3944
 msgid "No. Nothing you type here ever leaves your website — it is not sent to OpenAI, ChatGPT or any other AI company. I run entirely inside your own WordPress, and my answers come only from your own site’s records."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3632
-#: includes/class-dfls-assistant.php:3870
+#: includes/class-dfls-assistant.php:3946
+#: includes/class-dfls-assistant.php:4184
 msgid "What are you?"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3636
+#: includes/class-dfls-assistant.php:3950
 msgid "I am this plugin’s own intelligence: a small learning engine written into the plugin and running on your own server. I am not ChatGPT, Claude or any cloud service, and nothing you type here is sent to an AI company."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3638
-#: includes/class-dfls-assistant.php:3715
-#: includes/class-dfls-assistant.php:3872
+#: includes/class-dfls-assistant.php:3952
+#: includes/class-dfls-assistant.php:4029
+#: includes/class-dfls-assistant.php:4186
 msgid "What can you do?"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3638
-#: includes/class-dfls-assistant.php:3866
-msgid "How smart are you?"
-msgstr ""
-
 #. translators: %s: person's name.
-#: includes/class-dfls-assistant.php:3655
+#: includes/class-dfls-assistant.php:3969
 #, php-format
 msgid "I lock out addresses, not people — %s could sign in from anywhere. To keep them out: sign them out of every device now, then change their password or remove their account under Users."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3660
+#: includes/class-dfls-assistant.php:3974
 msgid "I lock out addresses, not people — a person could sign in from anywhere. To keep someone out: tell me “sign Sarah out of every device”, then change their password or remove their account under Users."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3667
+#: includes/class-dfls-assistant.php:3981
 msgid "A human check (CAPTCHA) at the sign-in form is a Login Security Pro feature. It makes a bot prove it is human before a password is even tried, so most automated attacks never reach your login at all."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3668
+#: includes/class-dfls-assistant.php:3982
 msgid "Set up the human check"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3674
+#: includes/class-dfls-assistant.php:3988
 msgid "I cannot see anyone’s password — WordPress stores them scrambled, so nobody can read them, me included. What I can show you is whether anyone has been guessing it. Login Security Pro can also insist on strong passwords and check them against known leaks."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3675
+#: includes/class-dfls-assistant.php:3989
 msgid "See password rules in Pro"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3676
-#: includes/class-dfls-assistant.php:3683
+#: includes/class-dfls-assistant.php:3990
+#: includes/class-dfls-assistant.php:3997
 msgid "Which accounts are being guessed?"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3681
+#: includes/class-dfls-assistant.php:3995
 msgid "I cannot change passwords — WordPress does that under Users, then your Profile. But I can lock out anyone caught guessing your password, and show you every address that has tried."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3687
+#: includes/class-dfls-assistant.php:4001
 msgid "Blocking a whole country is a Login Security Pro feature — Pro can turn away sign-ins from the countries you choose. In the free version I block by address or network range instead; tell me which, for example “block 45.155.205.0/24”."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3688
+#: includes/class-dfls-assistant.php:4002
 msgid "See country blocking"
 msgstr ""
 
 #. translators: 1: version number, 2: the release's name.
-#: includes/class-dfls-assistant.php:3703
+#: includes/class-dfls-assistant.php:4017
 #, php-format
 msgid "New in version %1$s — “%2$s”:"
 msgstr ""
 
 #. translators: %s: number of fixes.
-#: includes/class-dfls-assistant.php:3710
+#: includes/class-dfls-assistant.php:4024
 #, php-format
 msgid "Plus %s fix."
 msgid_plural "Plus %s fixes."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-dfls-assistant.php:3714
+#: includes/class-dfls-assistant.php:4028
 msgid "See everything that is new"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3727
+#: includes/class-dfls-assistant.php:4041
 msgid "I can put your settings back the way they were before my last change."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3728
+#: includes/class-dfls-assistant.php:4042
 msgid "Undo my last change"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3732
+#: includes/class-dfls-assistant.php:4046
 msgid "There is nothing I can undo right now. The Undo button appears right under each change I make for you."
 msgstr ""
 
 #. translators: %s: number of entries.
-#: includes/class-dfls-assistant.php:3754
+#: includes/class-dfls-assistant.php:4068
 #, php-format
 msgid "Blocked for good (your deny list): %s entry."
 msgid_plural "Blocked for good (your deny list): %s entries."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-dfls-assistant.php:3759
+#: includes/class-dfls-assistant.php:4073
 msgid "Nothing is on your deny list, so no address is blocked for good."
 msgstr ""
 
 #. translators: 1: network, 2: time left.
-#: includes/class-dfls-assistant.php:3767
+#: includes/class-dfls-assistant.php:4081
 #, php-format
 msgid "%1$s — for another %2$s"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3790
+#: includes/class-dfls-assistant.php:4104
 msgid "You are welcome. I will keep watching your sign-in page."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3793
+#: includes/class-dfls-assistant.php:4107
 msgid "Goodbye. I will keep watching your sign-in page while you are away."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3795
+#: includes/class-dfls-assistant.php:4109
 msgid "Good. Ask me anything else whenever you like."
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3804
+#: includes/class-dfls-assistant.php:4118
 msgid "Sorry, I did not get that right. Tell me in a few plain words what you want to know or do — or pick one of these:"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3843
+#: includes/class-dfls-assistant.php:4157
 msgid "I am not quite sure what you mean. Is it one of these?"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3857
+#: includes/class-dfls-assistant.php:4171
 msgid "What happened today?"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3862
+#: includes/class-dfls-assistant.php:4176
 msgid "When was the last attack?"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3867
+#: includes/class-dfls-assistant.php:4181
 msgid "Did someone get into my account?"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3868
+#: includes/class-dfls-assistant.php:4182
 msgid "Which addresses are blocked?"
 msgstr ""
 
-#: includes/class-dfls-assistant.php:3871
+#: includes/class-dfls-assistant.php:4185
 msgid "What is my IP address?"
+msgstr ""
+
+#: includes/class-dfls-assistant.php:4188
+msgid "What have you noticed?"
 msgstr ""
 
 #: includes/class-dfls-autopilot.php:68
@@ -3946,22 +4054,36 @@ msgstr ""
 msgid "Sign-ins through XML-RPC are paused while this site is under attack."
 msgstr ""
 
+#. translators: %s: number of days.
+#: includes/class-dfls-autopilot.php:535
+#, php-format
+msgid "Blocked for %s day."
+msgid_plural "Blocked for %s days."
+msgstr[0] ""
+msgstr[1] ""
+
 #. translators: 1: address range, 2: number of networks.
-#: includes/class-dfls-autopilot.php:529
+#: includes/class-dfls-autopilot.php:542
 #, php-format
 msgid "Blocked the range %1$s for a day — %2$s networks inside it were already blocked for attacking."
 msgstr ""
 
 #. translators: 1: network, 2: days, 3: addresses, 4: attempts.
-#: includes/class-dfls-autopilot.php:532
+#: includes/class-dfls-autopilot.php:545
 #, php-format
 msgid "Blocked the network %1$s for %2$s day — %3$s of its addresses made %4$s attacks."
 msgid_plural "Blocked the network %1$s for %2$s days — %3$s of its addresses made %4$s attacks."
 msgstr[0] ""
 msgstr[1] ""
 
+#. translators: 1: network, 2: names, 3: e.g. "16 tries", 4: e.g. "8 addresses".
+#: includes/class-dfls-autopilot.php:629
+#, php-format
+msgid "Blocked %1$s by myself: it was working slowly through %2$s’s password, %3$s from %4$s this week."
+msgstr ""
+
 #. translators: %s: network.
-#: includes/class-dfls-autopilot.php:557
+#: includes/class-dfls-autopilot.php:667
 #, php-format
 msgid "You lifted the block on %s. It will not be blocked again for a week."
 msgstr ""
@@ -4352,352 +4474,386 @@ msgstr[1] ""
 #: includes/class-dfls-changelog.php:28
 #: includes/class-dfls-changelog.php:39
 #: includes/class-dfls-changelog.php:50
-#: includes/class-dfls-changelog.php:63
+#: includes/class-dfls-changelog.php:61
+#: includes/class-dfls-changelog.php:72
+#: includes/class-dfls-changelog.php:85
 msgid "3 October 2026"
 msgstr ""
 
 #: includes/class-dfls-changelog.php:29
-msgid "The Brain notices things"
-msgstr ""
-
-#: includes/class-dfls-changelog.php:31
-msgid "The Brain opens with what it noticed by itself: a real account whose password is being worked through slowly (with a one-tap block when the tries come from one network), people who joined this week and cannot get in, and help you gave that has not worked yet."
+msgid "Never mistakes an attacker for the owner"
 msgstr ""
 
 #: includes/class-dfls-changelog.php:32
-msgid "Ask “What have you noticed?” or “Anything I should know?” any time."
+msgid "Wrong passwords from many rotating addresses were counted as the account owner’s own when the Brain had not seen the owner sign in lately, so it said their password was “not working”. It now needs evidence (an address or browser the person really used) and says plainly that strangers are guessing, with a button to block their network."
 msgstr ""
 
 #: includes/class-dfls-changelog.php:33
-msgid "After an answer about a person, ask “How do you know?” and the Brain shows its evidence (their sign-ins, which wrong passwords came from them and which from strangers, lock-outs, the two-factor side and your help) and the conclusion it reached."
+msgid "“Device trusted” and “passkey added” now count as proof of the person’s own address."
+msgstr ""
+
+#: includes/class-dfls-changelog.php:34
+msgid "Slow guessing the Brain could not score is now blocked by itself too, but only when spread over six hours or more; tries that look like a person never count."
 msgstr ""
 
 #: includes/class-dfls-changelog.php:40
-msgid "The Brain closes the loop"
+msgid "The self-learning Brain"
 msgstr ""
 
 #: includes/class-dfls-changelog.php:42
-msgid "When you help someone from the Brain (a link to choose a new password, letting them back in, clearing a waiting sign-in), it remembers and tells you how it went: “Sorted: you sent them a link 2 hours ago, and Rene signed in 10 minutes later”, or that they have not tried since."
+msgid "The Brain learns your words. When it does not understand you, it says what it thinks you mean; when you rephrase it or pick one of its guesses, it remembers and understands that wording next time. Ask “What have you learned?” to see it all, and forget it with one tap."
 msgstr ""
 
 #: includes/class-dfls-changelog.php:43
-msgid "A new “Needs a hand” card on the Dashboard shows anyone stuck signing in right now, with the reason, before they have to phone you, and who got sorted since you helped."
+msgid "It defends by itself against slow guessing: a network working through a real account’s password a few tries a day, too slowly for the usual rules. It tells you what it did, with an Undo button."
 msgstr ""
 
 #: includes/class-dfls-changelog.php:44
-msgid "“Ask the Brain” buttons open the Brain with the question already answered."
+msgid "Ask “How accurate are you?” or “Can I trust you?” for its own track record."
 msgstr ""
 
 #: includes/class-dfls-changelog.php:51
-msgid "The Brain helps one person sign in"
+msgid "The Brain notices things"
 msgstr ""
 
 #: includes/class-dfls-changelog.php:53
-msgid "Ask “Why can’t Rene sign in?” and the Brain looks at that one person and says, in one plain sentence, what is really going on (locked out, password not working, someone else guessing, account never used, or simply fine) and offers the fix. With Pro it also sees the two-factor side."
+msgid "The Brain opens with what it noticed by itself: a real account whose password is being worked through slowly (with a one-tap block when the tries come from one network), people who joined this week and cannot get in, and help you gave that has not worked yet."
 msgstr ""
 
 #: includes/class-dfls-changelog.php:54
-msgid "It finds people the way you ask: first name, surname, username or part of their email. When two people fit, it asks which one."
+msgid "Ask “What have you noticed?” or “Anything I should know?” any time."
 msgstr ""
 
 #: includes/class-dfls-changelog.php:55
-msgid "A new button emails someone a link to choose a new password, straight from the answer."
+msgid "After an answer about a person, ask “How do you know?” and the Brain shows its evidence (their sign-ins, which wrong passwords came from them and which from strangers, lock-outs, the two-factor side and your help) and the conclusion it reached."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:56
-msgid "Ask “Who is having trouble signing in?” for everyone stuck right now, with the reason for each. Bots guessing passwords are left out."
-msgstr ""
-
-#: includes/class-dfls-changelog.php:57
-msgid "The Sign in button can’t be pressed twice: after the first tap it says “Signing you in…”."
+#: includes/class-dfls-changelog.php:62
+msgid "The Brain closes the loop"
 msgstr ""
 
 #: includes/class-dfls-changelog.php:64
-msgid "Usernames stay hidden"
+msgid "When you help someone from the Brain (a link to choose a new password, letting them back in, clearing a waiting sign-in), it remembers and tells you how it went: “Sorted: you sent them a link 2 hours ago, and Rene signed in 10 minutes later”, or that they have not tried since."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:67
-msgid "On sites with normal web addresses, WordPress’s own redirect ran before “Hide the list of usernames”, so /?author=1 led straight to the admin’s author page and showed their username. The protection now runs first."
+#: includes/class-dfls-changelog.php:65
+msgid "A new “Needs a hand” card on the Dashboard shows anyone stuck signing in right now, with the reason, before they have to phone you, and who got sorted since you helped."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:68
-msgid "Author pages (their address is the username) now send visitors, and signed-in customers or members who can’t write posts, to the home page. Made-up author addresses do the same, so nothing confirms that a username exists. Authors, editors and admins still see author pages."
+#: includes/class-dfls-changelog.php:66
+msgid "“Ask the Brain” buttons open the Brain with the question already answered."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:69
-msgid "The user sitemap, which listed every author page, is left out, and comments by registered users no longer carry the username as a hidden label."
-msgstr ""
-
-#: includes/class-dfls-changelog.php:74
-#: includes/class-dfls-changelog.php:84
-msgid "30 September 2026"
+#: includes/class-dfls-changelog.php:73
+msgid "The Brain helps one person sign in"
 msgstr ""
 
 #: includes/class-dfls-changelog.php:75
-msgid "Says “1 address”, not “1 addresses”"
+msgid "Ask “Why can’t Rene sign in?” and the Brain looks at that one person and says, in one plain sentence, what is really going on (locked out, password not working, someone else guessing, account never used, or simply fine) and offers the fix. With Pro it also sees the two-factor side."
+msgstr ""
+
+#: includes/class-dfls-changelog.php:76
+msgid "It finds people the way you ask: first name, surname, username or part of their email. When two people fit, it asks which one."
+msgstr ""
+
+#: includes/class-dfls-changelog.php:77
+msgid "A new button emails someone a link to choose a new password, straight from the answer."
 msgstr ""
 
 #: includes/class-dfls-changelog.php:78
-msgid "When something happened exactly once, the Brain and the screens said “1 addresses in 1 networks”, “signed in 1 times from 1 recognised browsers”, “1 real sign-ins” and “1 lockouts”. Every count now uses the singular for one."
+msgid "Ask “Who is having trouble signing in?” for everyone stuck right now, with the reason for each. Bots guessing passwords are left out."
 msgstr ""
 
 #: includes/class-dfls-changelog.php:79
-msgid "The Dashboard tiles switch between “Lockout” and “Lockouts” as their numbers update live, and the lockout page says “Wait 1 minute” when the time-out is one minute."
+msgid "The Sign in button can’t be pressed twice: after the first tap it says “Signing you in…”."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:85
-msgid "It understands what you mean"
-msgstr ""
-
-#: includes/class-dfls-changelog.php:87
-msgid "The Brain now understands questions by their meaning, not just the words it was taught: “who are the burglars?”, “anyone in the penalty box?” and “give me the rundown” all get the right answer."
-msgstr ""
-
-#: includes/class-dfls-changelog.php:88
-msgid "When it is not sure, it asks “Is it one of these?” and shows the likely questions as buttons, instead of giving up."
+#: includes/class-dfls-changelog.php:86
+msgid "Usernames stay hidden"
 msgstr ""
 
 #: includes/class-dfls-changelog.php:89
-msgid "It all runs on your own site: a thesaurus, example questions and a table of word meanings ship inside the plugin as plain text, and nothing is sent anywhere."
+msgid "On sites with normal web addresses, WordPress’s own redirect ran before “Hide the list of usernames”, so /?author=1 led straight to the admin’s author page and showed their username. The protection now runs first."
 msgstr ""
 
 #: includes/class-dfls-changelog.php:90
-msgid "Safe by design: understanding by meaning only ever chooses what to show you. Blocking, unlocking or changing a setting still needs the exact words and your click."
+msgid "Author pages (their address is the username) now send visitors, and signed-in customers or members who can’t write posts, to the home page. Made-up author addresses do the same, so nothing confirms that a username exists. Authors, editors and admins still see author pages."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:93
-msgid "“Who is …?” and “What did …?” questions without an address or a name were answered with the lockout list. They now get the answer they asked for."
+#: includes/class-dfls-changelog.php:91
+msgid "The user sitemap, which listed every author page, is left out, and comments by registered users no longer carry the username as a hidden label."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:94
-msgid "“Who is on the …?” and “Who is in …?” questions were taken to mean “who is online”."
+#: includes/class-dfls-changelog.php:96
+#: includes/class-dfls-changelog.php:106
+msgid "30 September 2026"
 msgstr ""
 
-#: includes/class-dfls-changelog.php:99
-#: includes/class-dfls-changelog.php:115
-#: includes/class-dfls-changelog.php:130
-#: includes/class-dfls-changelog.php:143
-#: includes/class-dfls-changelog.php:158
-msgid "29 September 2026"
+#: includes/class-dfls-changelog.php:97
+msgid "Says “1 address”, not “1 addresses”"
 msgstr ""
 
 #: includes/class-dfls-changelog.php:100
-msgid "Ask it anything"
+msgid "When something happened exactly once, the Brain and the screens said “1 addresses in 1 networks”, “signed in 1 times from 1 recognised browsers”, “1 real sign-ins” and “1 lockouts”. Every count now uses the singular for one."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:102
-msgid "The Brain understands far more everyday questions — “has anyone tried breaking in?”, “show me the baddies”, “something feels wrong”."
+#: includes/class-dfls-changelog.php:101
+msgid "The Dashboard tiles switch between “Lockout” and “Lockouts” as their numbers update live, and the lockout page says “Wait 1 minute” when the time-out is one minute."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:103
-msgid "“I think someone got into my account” gets a real answer: everyone who actually signed in over the last 14 days, and a button that signs you out of your other devices."
-msgstr ""
-
-#: includes/class-dfls-changelog.php:104
-msgid "Ask “do you send my data to OpenAI?”, “what are you?”, “what version is this?” or “what is new?” and it answers plainly."
-msgstr ""
-
-#: includes/class-dfls-changelog.php:105
-msgid "Type “undo” to take back your last settings change, or “forget Sarah’s browsers” after a lost phone."
-msgstr ""
-
-#: includes/class-dfls-changelog.php:108
-msgid "The typo-fixer rewrote real words — “strong” was read as “strict”, “offline” as “online”, “ever” as “never”. It now leaves real words alone."
+#: includes/class-dfls-changelog.php:107
+msgid "It understands what you mean"
 msgstr ""
 
 #: includes/class-dfls-changelog.php:109
-msgid "Questions about two-factor, CAPTCHA, country blocking and password strength now get the right answer about what Pro adds."
+msgid "The Brain now understands questions by their meaning, not just the words it was taught: “who are the burglars?”, “anyone in the penalty box?” and “give me the rundown” all get the right answer."
 msgstr ""
 
 #: includes/class-dfls-changelog.php:110
-msgid "Very long pasted text is trimmed before the Brain reads it, so it always answers quickly."
+msgid "When it is not sure, it asks “Is it one of these?” and shows the likely questions as buttons, instead of giving up."
+msgstr ""
+
+#: includes/class-dfls-changelog.php:111
+msgid "It all runs on your own site: a thesaurus, example questions and a table of word meanings ship inside the plugin as plain text, and nothing is sent anywhere."
+msgstr ""
+
+#: includes/class-dfls-changelog.php:112
+msgid "Safe by design: understanding by meaning only ever chooses what to show you. Blocking, unlocking or changing a setting still needs the exact words and your click."
+msgstr ""
+
+#: includes/class-dfls-changelog.php:115
+msgid "“Who is …?” and “What did …?” questions without an address or a name were answered with the lockout list. They now get the answer they asked for."
 msgstr ""
 
 #: includes/class-dfls-changelog.php:116
-msgid "Locked tight"
+msgid "“Who is on the …?” and “Who is in …?” questions were taken to mean “who is online”."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:118
-msgid "When strangers from several addresses guess one real account’s password, every further stranger is locked out on the first wrong try. Your own people are never affected."
+#: includes/class-dfls-changelog.php:121
+#: includes/class-dfls-changelog.php:137
+#: includes/class-dfls-changelog.php:152
+#: includes/class-dfls-changelog.php:165
+#: includes/class-dfls-changelog.php:180
+msgid "29 September 2026"
 msgstr ""
 
-#: includes/class-dfls-changelog.php:119
-msgid "“Lost your password?” can no longer flood anyone’s inbox, and it never reveals whether an account exists."
-msgstr ""
-
-#: includes/class-dfls-changelog.php:120
-msgid "Wrong application passwords over the REST API now count toward lockouts."
-msgstr ""
-
-#: includes/class-dfls-changelog.php:123
-msgid "Many guesses fired at the same moment could slip past the limit. Strikes are now counted in one database step."
+#: includes/class-dfls-changelog.php:122
+msgid "Ask it anything"
 msgstr ""
 
 #: includes/class-dfls-changelog.php:124
-msgid "An IPv6 attacker could hop to a fresh address after each lockout. Lockouts now cover the whole /64 block."
+msgid "The Brain understands far more everyday questions — “has anyone tried breaking in?”, “show me the baddies”, “something feels wrong”."
 msgstr ""
 
 #: includes/class-dfls-changelog.php:125
-msgid "The Activity CSV export could carry spreadsheet formulas typed in as usernames."
+msgid "“I think someone got into my account” gets a real answer: everyone who actually signed in over the last 14 days, and a button that signs you out of your other devices."
+msgstr ""
+
+#: includes/class-dfls-changelog.php:126
+msgid "Ask “do you send my data to OpenAI?”, “what are you?”, “what version is this?” or “what is new?” and it answers plainly."
+msgstr ""
+
+#: includes/class-dfls-changelog.php:127
+msgid "Type “undo” to take back your last settings change, or “forget Sarah’s browsers” after a lost phone."
+msgstr ""
+
+#: includes/class-dfls-changelog.php:130
+msgid "The typo-fixer rewrote real words — “strong” was read as “strict”, “offline” as “online”, “ever” as “never”. It now leaves real words alone."
 msgstr ""
 
 #: includes/class-dfls-changelog.php:131
-msgid "Praat Afrikaans"
+msgid "Questions about two-factor, CAPTCHA, country blocking and password strength now get the right answer about what Pro adds."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:133
-msgid "Ask the Brain in Afrikaans and it answers in Afrikaans — the answers, the buttons, the numbers and the times. Switch language mid-conversation and it follows you."
-msgstr ""
-
-#: includes/class-dfls-changelog.php:134
-msgid "An Undo button after blocking or trusting an address, changing the protection level or flipping a switch from the chat."
-msgstr ""
-
-#: includes/class-dfls-changelog.php:135
-msgid "The Dashboard and Ask the Brain now fit a phone screen: no sideways scrolling, full-width answers."
+#: includes/class-dfls-changelog.php:132
+msgid "Very long pasted text is trimmed before the Brain reads it, so it always answers quickly."
 msgstr ""
 
 #: includes/class-dfls-changelog.php:138
-msgid "The lost-phone answer for your own account said “Forget my’s browsers”."
+msgid "Locked tight"
 msgstr ""
 
-#: includes/class-dfls-changelog.php:144
-msgid "The Brain, everywhere"
+#: includes/class-dfls-changelog.php:140
+msgid "When strangers from several addresses guess one real account’s password, every further stranger is locked out on the first wrong try. Your own people are never affected."
+msgstr ""
+
+#: includes/class-dfls-changelog.php:141
+msgid "“Lost your password?” can no longer flood anyone’s inbox, and it never reveals whether an account exists."
+msgstr ""
+
+#: includes/class-dfls-changelog.php:142
+msgid "Wrong application passwords over the REST API now count toward lockouts."
+msgstr ""
+
+#: includes/class-dfls-changelog.php:145
+msgid "Many guesses fired at the same moment could slip past the limit. Strikes are now counted in one database step."
 msgstr ""
 
 #: includes/class-dfls-changelog.php:146
-msgid "Ask the Brain is now on your Login Security dashboard and in a box on the WordPress dashboard itself — the first thing you see after signing in."
+msgid "An IPv6 attacker could hop to a fresh address after each lockout. Lockouts now cover the whole /64 block."
 msgstr ""
 
 #: includes/class-dfls-changelog.php:147
-msgid "It holds a real conversation: it forgives typos, understands Afrikaans as well as English, and remembers what you were talking about — “why can’t Sarah sign in?” then “unlock her”, “how many attacks this month?” then “and last month?”."
+msgid "The Activity CSV export could carry spreadsheet formulas typed in as usernames."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:148
-msgid "Answers come with the numbers, the trend against the period before and a small chart: “when was the last attack?”, “when do they attack?”, “which usernames do bots try?”, “what is my IP?”."
+#: includes/class-dfls-changelog.php:153
+msgid "Praat Afrikaans"
 msgstr ""
 
-#: includes/class-dfls-changelog.php:149
-msgid "It explains every feature in plain English (“what is the Autopilot?”) and answers how-to questions with a button to the right screen (“how do I unlock myself?”)."
+#: includes/class-dfls-changelog.php:155
+msgid "Ask the Brain in Afrikaans and it answers in Afrikaans — the answers, the buttons, the numbers and the times. Switch language mid-conversation and it follows you."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:150
-msgid "Lost phone? Ask “who is signed in right now?” or “sign Sarah out of every device”."
+#: includes/class-dfls-changelog.php:156
+msgid "An Undo button after blocking or trusting an address, changing the protection level or flipping a switch from the chat."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:151
-msgid "A heat-map on the Brain page shows when the attacks come, and the Brain keeps a diary of everything it did by itself."
+#: includes/class-dfls-changelog.php:157
+msgid "The Dashboard and Ask the Brain now fit a phone screen: no sideways scrolling, full-width answers."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:152
-msgid "The Brain’s weekly letter: its plain-English story of the week, emailed every Monday. Off until you switch it on."
-msgstr ""
-
-#: includes/class-dfls-changelog.php:161
-msgid "Ask the Brain: type a question in plain English — “is my site safe?”, “why can’t Sarah sign in?”, “unlock 203.0.113.7”, “make it stricter” — and it answers from what it knows about your site, with the fix as one button. Its own language engine runs on your site; nothing is sent to an AI service."
-msgstr ""
-
-#: includes/class-dfls-changelog.php:162
-msgid "It checks its own work. When a real person it had doubted signs in, it notes the mistake; twice in a month and it demands more certainty before acting, then eases back after a clean month."
-msgstr ""
-
-#: includes/class-dfls-changelog.php:163
-msgid "It works out by itself which usernames only bots use — once several different addresses try a name nobody here has — and locks them out on the first try. Never on a network your people use."
-msgstr ""
-
-#: includes/class-dfls-changelog.php:164
-msgid "It learns from DadsFam AntiSpam: an address caught sending spam to your forms is treated with suspicion if it then tries to sign in."
-msgstr ""
-
-#: includes/class-dfls-changelog.php:165
-msgid "It shows which real accounts are having their passwords guessed. With Pro, the smart sign-in check now also asks for a code when someone signs in straight after a guessing spree on that account."
+#: includes/class-dfls-changelog.php:160
+msgid "The lost-phone answer for your own account said “Forget my’s browsers”."
 msgstr ""
 
 #: includes/class-dfls-changelog.php:166
-msgid "A weekly story in plain English: attacks, bots stopped on the first try, typos forgiven, and whether any real person was locked out."
+msgid "The Brain, everywhere"
+msgstr ""
+
+#: includes/class-dfls-changelog.php:168
+msgid "Ask the Brain is now on your Login Security dashboard and in a box on the WordPress dashboard itself — the first thing you see after signing in."
 msgstr ""
 
 #: includes/class-dfls-changelog.php:169
-msgid "Bots stopped by a CAPTCHA never showed up here, so a site under attack could look quiet. They are now counted, and never as a strike against anyone."
+msgid "It holds a real conversation: it forgives typos, understands Afrikaans as well as English, and remembers what you were talking about — “why can’t Sarah sign in?” then “unlock her”, “how many attacks this month?” then “and last month?”."
+msgstr ""
+
+#: includes/class-dfls-changelog.php:170
+msgid "Answers come with the numbers, the trend against the period before and a small chart: “when was the last attack?”, “when do they attack?”, “which usernames do bots try?”, “what is my IP?”."
+msgstr ""
+
+#: includes/class-dfls-changelog.php:171
+msgid "It explains every feature in plain English (“what is the Autopilot?”) and answers how-to questions with a button to the right screen (“how do I unlock myself?”)."
+msgstr ""
+
+#: includes/class-dfls-changelog.php:172
+msgid "Lost phone? Ask “who is signed in right now?” or “sign Sarah out of every device”."
+msgstr ""
+
+#: includes/class-dfls-changelog.php:173
+msgid "A heat-map on the Brain page shows when the attacks come, and the Brain keeps a diary of everything it did by itself."
 msgstr ""
 
 #: includes/class-dfls-changelog.php:174
-msgid "28 September 2026"
-msgstr ""
-
-#: includes/class-dfls-changelog.php:175
-msgid "Its own Brain"
-msgstr ""
-
-#: includes/class-dfls-changelog.php:177
-msgid "The Brain: the plugin now learns, on your site and nowhere else, who your real people are and how bots behave — and explains every sign-in attempt in plain words (“97% bot: posted straight at the form without opening it, no language setting”)."
-msgstr ""
-
-#: includes/class-dfls-changelog.php:178
-msgid "Recognised browsers: a browser that has signed in before is never locked out by its address again, and its typos do not count against it — so a customer on the same connection as a bot, or a family sharing one line, keeps getting in."
-msgstr ""
-
-#: includes/class-dfls-changelog.php:179
-msgid "Obvious bots are locked out on their first wrong password, but only when the Brain is almost certain and two hard clues agree. Real browsers can never trip it."
-msgstr ""
-
-#: includes/class-dfls-changelog.php:180
-msgid "Autopilot: raises the shields during an attack (strangers get half the tries), keeps attacking networks away for a day, three days, then a week, and lowers everything again once it is quiet. Networks your people use are never touched."
-msgstr ""
-
-#: includes/class-dfls-changelog.php:181
-msgid "Unlock by email: the lockout message now offers an unlock link that goes to the account’s own email address."
-msgstr ""
-
-#: includes/class-dfls-changelog.php:182
-msgid "Self-repair: fixes the Cloudflare and proxy settings that let one bot lock everybody out, rebuilds missing tables, stops the site locking itself out, and says what it did."
+msgid "The Brain’s weekly letter: its plain-English story of the week, emailed every Monday. Off until you switch it on."
 msgstr ""
 
 #: includes/class-dfls-changelog.php:183
-msgid "Smarter new-sign-in emails: only when both the browser and the network are new to that person, not every time a phone changes address."
+msgid "Ask the Brain: type a question in plain English — “is my site safe?”, “why can’t Sarah sign in?”, “unlock 203.0.113.7”, “make it stricter” — and it answers from what it knows about your site, with the fix as one button. Its own language engine runs on your site; nothing is sent to an AI service."
 msgstr ""
 
 #: includes/class-dfls-changelog.php:184
-msgid "Remote control through WordPress Abilities, a Support tab and this What’s new tab."
+msgid "It checks its own work. When a real person it had doubted signs in, it notes the mistake; twice in a month and it demands more certainty before acting, then eases back after a clean month."
+msgstr ""
+
+#: includes/class-dfls-changelog.php:185
+msgid "It works out by itself which usernames only bots use — once several different addresses try a name nobody here has — and locks them out on the first try. Never on a network your people use."
+msgstr ""
+
+#: includes/class-dfls-changelog.php:186
+msgid "It learns from DadsFam AntiSpam: an address caught sending spam to your forms is treated with suspicion if it then tries to sign in."
 msgstr ""
 
 #: includes/class-dfls-changelog.php:187
-msgid "Opening the sign-in page was being counted as a wrong password. With “Don’t say which part was wrong” switched on (the default), WordPress’s harmless “the fields are empty” answer was turned into “incorrect password”, so every visit to the page cost a strike — enough on its own to lock a real person out on the Strict setting. Fixed at the source, the phantom records are removed on update, and anyone who signed in successfully and was still locked out is let back in."
+msgid "It shows which real accounts are having their passwords guessed. With Pro, the smart sign-in check now also asks for a code when someone signs in straight after a guessing spree on that account."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:192
-msgid "13 September 2026"
+#: includes/class-dfls-changelog.php:188
+msgid "A weekly story in plain English: attacks, bots stopped on the first try, typos forgiven, and whether any real person was locked out."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:193
-msgid "Review fixes"
+#: includes/class-dfls-changelog.php:191
+msgid "Bots stopped by a CAPTCHA never showed up here, so a site under attack could look quiet. They are now counted, and never as a strike against anyone."
 msgstr ""
 
 #: includes/class-dfls-changelog.php:196
-msgid "Removed our branding from the emails the plugin sends to your users, and fixed the plugin’s homepage link."
+msgid "28 September 2026"
+msgstr ""
+
+#: includes/class-dfls-changelog.php:197
+msgid "Its own Brain"
+msgstr ""
+
+#: includes/class-dfls-changelog.php:199
+msgid "The Brain: the plugin now learns, on your site and nowhere else, who your real people are and how bots behave — and explains every sign-in attempt in plain words (“97% bot: posted straight at the form without opening it, no language setting”)."
+msgstr ""
+
+#: includes/class-dfls-changelog.php:200
+msgid "Recognised browsers: a browser that has signed in before is never locked out by its address again, and its typos do not count against it — so a customer on the same connection as a bot, or a family sharing one line, keeps getting in."
 msgstr ""
 
 #: includes/class-dfls-changelog.php:201
-msgid "10 September 2026"
+msgid "Obvious bots are locked out on their first wrong password, but only when the Brain is almost certain and two hard clues agree. Real browsers can never trip it."
 msgstr ""
 
 #: includes/class-dfls-changelog.php:202
-msgid "Find any setting"
+msgid "Autopilot: raises the shields during an attack (strangers get half the tries), keeps attacking networks away for a day, three days, then a week, and lowers everything again once it is quiet. Networks your people use are never touched."
+msgstr ""
+
+#: includes/class-dfls-changelog.php:203
+msgid "Unlock by email: the lockout message now offers an unlock link that goes to the account’s own email address."
 msgstr ""
 
 #: includes/class-dfls-changelog.php:204
+msgid "Self-repair: fixes the Cloudflare and proxy settings that let one bot lock everybody out, rebuilds missing tables, stops the site locking itself out, and says what it did."
+msgstr ""
+
+#: includes/class-dfls-changelog.php:205
+msgid "Smarter new-sign-in emails: only when both the browser and the network are new to that person, not every time a phone changes address."
+msgstr ""
+
+#: includes/class-dfls-changelog.php:206
+msgid "Remote control through WordPress Abilities, a Support tab and this What’s new tab."
+msgstr ""
+
+#: includes/class-dfls-changelog.php:209
+msgid "Opening the sign-in page was being counted as a wrong password. With “Don’t say which part was wrong” switched on (the default), WordPress’s harmless “the fields are empty” answer was turned into “incorrect password”, so every visit to the page cost a strike — enough on its own to lock a real person out on the Strict setting. Fixed at the source, the phantom records are removed on update, and anyone who signed in successfully and was still locked out is let back in."
+msgstr ""
+
+#: includes/class-dfls-changelog.php:214
+msgid "13 September 2026"
+msgstr ""
+
+#: includes/class-dfls-changelog.php:215
+msgid "Review fixes"
+msgstr ""
+
+#: includes/class-dfls-changelog.php:218
+msgid "Removed our branding from the emails the plugin sends to your users, and fixed the plugin’s homepage link."
+msgstr ""
+
+#: includes/class-dfls-changelog.php:223
+msgid "10 September 2026"
+msgstr ""
+
+#: includes/class-dfls-changelog.php:224
+msgid "Find any setting"
+msgstr ""
+
+#: includes/class-dfls-changelog.php:226
 msgid "A search box that filters every setting, and a save bar that lights up when something has changed."
 msgstr ""
 
-#: includes/class-dfls-changelog.php:210
+#: includes/class-dfls-changelog.php:232
 msgid "1 September 2026"
 msgstr ""
 
-#: includes/class-dfls-changelog.php:211
+#: includes/class-dfls-changelog.php:233
 msgid "New dashboard"
 msgstr ""
 
-#: includes/class-dfls-changelog.php:213
+#: includes/class-dfls-changelog.php:235
 msgid "The DadsFam dashboard, “Never lock me out”, instant lockout for bot usernames, protection levels, Cloudflare and proxy support, and the DFLS_DISABLE_LOCKOUTS recovery switch."
 msgstr ""
 

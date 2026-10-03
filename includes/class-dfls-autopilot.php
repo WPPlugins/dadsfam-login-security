@@ -469,6 +469,13 @@ class DFLS_Autopilot {
 			}
 		}
 
+		// Slow guessing on real accounts: a few tries a day from one network, for a week.
+		foreach ( self::slow_guessers() as $cidr => $n ) {
+			if ( self::block( $bans, $cidr, $n['probe'], 'narrow', $n['ips'], $n['total'], $now, $n['why'] ) ) {
+				$added[] = $cidr;
+			}
+		}
+
 		// Three blocked neighbourhoods in one provider range: block the range.
 		$wide = array();
 		foreach ( $bans as $cidr => $b ) {
@@ -495,7 +502,7 @@ class DFLS_Autopilot {
 	 *
 	 * @return bool Whether a new block was added.
 	 */
-	private static function block( array &$bans, $cidr, $probe, $width, $ips, $hits, $now ) {
+	private static function block( array &$bans, $cidr, $probe, $width, $ips, $hits, $now, $why = '' ) {
 		if ( isset( $bans[ $cidr ] ) && (int) $bans[ $cidr ]['until'] > $now ) {
 			return false;
 		}
@@ -521,7 +528,13 @@ class DFLS_Autopilot {
 			'ips'    => (int) $ips,
 			'hits'   => (int) $hits,
 			'pardon' => 0,
+			'why'    => (string) $why,
 		);
+		if ( '' !== $why ) {
+			/* translators: %s: number of days. */
+			self::journal( 'block', $why . ' ' . sprintf( _n( 'Blocked for %s day.', 'Blocked for %s days.', $days, 'dadsfam-login-security' ), number_format_i18n( $days ) ) );
+			return true;
+		}
 		self::journal(
 			'block',
 			'wide' === $width
@@ -545,6 +558,103 @@ class DFLS_Autopilot {
 	 * @param string $cidr Range.
 	 * @return bool
 	 */
+	/**
+	 * Networks working slowly through real accounts' passwords: a few tries a day, too slow for
+	 * the 24-hour rule. Seven days; only tries that scored like a bot, only on real accounts.
+	 *
+	 * @return array cidr => ips, total, probe, why
+	 */
+	private static function slow_guessers() {
+		global $wpdb;
+		$since = gmdate( 'Y-m-d H:i:s', strtotime( current_time( 'mysql' ) ) - 7 * DAY_IN_SECONDS );
+		$rows  = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table; runs at most once
+			$wpdb->prepare(
+				"SELECT ip, username, SUM( CASE WHEN label = 'a' OR score >= %d THEN 1 ELSE 0 END ) AS strong, SUM( CASE WHEN label = '' AND ( score IS NULL OR score = 0 ) THEN 1 ELSE 0 END ) AS unscored, MIN( log_time ) AS first, MAX( log_time ) AS last FROM {$wpdb->prefix}dfls_log WHERE log_time >= %s AND ip <> '' AND username <> '' AND status = 'failed' GROUP BY ip, username",
+				DFLS_Brain::likely_line(),
+				$since
+			)
+		);
+		$nets  = array();
+		$real  = array();
+		foreach ( (array) $rows as $r ) {
+			$name = (string) $r->username;
+			if ( ! array_key_exists( $name, $real ) ) {
+				$real[ $name ] = DFLS_Brain::user_for( $name );
+			}
+			if ( ! $real[ $name ] || DFLS_Plugin::is_whitelisted( (string) $r->ip ) ) {
+				continue;
+			}
+			$cidr = self::cidr_of( (string) $r->ip );
+			if ( '' === $cidr ) {
+				continue;
+			}
+			if ( ! isset( $nets[ $cidr ] ) ) {
+				$nets[ $cidr ] = array(
+					'ips'      => array(),
+					'total'    => 0,
+					'strong'   => 0,
+					'unscored' => 0,
+					'first'    => (string) $r->first,
+					'last'     => (string) $r->last,
+					'probe'    => (string) $r->ip,
+					'who'      => array(),
+				);
+			}
+			if ( (int) $r->strong + (int) $r->unscored < 1 ) {
+				continue; // Tries that scored like a person never count.
+			}
+			$nets[ $cidr ]['ips'][ (string) $r->ip ] = true;
+			$nets[ $cidr ]['strong']                += (int) $r->strong;
+			$nets[ $cidr ]['unscored']              += (int) $r->unscored;
+			$nets[ $cidr ]['total']                 += (int) $r->strong + (int) $r->unscored;
+			$nets[ $cidr ]['first']                  = min( $nets[ $cidr ]['first'], (string) $r->first );
+			$nets[ $cidr ]['last']                   = max( $nets[ $cidr ]['last'], (string) $r->last );
+			$who                                     = $real[ $name ];
+			$nets[ $cidr ]['who'][ $who->display_name ? $who->display_name : $who->user_login ] = true;
+		}
+		$out = array();
+		foreach ( $nets as $cidr => $n ) {
+			// Enough addresses and tries; and when unscored tries are needed to get there, only a slow
+			// pattern (spread over 6 hours or more) counts - never a real person's frustrated minutes.
+			$slow = strtotime( $n['last'] ) - strtotime( $n['first'] ) >= 6 * HOUR_IN_SECONDS;
+			if ( count( $n['ips'] ) < 4 || $n['total'] < 10 || ( $n['strong'] < 10 && ! $slow ) ) {
+				continue;
+			}
+			$out[ $cidr ] = array(
+				'ips'   => count( $n['ips'] ),
+				'total' => $n['total'],
+				'probe' => $n['probe'],
+				'why'   => sprintf(
+					/* translators: 1: network, 2: names, 3: e.g. "16 tries", 4: e.g. "8 addresses". */
+					__( 'Blocked %1$s by myself: it was working slowly through %2$s’s password, %3$s from %4$s this week.', 'dadsfam-login-security' ),
+					$cidr,
+					implode( ', ', array_slice( array_keys( $n['who'] ), 0, 3 ) ),
+					/* translators: %s: number. */
+					sprintf( _n( '%s try', '%s tries', $n['total'], 'dadsfam-login-security' ), number_format_i18n( $n['total'] ) ),
+					/* translators: %s: number. */
+					sprintf( _n( '%s address', '%s addresses', count( $n['ips'] ), 'dadsfam-login-security' ), number_format_i18n( count( $n['ips'] ) ) )
+				),
+			);
+		}
+		return $out;
+	}
+
+	/**
+	 * Blocks the Brain put on by itself for a reason worth telling (slow guessing), still active.
+	 *
+	 * @param int $days How far back.
+	 * @return array cidr => ban
+	 */
+	public static function by_myself( $days = 7 ) {
+		$out = array();
+		foreach ( self::bans() as $cidr => $b ) {
+			if ( ! empty( $b['why'] ) && (int) $b['at'] > time() - max( 1, (int) $days ) * DAY_IN_SECONDS ) {
+				$out[ $cidr ] = $b;
+			}
+		}
+		return $out;
+	}
+
 	public static function lift( $cidr ) {
 		$bans = self::bans_raw();
 		if ( ! isset( $bans[ $cidr ] ) ) {

@@ -47,6 +47,15 @@ class DFLS_Assistant {
 	/** Option: who an admin helped from the Brain, and when (for "how did it go?"). */
 	const HELPED = 'dfls_brain_helped';
 
+	/** Option: ways the admin taught the Brain to ask things (question => answer). */
+	const PHRASES = 'dfls_brain_phrases';
+
+	/** Log rows that are real sign-ins. */
+	const SIGNED_IN = array( 'success', 'rescued', 'passkey_login', 'magic_login' );
+
+	/** Log rows that prove the real person was at that address (sign-ins, and what only they can do). */
+	const THEM = array( 'success', 'rescued', 'passkey_login', 'magic_login', 'device_trusted', 'passkey_added' );
+
 	/**
 	 * Real words that are also everyday slips of a word the Brain knows. Each is fixed
 	 * only where the slip is plain: "this weak" is "this week", "a weak password" is not.
@@ -520,6 +529,14 @@ class DFLS_Assistant {
 			}
 		}
 		// Sentences that keywords alone miss.
+		// "What have you learned?": the ways you taught it, and what it learned by itself.
+		if ( preg_match( '/\bwhat (have|did) you (learned?|learnt)\b|\bwhat have i taught you\b|\bwhat did i teach you\b/', $q ) ) {
+			$score['learned'] = ( isset( $score['learned'] ) ? $score['learned'] : 0 ) + 7;
+		}
+		// "How accurate are you?", "can I trust you?": its own track record.
+		if ( preg_match( '/\bhow (accurate|reliable) are you\b|\bhow often are you (wrong|right)\b|\bdo you (ever )?make mistakes\b|\bcan i trust you\b|\bare you ever wrong\b|\byour (accuracy|track record)\b/', $q ) ) {
+			$score['brain'] = ( isset( $score['brain'] ) ? $score['brain'] : 0 ) + 7;
+		}
 		// "What have you noticed?", "anything I should know?": the Brain's own observations.
 		if ( preg_match( '/\bwhat (have|did) you (notice|noticed|spot|spotted|see|seen|find|found)\b|\banything (i|we) (should|need to) know\b|\bwhat should (i|we) know\b|\banything (important|worrying|to worry about)\b|\bany (concerns|worries)\b/', $q ) ) {
 			$score['noticed'] = ( isset( $score['noticed'] ) ? $score['noticed'] : 0 ) + 6;
@@ -670,6 +687,9 @@ class DFLS_Assistant {
 			'ip'     => '',
 			'user'   => 0,
 			'focus'  => '',
+			'miss'   => '',
+			'mt'     => 0,
+			'offer'  => array(),
 		);
 		if ( isset( $c['intent'] ) && is_string( $c['intent'] ) && isset( self::intents()[ $c['intent'] ] ) ) {
 			$out['intent'] = $c['intent'];
@@ -685,6 +705,11 @@ class DFLS_Assistant {
 		}
 		if ( isset( $c['focus'] ) && in_array( $c['focus'], array( 'ip', 'user' ), true ) ) {
 			$out['focus'] = $c['focus'];
+		}
+		if ( ! empty( $c['miss'] ) && is_string( $c['miss'] ) && ! empty( $c['mt'] ) ) {
+			$out['miss']  = self::norm_q( $c['miss'] );
+			$out['mt']    = (int) $c['mt'];
+			$out['offer'] = isset( $c['offer'] ) && is_array( $c['offer'] ) ? array_values( array_filter( array_map( 'strval', $c['offer'] ), array( __CLASS__, 'learnable' ) ) ) : array();
 		}
 		return $out;
 	}
@@ -1007,6 +1032,17 @@ class DFLS_Assistant {
 				$understood = 'guess';
 			}
 		}
+		// Words you taught it: a question it once missed, then you rephrased it or picked one of
+		// its guesses. It only ever chooses what to show you; actions still need a click.
+		$taught = '';
+		if ( in_array( $intent, array( 'unknown', 'guess' ), true ) && 'af' !== self::$lang_now && ! $e['ips'] && ! $e['user'] && '' === $e['range'] ) {
+			$taught = self::taught_intent( $q0 );
+			if ( '' !== $taught ) {
+				$intent     = $taught;
+				$guess      = array();
+				$understood = 'taught';
+			}
+		}
 		// "Unlock her", "block it", "why?": carry on with whoever it was about.
 		if ( ! $e['ips'] && ! $e['user'] && '' === $e['range'] && ! $e['all'] ) {
 			$pron  = (bool) preg_match( '/\b(him|her|them|they|it|that one|this one|that address|that person|hom|haar|dit|daardie een|hulle|daarvan|daaroor)\b/', $q );
@@ -1043,6 +1079,15 @@ class DFLS_Assistant {
 			$intent = 'which';
 		}
 
+		// Learn from a miss: within three minutes you picked one of its guesses, or asked again
+		// in words that share something with what it missed. Never from addresses or numbers.
+		$learned_now = '';
+		if ( '' !== $ctx['miss'] && (int) $ctx['mt'] > time() - 180 && '' === $taught && self::learnable( $intent ) && ! preg_match( '/[0-9@]/', $ctx['miss'] ) ) {
+			if ( in_array( $intent, $ctx['offer'], true ) || array_intersect( self::words( $ctx['miss'] ), self::words( self::norm_q( $q0 ) ) ) ) {
+				self::learn_phrase( $ctx['miss'], $intent );
+				$learned_now = $ctx['miss'];
+			}
+		}
 		switch ( $intent ) {
 			case 'help':
 				$r = self::help();
@@ -1149,6 +1194,9 @@ class DFLS_Assistant {
 			case 'guess':
 				$r = self::did_you_mean( $guess );
 				break;
+			case 'learned':
+				$r = self::learned();
+				break;
 			case 'noticed':
 				$r = self::noticed();
 				break;
@@ -1165,6 +1213,10 @@ class DFLS_Assistant {
 				$r = self::reply( __( 'I did not quite catch that. I know about sign-ins, lockouts, attacks, your people and everything this plugin does. Try one of these:', 'dadsfam-login-security' ), array(), self::starters() );
 		}
 
+		if ( '' !== $learned_now ) {
+			/* translators: %s: what you asked before. */
+			$r['text'] = (string) $r['text'] . "\n" . sprintf( __( 'Got it: next time, “%s” means this.', 'dadsfam-login-security' ), $learned_now );
+		}
 		// Remember what this was about, for "unlock her", "block it", "and yesterday?".
 		$focus = isset( $r['focus'] ) ? $r['focus'] : array();
 		unset( $r['focus'] );
@@ -1180,6 +1232,12 @@ class DFLS_Assistant {
 		);
 		if ( '' !== $understood ) {
 			$r['context']['understood'] = $understood;
+		}
+		// A miss: remember it for one more question, so a rephrase or a picked guess can teach it.
+		if ( in_array( $intent, array( 'unknown', 'guess' ), true ) && 'af' !== self::$lang_now && ! preg_match( '/[0-9@]/', (string) $q0 ) ) {
+			$r['context']['miss']  = self::norm_q( $q0 );
+			$r['context']['mt']    = time();
+			$r['context']['offer'] = 'guess' === $intent ? array_slice( array_keys( (array) $guess ), 0, 3 ) : array();
 		}
 		return $r;
 	}
@@ -1894,7 +1952,7 @@ class DFLS_Assistant {
 		$last_ok = null;
 		$after   = array();
 		foreach ( (array) $rows as $r ) {
-			if ( in_array( (string) $r->status, array( 'success', 'rescued' ), true ) ) {
+			if ( in_array( (string) $r->status, self::SIGNED_IN, true ) ) {
 				$last_ok = $r;
 				$after   = array();
 			} else {
@@ -1960,7 +2018,7 @@ class DFLS_Assistant {
 				$name,
 				/* translators: %s: number. */
 				sprintf( _n( '%s wrong try', '%s wrong tries', count( $mine ), 'dadsfam-login-security' ), number_format_i18n( count( $mine ) ) ),
-				DFLS_Brain::family_label( DFLS_Brain::ua_family( (string) $first->user_agent ) ),
+				self::their_browser( (string) $first->user_agent ),
 				self::ago( (string) $first->log_time )
 			);
 			$actions[] = $reset;
@@ -1973,11 +2031,15 @@ class DFLS_Assistant {
 				$name,
 				/* translators: %s: number. */
 				sprintf( _n( '%s wrong try', '%s wrong tries', count( $maybe ), 'dadsfam-login-security' ), number_format_i18n( count( $maybe ) ) ),
-				DFLS_Brain::family_label( DFLS_Brain::ua_family( (string) $first->user_agent ) ),
+				self::their_browser( (string) $first->user_agent ),
 				self::ago( (string) $first->log_time )
 			);
 			$actions[] = $reset;
 		} elseif ( $last_ok ) {
+			$net = $c['strangers'] ? self::one_network( $after, $c ) : null;
+			if ( $net ) {
+				$actions[] = $net;
+			}
 			$verdict = $c['strangers']
 				/* translators: 1: name, 2: time ago. */
 				? sprintf( __( 'In short: %1$s is fine. They signed in %2$s; the wrong passwords since came from strangers guessing, not from them.', 'dadsfam-login-security' ), $name, self::ago( (string) $last_ok->log_time ) )
@@ -1987,6 +2049,21 @@ class DFLS_Assistant {
 			$trouble = true;
 			/* translators: 1: name, 2: time ago. */
 			$verdict = sprintf( __( 'In short: %1$s knows their password (they got it right %2$s) but has not finished signing in yet.', 'dadsfam-login-security' ), $name, self::ago( $pw_ok ) );
+		} elseif ( $c['strangers'] && ! $last_ok && self::stranger_tries( $after, $c ) >= 3 ) {
+			$tries   = self::stranger_tries( $after, $c );
+			$verdict = sprintf(
+				/* translators: 1: name, 2: e.g. "16 tries", 3: e.g. "8 addresses". */
+				__( 'In short: strangers are guessing %1$s’s password: %2$s from %3$s, and none of them got in. Nothing is wrong with %1$s’s own sign-in.', 'dadsfam-login-security' ),
+				$name,
+				/* translators: %s: number. */
+				sprintf( _n( '%s try', '%s tries', $tries, 'dadsfam-login-security' ), number_format_i18n( $tries ) ),
+				/* translators: %s: number. */
+				sprintf( _n( '%s address', '%s addresses', count( $c['strangers'] ), 'dadsfam-login-security' ), number_format_i18n( count( $c['strangers'] ) ) )
+			);
+			$net = self::one_network( $after, $c );
+			if ( $net ) {
+				$actions[] = $net;
+			}
 		} elseif ( (int) $p['logins'] > 0 ) {
 			/* translators: %s: name. */
 			$verdict = sprintf( __( 'In short: %s has not tried to sign in this week, so nothing is wrong on this side.', 'dadsfam-login-security' ), $name );
@@ -2162,7 +2239,7 @@ class DFLS_Assistant {
 			if ( ! $u ) {
 				continue;
 			}
-			if ( in_array( (string) $r->status, array( 'success', 'rescued' ), true ) ) {
+			if ( in_array( (string) $r->status, self::SIGNED_IN, true ) ) {
 				$people[ (int) $u->ID ] = array(); // They got in: only what came after counts.
 				continue;
 			}
@@ -2263,7 +2340,7 @@ class DFLS_Assistant {
 		/* translators: %s: time span. */
 		$ago = sprintf( __( '%s ago', 'dadsfam-login-security' ), human_time_diff( (int) $last['t'], time() ) );
 		$in  = $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table, on request.
-			$wpdb->prepare( "SELECT log_time FROM {$wpdb->prefix}dfls_log WHERE ( username = %s OR username = %s ) AND status IN ('success','rescued') AND log_time >= %s ORDER BY id ASC LIMIT 1", $user->user_login, $user->user_email, $since )
+			$wpdb->prepare( "SELECT log_time FROM {$wpdb->prefix}dfls_log WHERE ( username = %s OR username = %s ) AND status IN ('success','rescued','passkey_login','magic_login') AND log_time >= %s ORDER BY id ASC LIMIT 1", $user->user_login, $user->user_email, $since )
 		);
 		if ( $in ) {
 			$later = human_time_diff( (int) $last['t'], (int) strtotime( get_gmt_from_date( (string) $in ) . ' UTC' ) );
@@ -2337,7 +2414,22 @@ class DFLS_Assistant {
 	 */
 	public static function insights() {
 		global $wpdb;
-		$out   = array();
+		$out = array();
+		foreach ( array_slice( DFLS_Autopilot::by_myself( 7 ), 0, 2, true ) as $cidr => $ban ) {
+			$out[] = array(
+				/* translators: 1: what it did and why, 2: time ago. */
+				'text'   => sprintf( __( '%1$s (%2$s ago)', 'dadsfam-login-security' ), (string) $ban['why'], human_time_diff( (int) $ban['at'], time() ) ),
+				'button' => self::button(
+					/* translators: %s: network. */
+					sprintf( __( 'Undo: unblock %s', 'dadsfam-login-security' ), $cidr ),
+					'lift_network',
+					$cidr,
+					/* translators: %s: network. */
+					sprintf( __( 'Lift the block on %s? It will not be blocked again for a week.', 'dadsfam-login-security' ), $cidr )
+				),
+				'ask'    => __( 'What did you do by yourself?', 'dadsfam-login-security' ),
+			);
+		}
 		$since = gmdate( 'Y-m-d H:i:s', strtotime( current_time( 'mysql' ) ) - 7 * DAY_IN_SECONDS );
 		$rows  = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table, on request.
 			$wpdb->prepare( "SELECT username, COUNT(*) AS tries, COUNT(DISTINCT ip) AS ips FROM {$wpdb->prefix}dfls_log WHERE status = 'failed' AND username <> '' AND log_time >= %s GROUP BY username HAVING tries >= 8 AND ips >= 4 ORDER BY tries DESC LIMIT 5", $since )
@@ -2356,6 +2448,9 @@ class DFLS_Assistant {
 					$net          = implode( '.', array_slice( explode( '.', $ip ), 0, 3 ) );
 					$nets[ $net ] = ( isset( $nets[ $net ] ) ? $nets[ $net ] : 0 ) + 1;
 				}
+			}
+			if ( $ips && DFLS_Autopilot::banned( (string) reset( $ips ) ) ) {
+				continue; // Already blocked, by you or by itself.
 			}
 			arsort( $nets );
 			$top  = (string) key( $nets );
@@ -2481,7 +2576,7 @@ class DFLS_Assistant {
 		$mine   = 0;
 		$others = 0;
 		foreach ( $rows as $r ) {
-			if ( in_array( (string) $r->status, array( 'success', 'rescued' ), true ) ) {
+			if ( in_array( (string) $r->status, self::SIGNED_IN, true ) ) {
 				$ok[] = $r;
 			} elseif ( 'failed' === (string) $r->status ) {
 				if ( isset( $c['theirs'][ (string) $r->ip ] ) ) {
@@ -2547,6 +2642,193 @@ class DFLS_Assistant {
 	}
 
 	/**
+	 * A question boiled down for remembering: lower case, plain words, one space.
+	 *
+	 * @param string $q Question.
+	 * @return string
+	 */
+	private static function norm_q( $q ) {
+		$q = strtolower( wp_strip_all_tags( (string) $q ) );
+		$q = preg_replace( '/[^a-z0-9@\.\s]+/', ' ', str_replace( array( '’', "'" ), '', $q ) );
+		return substr( trim( preg_replace( '/\s+/', ' ', (string) $q ) ), 0, 160 );
+	}
+
+	/**
+	 * The words that carry meaning (no "the", "is", "what"...).
+	 *
+	 * @param string $norm Boiled-down question.
+	 * @return array
+	 */
+	private static function words( $norm ) {
+		$stop = array( 'a', 'an', 'the', 'is', 'are', 'was', 'were', 'be', 'been', 'do', 'does', 'did', 'i', 'me', 'my', 'we', 'our', 'us', 'you', 'your', 'it', 'its', 'of', 'to', 'in', 'on', 'at', 'for', 'and', 'or', 'with', 'what', 'whats', 'who', 'whos', 'how', 'why', 'when', 'where', 'which', 'this', 'that', 'there', 'here', 'can', 'could', 'would', 'should', 'please', 'tell', 'show', 'give', 'any', 'anything', 'someone', 'something', 'brain', 'hey', 'hi', 'so', 'just', 'about', 'all', 'some', 'get', 'got', 'have', 'has', 'had', 'from', 'up', 'out', 'now', 'today', 'lately', 'right' );
+		return array_values( array_diff( array_unique( array_filter( explode( ' ', (string) $norm ), 'strlen' ) ), $stop ) );
+	}
+
+	/**
+	 * Ways the admin taught the Brain to ask things: boiled-down question => intent, time, uses.
+	 *
+	 * @return array
+	 */
+	private static function phrases() {
+		$p = get_option( self::PHRASES, array() );
+		return is_array( $p ) ? $p : array();
+	}
+
+	/**
+	 * Remember that a question it missed means an answer it knows.
+	 *
+	 * @param string $norm   Boiled-down question.
+	 * @param string $intent What it means.
+	 */
+	private static function learn_phrase( $norm, $intent ) {
+		$p = self::phrases();
+		unset( $p[ $norm ] );
+		$p[ $norm ] = array(
+			'i' => (string) $intent,
+			't' => time(),
+			'n' => 0,
+		);
+		update_option( self::PHRASES, array_slice( $p, -200, null, true ), false );
+	}
+
+	/**
+	 * What a question means, if the admin taught it: the same words, or nearly all of them.
+	 *
+	 * @param string $q Question as asked.
+	 * @return string Intent, or ''.
+	 */
+	private static function taught_intent( $q ) {
+		$norm = self::norm_q( $q );
+		$p    = self::phrases();
+		$hit  = '';
+		if ( isset( $p[ $norm ] ) ) {
+			$hit = $norm;
+		} else {
+			$mine = self::words( $norm );
+			foreach ( $p as $text => $x ) {
+				$theirs = self::words( (string) $text );
+				$both   = count( array_intersect( $mine, $theirs ) );
+				$either = count( array_unique( array_merge( $mine, $theirs ) ) );
+				if ( count( $theirs ) >= 2 && $either && $both / $either >= 0.75 ) {
+					$hit = (string) $text;
+					break;
+				}
+			}
+		}
+		if ( '' === $hit || ! self::learnable( (string) $p[ $hit ]['i'] ) ) {
+			return '';
+		}
+		++$p[ $hit ]['n'];
+		update_option( self::PHRASES, $p, false );
+		return (string) $p[ $hit ]['i'];
+	}
+
+	/**
+	 * Answers a taught question may lead to: plain questions only, never actions.
+	 *
+	 * @param string $intent Intent.
+	 * @return bool
+	 */
+	private static function learnable( $intent ) {
+		return '' !== self::topic_question( $intent ) && ! in_array( $intent, array( 'help', 'myip', 'trust', 'learned' ), true );
+	}
+
+	/**
+	 * "What have you learned?" - the ways you taught it to ask, and what it learned by itself.
+	 *
+	 * @return array
+	 */
+	private static function learned() {
+		$p     = self::phrases();
+		$lines = array();
+		if ( $p ) {
+			/* translators: %s: number. */
+			$lines[] = sprintf( _n( 'You taught me %s way of asking:', 'You taught me %s ways of asking:', count( $p ), 'dadsfam-login-security' ), number_format_i18n( count( $p ) ) );
+			foreach ( array_slice( array_reverse( $p, true ), 0, 8, true ) as $text => $x ) {
+				/* translators: 1: what you asked, 2: the answer it now gives. */
+				$lines[] = '• ' . sprintf( __( '“%1$s” now gets “%2$s”', 'dadsfam-login-security' ), $text, self::topic_question( (string) $x['i'] ) );
+			}
+		} else {
+			$lines[] = __( 'You have not had to teach me any new ways of asking yet. When I do not understand you and you rephrase it, or pick one of my guesses, I remember it for next time.', 'dadsfam-login-security' );
+		}
+		$names = DFLS_Brain::learned_names();
+		if ( $names ) {
+			/* translators: %s: number. */
+			$lines[] = sprintf( _n( 'By myself I have learned %s username that only bots use here.', 'By myself I have learned %s usernames that only bots use here.', count( $names ), 'dadsfam-login-security' ), number_format_i18n( count( $names ) ) );
+		}
+		/* translators: %s: number out of 100. */
+		$lines[] = sprintf( __( 'I call a sign-in a bot from %s out of 100, and I move that line myself when I get one wrong.', 'dadsfam-login-security' ), number_format_i18n( DFLS_Brain::likely_line() ) );
+		$actions = $p ? array( self::button( __( 'Forget what you taught me', 'dadsfam-login-security' ), 'forget_phrases', '', __( 'Forget the ways you taught me to ask things?', 'dadsfam-login-security' ) ) ) : array();
+		return self::reply( implode( "\n", $lines ), $actions, array( __( 'How smart are you?', 'dadsfam-login-security' ), __( 'What did you do by yourself?', 'dadsfam-login-security' ) ) );
+	}
+
+	/**
+	 * How many wrong passwords came from strangers' addresses.
+	 *
+	 * @param array $rows Log rows.
+	 * @param array $c    classify() result.
+	 * @return int
+	 */
+	private static function stranger_tries( array $rows, array $c ) {
+		$n = 0;
+		foreach ( $rows as $r ) {
+			if ( 'failed' === (string) $r->status && isset( $c['strangers'][ (string) $r->ip ] ) ) {
+				++$n;
+			}
+		}
+		return $n;
+	}
+
+	/**
+	 * A "Block 146.70.255.0/24" button when most strangers' tries came from one network.
+	 *
+	 * @param array $rows Log rows.
+	 * @param array $c    classify() result.
+	 * @return array|null
+	 */
+	private static function one_network( array $rows, array $c ) {
+		$nets = array();
+		$all  = 0;
+		foreach ( $rows as $r ) {
+			$ip = (string) $r->ip;
+			if ( 'failed' !== (string) $r->status || ! isset( $c['strangers'][ $ip ] ) || ! filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4 ) ) {
+				continue;
+			}
+			++$all;
+			$net          = implode( '.', array_slice( explode( '.', $ip ), 0, 3 ) );
+			$nets[ $net ] = ( isset( $nets[ $net ] ) ? $nets[ $net ] : 0 ) + 1;
+		}
+		if ( ! $nets ) {
+			return null;
+		}
+		arsort( $nets );
+		$top = (string) key( $nets );
+		if ( (int) reset( $nets ) < max( 4, (int) ceil( 0.6 * $all ) ) || DFLS_Autopilot::banned( $top . '.1' ) ) {
+			return null;
+		}
+		$range = $top . '.0/24';
+		return self::button(
+			/* translators: %s: network. */
+			sprintf( __( 'Block %s', 'dadsfam-login-security' ), $range ),
+			'block_range',
+			$range,
+			/* translators: %s: network. */
+			sprintf( __( 'Block every address in %s from your sign-in page?', 'dadsfam-login-security' ), $range )
+		);
+	}
+
+	/**
+	 * "Safari on Mac", or just "browser" when it cannot tell (never "their own An unknown browser").
+	 *
+	 * @param string $ua User agent.
+	 * @return string
+	 */
+	private static function their_browser( $ua ) {
+		$family = DFLS_Brain::ua_family( (string) $ua );
+		return ( '' === (string) $ua || 0 === strpos( $family, 'other' ) ) ? __( 'browser', 'dadsfam-login-security' ) : DFLS_Brain::family_label( $family );
+	}
+
+	/**
 	 * Sort a person's recent log rows into their own addresses and strangers'.
 	 * An address is theirs if they signed in from it, or if its wrong
 	 * passwords looked like a person typing — never one the Brain judged a bot.
@@ -2555,11 +2837,12 @@ class DFLS_Assistant {
 	 * @return array bad, ips, theirs, strangers, ua
 	 */
 	private static function classify( array $rows ) {
-		$own = array();
-		$ips = array();
-		$bot = array();
-		$ua  = array();
-		$bad = 0;
+		$own    = array();
+		$scored = array();
+		$ips    = array();
+		$bot    = array();
+		$ua     = array();
+		$bad    = 0;
 		foreach ( $rows as $r ) {
 			$ip = (string) $r->ip;
 			if ( '' === $ip ) {
@@ -2568,17 +2851,38 @@ class DFLS_Assistant {
 			if ( ! isset( $ua[ $ip ] ) && ! empty( $r->user_agent ) && 0 !== strpos( DFLS_Brain::ua_family( (string) $r->user_agent ), 'other' ) ) {
 				$ua[ $ip ] = (string) $r->user_agent;
 			}
-			if ( in_array( (string) $r->status, array( 'success', 'rescued' ), true ) || 'h' === (string) $r->label ) {
+			if ( in_array( (string) $r->status, self::THEM, true ) || 'h' === (string) $r->label ) {
 				$own[ $ip ] = true;
 			} elseif ( 'failed' === (string) $r->status ) {
 				++$bad;
 				$ips[ $ip ] = true;
+				if ( null !== $r->score && '' !== $r->score && (int) $r->score > 0 ) {
+					$scored[ $ip ] = true; // The Brain judged it (it was not left unscored).
+				}
 				if ( 'a' === (string) $r->label || ( null !== $r->score && '' !== $r->score && (int) $r->score >= DFLS_Brain::likely_line() ) ) {
 					$bot[ $ip ] = true;
 				}
 			}
 		}
-		$theirs = $own + array_diff_key( $ips, $bot );
+		// A wrong try is theirs only with evidence: an address they used, or a browser they used.
+		// Tries from one or two addresses that the Brain judged and found person-like get the
+		// benefit of the doubt (a new phone), whatever strangers did meanwhile; with no history at
+		// all, so do unjudged ones. Unjudged tries rotating through many addresses never do.
+		$fam = array();
+		foreach ( $rows as $r ) {
+			if ( isset( $own[ (string) $r->ip ] ) && ! empty( $r->user_agent ) ) {
+				$fam[ DFLS_Brain::ua_family( (string) $r->user_agent ) ] = true;
+			}
+		}
+		$human  = array_diff_key( $ips, $bot );
+		$judged = array_intersect_key( $human, $scored ); // Only addresses the Brain judged person-like.
+		$theirs = $own;
+		foreach ( array_keys( $human ) as $ip ) {
+			$f = isset( $ua[ $ip ] ) ? DFLS_Brain::ua_family( (string) $ua[ $ip ] ) : '';
+			if ( ( '' !== $f && isset( $fam[ $f ] ) ) || ( isset( $scored[ $ip ] ) && count( $judged ) <= 2 ) || ( ! $own && count( $human ) <= 2 ) ) {
+				$theirs[ $ip ] = true;
+			}
+		}
 		return array(
 			'bad'       => $bad,
 			'ips'       => $ips,
@@ -2817,6 +3121,11 @@ class DFLS_Assistant {
 			/* translators: %s: usernames. */
 			$lines[] = sprintf( __( 'Usernames I worked out that only bots use: %s.', 'dadsfam-login-security' ), implode( ', ', array_slice( array_keys( $names ), 0, 8 ) ) );
 		}
+		$taught = 'af' !== self::$lang_now ? count( self::phrases() ) : 0; // English only: no English in an Afrikaans answer.
+		if ( $taught ) {
+			/* translators: %s: number. */
+			$lines[] = sprintf( _n( 'You taught me %s new way of asking, and I remember it.', 'You taught me %s new ways of asking, and I remember them.', $taught, 'dadsfam-login-security' ), number_format_i18n( $taught ) );
+		}
 		$top = array();
 		foreach ( $sum['signals'] as $s ) {
 			if ( $s['weight'] > 0 && count( $top ) < 3 ) {
@@ -2830,7 +3139,9 @@ class DFLS_Assistant {
 		return self::reply(
 			implode( "\n", $lines ),
 			array(),
-			array( __( 'What did you do by yourself?', 'dadsfam-login-security' ), __( 'Which accounts are being targeted?', 'dadsfam-login-security' ) ),
+			'af' !== self::$lang_now
+				? array( __( 'What did you do by yourself?', 'dadsfam-login-security' ), __( 'What have you learned?', 'dadsfam-login-security' ), __( 'Which accounts are being targeted?', 'dadsfam-login-security' ) )
+				: array( __( 'What did you do by yourself?', 'dadsfam-login-security' ), __( 'Which accounts are being targeted?', 'dadsfam-login-security' ) ),
 			array(
 				'stats' => array(
 					self::stat( __( 'Attempts judged', 'dadsfam-login-security' ), (int) $check['judged'], 'neutral' ),
@@ -3343,6 +3654,9 @@ class DFLS_Assistant {
 				return $pick( DFLS_Abilities::run_apply_preset( array( 'preset' => $arg ) ) );
 			case 'block_range':
 				return self::block_range( $arg );
+			case 'forget_phrases':
+				delete_option( self::PHRASES );
+				return __( 'Done. I forgot the ways you taught me to ask things.', 'dadsfam-login-security' );
 			case 'unlock_user':
 				$done = self::unlock_user( (int) $arg );
 				if ( ! is_wp_error( $done ) ) {
@@ -3870,6 +4184,9 @@ class DFLS_Assistant {
 			'trust'     => __( 'What are you?', 'dadsfam-login-security' ),
 			'myip'      => __( 'What is my IP address?', 'dadsfam-login-security' ),
 			'help'      => __( 'What can you do?', 'dadsfam-login-security' ),
+			'trouble'   => __( 'Who is having trouble signing in?', 'dadsfam-login-security' ),
+			'noticed'   => __( 'What have you noticed?', 'dadsfam-login-security' ),
+			'learned'   => __( 'What have you learned?', 'dadsfam-login-security' ),
 		);
 		return isset( $q[ $topic ] ) ? $q[ $topic ] : '';
 	}

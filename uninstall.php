@@ -18,6 +18,7 @@ $wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}dfls_log" );
 
 delete_option( 'dfls_settings' );
 delete_option( 'dfls_brain_helped' );
+delete_option( 'dfls_brain_phrases' );
 delete_option( 'dfls_version' );
 delete_option( 'dfls_brain_model' );
 delete_option( 'dfls_brain_nets' );
