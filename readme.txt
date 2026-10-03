@@ -4,7 +4,7 @@ Tags: login, security, brute force, lockout, limit login attempts
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.8.0
+Stable tag: 2.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -119,6 +119,12 @@ Only apps that still use XML-RPC, such as the old WordPress mobile app or some r
 
 == Changelog ==
 
+= 2.9.0 =
+The Brain notices things.
+* New: the Brain opens with what it noticed by itself - a real account whose password is being worked through slowly (with a one-tap block when the tries come from one network), people who joined this week and cannot get in, help you gave that has not worked yet.
+* New: ask "What have you noticed?" or "Anything I should know?" any time.
+* New: after an answer about a person, ask "How do you know?" and the Brain shows its evidence - their sign-ins, which wrong passwords came from them and which from strangers, lock-outs, the two-factor side and your help - and the conclusion it reached.
+
 = 2.8.0 =
 The Brain closes the loop.
 * New: when you help someone from the Brain - a link to choose a new password, letting them back in, clearing a waiting sign-in - it remembers, and tells you how it went: "Sorted: you sent them a link 2 hours ago, and Rene signed in 10 minutes later", or that they have not tried since.
@@ -216,6 +222,9 @@ Security release — every fix below was proven with a real attack against a tes
 Older versions are listed in changelog.txt.
 
 == Upgrade Notice ==
+
+= 2.9.0 =
+The Brain now tells you what it noticed by itself, and can show how it knows.
 
 = 2.8.0 =
 The Brain now tells you how it went after you helped someone, and a "Needs a hand" card shows who is stuck signing in.

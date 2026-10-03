@@ -520,6 +520,10 @@ class DFLS_Assistant {
 			}
 		}
 		// Sentences that keywords alone miss.
+		// "What have you noticed?", "anything I should know?": the Brain's own observations.
+		if ( preg_match( '/\bwhat (have|did) you (notice|noticed|spot|spotted|see|seen|find|found)\b|\banything (i|we) (should|need to) know\b|\bwhat should (i|we) know\b|\banything (important|worrying|to worry about)\b|\bany (concerns|worries)\b/', $q ) ) {
+			$score['noticed'] = ( isset( $score['noticed'] ) ? $score['noticed'] : 0 ) + 6;
+		}
 		// "Is anyone stuck?", "who never finished signing in?": people who need a hand. A pattern,
 		// not keywords, so these words never teach the typo-fixer to "correct" hard into hand.
 		// Only about other people: "I'm stuck, I can't get in" is the admin's own lock-out.
@@ -1029,6 +1033,11 @@ class DFLS_Assistant {
 			&& ( in_array( $intent, array( 'trouble', 'status', 'people', 'summary' ), true ) || ( 'unlock' === $intent && $trouble_talk ) ) ) {
 			$intent = 'user';
 		}
+		// "How do you know?" right after an answer about someone: the evidence behind it.
+		if ( ! $e['user'] && ! empty( $ctx['user'] ) && preg_match( '/\bhow (do|did|can) you (know|tell)\b|\bwhy do you (say|think)\b|\bwhat makes you (say|think)\b|\bshow me (the )?(evidence|proof|why)\b|\bprove it\b|\bwhat is that based on\b|\bare you sure\b/', $q ) ) {
+			$e['user'] = get_userdata( (int) $ctx['user'] );
+			$intent    = $e['user'] ? 'evidence' : $intent;
+		}
 		// One word fitted several people ("Rene"): ask which one.
 		if ( ! $e['user'] && self::$people_found && in_array( $intent, array( 'why', 'user', 'unlock', 'trouble', 'unknown' ), true ) ) {
 			$intent = 'which';
@@ -1139,6 +1148,12 @@ class DFLS_Assistant {
 				break;
 			case 'guess':
 				$r = self::did_you_mean( $guess );
+				break;
+			case 'noticed':
+				$r = self::noticed();
+				break;
+			case 'evidence':
+				$r = self::evidence( $e['user'] );
 				break;
 			case 'trouble':
 				$r = self::people_in_trouble( 2 );
@@ -1385,11 +1400,29 @@ class DFLS_Assistant {
 	}
 
 	private static function greeting() {
-		$story = DFLS_Brain::story( 7 );
+		$story   = DFLS_Brain::story( 7 );
+		$text    = __( 'Hi! I am the Brain. Ask me anything about who is trying to get into your site — plain English or Afrikaans, typos and all.', 'dadsfam-login-security' ) . "\n" . $story['text'];
+		$actions = array();
+		$suggest = self::starters();
+		// It opens with what it noticed by itself (English only, like the rest of the new parts).
+		$seen = 0 === strpos( get_user_locale(), 'af' ) ? array() : self::insights();
+		if ( $seen ) {
+			$text .= "\n" . __( 'What I noticed:', 'dadsfam-login-security' );
+			foreach ( $seen as $n ) {
+				$text .= "\n• " . $n['text'];
+				if ( ! empty( $n['button'] ) ) {
+					$actions[] = $n['button'];
+				}
+				if ( ! empty( $n['ask'] ) ) {
+					array_unshift( $suggest, $n['ask'] );
+				}
+			}
+			$suggest = array_slice( array_values( array_unique( $suggest ) ), 0, 6 );
+		}
 		return self::reply(
-			__( 'Hi! I am the Brain. Ask me anything about who is trying to get into your site — plain English or Afrikaans, typos and all.', 'dadsfam-login-security' ) . "\n" . $story['text'],
-			array(),
-			self::starters(),
+			$text,
+			$actions,
+			$suggest,
 			array(
 				'stats' => self::week_stats( $story['numbers'] ),
 				'spark' => self::daily_spark( 14 ),
@@ -2293,6 +2326,224 @@ class DFLS_Assistant {
 			}
 		}
 		return $out;
+	}
+
+	/**
+	 * What the Brain noticed by itself, without being asked: a real account whose password is
+	 * being worked through slowly, new members who cannot get in, help that has not worked.
+	 * Each item: text, optional button, optional follow-up question.
+	 *
+	 * @return array
+	 */
+	public static function insights() {
+		global $wpdb;
+		$out   = array();
+		$since = gmdate( 'Y-m-d H:i:s', strtotime( current_time( 'mysql' ) ) - 7 * DAY_IN_SECONDS );
+		$rows  = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table, on request.
+			$wpdb->prepare( "SELECT username, COUNT(*) AS tries, COUNT(DISTINCT ip) AS ips FROM {$wpdb->prefix}dfls_log WHERE status = 'failed' AND username <> '' AND log_time >= %s GROUP BY username HAVING tries >= 8 AND ips >= 4 ORDER BY tries DESC LIMIT 5", $since )
+		);
+		foreach ( (array) $rows as $r ) {
+			$user = DFLS_Brain::user_for( (string) $r->username );
+			if ( ! $user ) {
+				continue;
+			}
+			$ips  = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table, on request.
+				$wpdb->prepare( "SELECT ip FROM {$wpdb->prefix}dfls_log WHERE status = 'failed' AND username = %s AND log_time >= %s", (string) $r->username, $since )
+			);
+			$nets = array();
+			foreach ( $ips as $ip ) {
+				if ( filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4 ) ) {
+					$net          = implode( '.', array_slice( explode( '.', $ip ), 0, 3 ) );
+					$nets[ $net ] = ( isset( $nets[ $net ] ) ? $nets[ $net ] : 0 ) + 1;
+				}
+			}
+			arsort( $nets );
+			$top  = (string) key( $nets );
+			$most = $nets ? (int) reset( $nets ) : 0;
+			$name = $user->display_name ? $user->display_name : $user->user_login;
+			$item = array(
+				'text' => sprintf(
+					/* translators: 1: name, 2: e.g. "16 tries", 3: e.g. "8 addresses". */
+					__( 'Someone is working slowly through %1$s’s password: %2$s this week from %3$s.', 'dadsfam-login-security' ),
+					$name,
+					/* translators: %s: number. */
+					sprintf( _n( '%s try', '%s tries', (int) $r->tries, 'dadsfam-login-security' ), number_format_i18n( (int) $r->tries ) ),
+					/* translators: %s: number. */
+					sprintf( _n( '%s address', '%s addresses', (int) $r->ips, 'dadsfam-login-security' ), number_format_i18n( (int) $r->ips ) )
+				),
+				'ask'  => __( 'Which accounts are being targeted?', 'dadsfam-login-security' ),
+			);
+			if ( '' !== $top && $most >= max( 4, (int) ceil( 0.6 * (int) $r->tries ) ) ) {
+				$range = $top . '.0/24';
+				/* translators: 1: number, 2: network, e.g. 146.70.255.x. */
+				$item['text']  .= ' ' . sprintf( __( '%1$s of them came from one network, %2$s.', 'dadsfam-login-security' ), number_format_i18n( $most ), $top . '.x' );
+				$item['button'] = self::button(
+					/* translators: %s: network, e.g. 146.70.255.0/24. */
+					sprintf( __( 'Block %s', 'dadsfam-login-security' ), $range ),
+					'block_range',
+					$range,
+					/* translators: %s: network. */
+					sprintf( __( 'Block every address in %s from your sign-in page?', 'dadsfam-login-security' ), $range )
+				);
+			}
+			$out[] = $item;
+			break; // The worst one is enough to open with.
+		}
+		$new = array();
+		foreach ( array_keys( self::people_stuck( 7 ) ) as $uid ) {
+			$user = get_userdata( (int) $uid );
+			if ( $user && strtotime( (string) $user->user_registered . ' UTC' ) > time() - 7 * DAY_IN_SECONDS ) {
+				$new[] = $user;
+			}
+		}
+		$stuck = self::people_stuck( 2 );
+		if ( count( $new ) >= 2 ) {
+			$out[] = array(
+				/* translators: %s: number of people. */
+				'text' => sprintf( __( '%s people who joined this week have not managed to sign in yet. The welcome email or the password step may be confusing them.', 'dadsfam-login-security' ), number_format_i18n( count( $new ) ) ),
+				'ask'  => __( 'Who is having trouble signing in?', 'dadsfam-login-security' ),
+			);
+		} elseif ( $stuck ) {
+			$out[] = array(
+				/* translators: %s: number of people. */
+				'text' => sprintf( _n( '%s person may need a hand signing in.', '%s people may need a hand signing in.', count( $stuck ), 'dadsfam-login-security' ), number_format_i18n( count( $stuck ) ) ),
+				'ask'  => __( 'Who is having trouble signing in?', 'dadsfam-login-security' ),
+			);
+		}
+		$seen  = array();
+		$shown = 0;
+		foreach ( array_reverse( (array) get_option( self::HELPED, array() ) ) as $h ) {
+			if ( ! is_array( $h ) || ! isset( $h['u'], $h['t'] ) || isset( $seen[ (int) $h['u'] ] ) || (int) $h['t'] > time() - 12 * HOUR_IN_SECONDS || (int) $h['t'] < time() - 7 * DAY_IN_SECONDS ) {
+				continue;
+			}
+			$seen[ (int) $h['u'] ] = true;
+			$user                  = get_userdata( (int) $h['u'] );
+			$outcome               = $user ? self::help_outcome( $user ) : null;
+			if ( $outcome && ! $outcome['sorted'] ) {
+				$out[] = array(
+					'text' => $outcome['line'] . ' ' . __( 'A phone call may help.', 'dadsfam-login-security' ),
+					/* translators: 1: name, 2: email address. */
+					'ask'  => sprintf( __( 'Tell me about %1$s (%2$s)', 'dadsfam-login-security' ), $user->display_name ? $user->display_name : $user->user_login, $user->user_email ),
+				);
+				if ( ++$shown >= 2 ) {
+					break;
+				}
+			}
+		}
+		return (array) apply_filters( 'dfls_brain_insights', $out );
+	}
+
+	/**
+	 * "What have you noticed?" - the Brain's own observations, or that all is quiet.
+	 *
+	 * @return array
+	 */
+	private static function noticed() {
+		$seen = self::insights();
+		if ( ! $seen ) {
+			return self::reply( __( 'Nothing needs you right now: no real account is under slow attack, nobody is stuck signing in, and every bit of help you gave worked.', 'dadsfam-login-security' ), array(), array( __( 'Is my site safe?', 'dadsfam-login-security' ) ) );
+		}
+		$lines   = array( __( 'What I noticed:', 'dadsfam-login-security' ) );
+		$actions = array();
+		$suggest = array();
+		foreach ( $seen as $n ) {
+			$lines[] = '• ' . $n['text'];
+			if ( ! empty( $n['button'] ) ) {
+				$actions[] = $n['button'];
+			}
+			if ( ! empty( $n['ask'] ) ) {
+				$suggest[] = $n['ask'];
+			}
+		}
+		return self::reply( implode( "\n", $lines ), $actions, array_values( array_unique( $suggest ) ) );
+	}
+
+	/**
+	 * "How do you know?" after an answer about a person: the evidence behind the verdict.
+	 *
+	 * @param WP_User $user Person.
+	 * @return array
+	 */
+	private static function evidence( $user ) {
+		global $wpdb;
+		$name   = $user->display_name ? $user->display_name : $user->user_login;
+		$since  = gmdate( 'Y-m-d H:i:s', strtotime( current_time( 'mysql' ) ) - 7 * DAY_IN_SECONDS );
+		$rows   = (array) $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table, on request.
+			$wpdb->prepare(
+				"SELECT ip, status, label, score, user_agent, log_time FROM {$wpdb->prefix}dfls_log WHERE ( username = %s OR username = %s ) AND status IN ('failed','lockout','success','rescued') AND log_time >= %s ORDER BY id ASC",
+				$user->user_login,
+				$user->user_email,
+				$since
+			)
+		);
+		$c      = self::classify( $rows );
+		$ok     = array();
+		$mine   = 0;
+		$others = 0;
+		foreach ( $rows as $r ) {
+			if ( in_array( (string) $r->status, array( 'success', 'rescued' ), true ) ) {
+				$ok[] = $r;
+			} elseif ( 'failed' === (string) $r->status ) {
+				if ( isset( $c['theirs'][ (string) $r->ip ] ) ) {
+					++$mine;
+				} else {
+					++$others;
+				}
+			}
+		}
+		/* translators: %s: name. */
+		$lines = array( sprintf( __( 'Here is what I looked at for %s over the last 7 days:', 'dadsfam-login-security' ), $name ) );
+		if ( $ok ) {
+			$last    = end( $ok );
+			$lines[] = '• ' . sprintf(
+				/* translators: 1: e.g. "3 sign-ins", 2: time ago, 3: browser. */
+				__( 'Sign-ins: %1$s, the last %2$s from their %3$s.', 'dadsfam-login-security' ),
+				/* translators: %s: number. */
+				sprintf( _n( '%s sign-in', '%s sign-ins', count( $ok ), 'dadsfam-login-security' ), number_format_i18n( count( $ok ) ) ),
+				self::ago( (string) $last->log_time ),
+				DFLS_Brain::family_label( DFLS_Brain::ua_family( (string) $last->user_agent ) )
+			);
+		} else {
+			$lines[] = '• ' . __( 'Sign-ins: none this week.', 'dadsfam-login-security' );
+		}
+		$lines[] = '• ' . ( $mine || $others
+			? sprintf(
+				/* translators: 1: e.g. "2 wrong passwords", 2: e.g. "5 wrong passwords". */
+				__( 'Wrong passwords: %1$s from addresses they use (it looked like a person typing), %2$s from strangers (new addresses that scored like bots).', 'dadsfam-login-security' ),
+				/* translators: %s: number. */
+				sprintf( _n( '%s wrong password', '%s wrong passwords', $mine, 'dadsfam-login-security' ), number_format_i18n( $mine ) ),
+				/* translators: %s: number. */
+				sprintf( _n( '%s wrong password', '%s wrong passwords', $others, 'dadsfam-login-security' ), number_format_i18n( $others ) )
+			)
+			: __( 'Wrong passwords: none.', 'dadsfam-login-security' ) );
+		$locked = array();
+		foreach ( array_keys( $c['theirs'] ) as $ip ) {
+			if ( DFLS_Plugin::instance()->protection->is_locked( (string) $ip ) ) {
+				$locked[] = (string) $ip;
+			}
+		}
+		/* translators: %s: addresses. */
+		$lines[] = '• ' . ( $locked ? sprintf( __( 'Locked out: yes, at %s.', 'dadsfam-login-security' ), implode( ', ', $locked ) ) : __( 'Locked out: no.', 'dadsfam-login-security' ) );
+		$story   = self::story( $user, DFLS_Brain::profile( $user->ID ), $locked );
+		foreach ( (array) $story['lines'] as $line ) {
+			$lines[] = '• ' . $line;
+		}
+		$helped = self::help_outcome( $user );
+		if ( $helped ) {
+			$lines[] = '• ' . $helped['line'];
+		}
+		/* translators: %s: time ago. */
+		$lines[] = '• ' . sprintf( __( 'Account made %s.', 'dadsfam-login-security' ), self::ago( get_date_from_gmt( (string) $user->user_registered ) ) );
+		if ( '' !== $story['verdict'] ) {
+			/* translators: %s: the conclusion. */
+			$lines[] = sprintf( __( 'That is how I got to: %s', 'dadsfam-login-security' ), preg_replace( '/^In short: /', '', $story['verdict'] ) );
+		}
+		return self::reply(
+			implode( "\n", $lines ),
+			$story['actions'],
+			array(),
+			array( 'focus' => array( 'user' => (int) $user->ID ) )
+		);
 	}
 
 	/**

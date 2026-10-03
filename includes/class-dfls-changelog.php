@@ -24,6 +24,17 @@ final class DFLS_Changelog {
 	public static function versions() {
 		return array(
 			array(
+				'2.9.0',
+				__( '3 October 2026', 'dadsfam-login-security' ),
+				__( 'The Brain notices things', 'dadsfam-login-security' ),
+				array(
+					__( 'The Brain opens with what it noticed by itself: a real account whose password is being worked through slowly (with a one-tap block when the tries come from one network), people who joined this week and cannot get in, and help you gave that has not worked yet.', 'dadsfam-login-security' ),
+					__( 'Ask “What have you noticed?” or “Anything I should know?” any time.', 'dadsfam-login-security' ),
+					__( 'After an answer about a person, ask “How do you know?” and the Brain shows its evidence (their sign-ins, which wrong passwords came from them and which from strangers, lock-outs, the two-factor side and your help) and the conclusion it reached.', 'dadsfam-login-security' ),
+				),
+				array(),
+			),
+			array(
 				'2.8.0',
 				__( '3 October 2026', 'dadsfam-login-security' ),
 				__( 'The Brain closes the loop', 'dadsfam-login-security' ),
