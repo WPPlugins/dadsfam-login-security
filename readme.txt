@@ -4,7 +4,7 @@ Tags: login, security, brute force, lockout, limit login attempts
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.6.2
+Stable tag: 2.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -119,6 +119,20 @@ Only apps that still use XML-RPC, such as the old WordPress mobile app or some r
 
 == Changelog ==
 
+= 2.8.0 =
+The Brain closes the loop.
+* New: when you help someone from the Brain - a link to choose a new password, letting them back in, clearing a waiting sign-in - it remembers, and tells you how it went: "Sorted: you sent them a link 2 hours ago, and Rene signed in 10 minutes later", or that they have not tried since.
+* New: a "Needs a hand" card on the Dashboard shows anyone stuck signing in right now, with the reason, before they have to phone you - and who got sorted since you helped.
+* New: "Ask the Brain" buttons open the Brain with the question already answered.
+
+= 2.7.0 =
+The Brain helps one person sign in.
+* New: ask "Why can't Rene sign in?" and the Brain looks at that one person and says, in one plain sentence, what is really going on - locked out, password not working, someone else guessing, account never used, or simply fine - and offers the fix. With Pro it also sees the two-factor side.
+* New: it finds people the way you ask - first name, surname, username or part of their email. When two people fit, it asks which one.
+* New: a button that emails someone a link to choose a new password, straight from the answer.
+* New: ask "Who is having trouble signing in?" for everyone stuck right now, with the reason for each. Bots guessing passwords are left out.
+* New: the Sign in button can't be pressed twice - after the first tap it says "Signing you in…".
+
 = 2.6.2 =
 Usernames stay hidden.
 * Fixed: on sites with normal web addresses, WordPress's own redirect ran before "Hide the list of usernames", so /?author=1 led straight to the admin's author page and showed their username. The protection now runs first.
@@ -202,6 +216,12 @@ Security release — every fix below was proven with a real attack against a tes
 Older versions are listed in changelog.txt.
 
 == Upgrade Notice ==
+
+= 2.8.0 =
+The Brain now tells you how it went after you helped someone, and a "Needs a hand" card shows who is stuck signing in.
+
+= 2.7.0 =
+Ask the Brain "Why can't Rene sign in?" - one person's sign-in trouble explained in a sentence, with the fix.
 
 = 2.6.2 =
 Closes a gap that let bots find the admin username through /?author=1 and author pages on sites with normal web addresses.

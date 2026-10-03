@@ -44,6 +44,9 @@ class DFLS_Assistant {
 	/** Answers that offer to change something: the meaning layer never chooses or overrides these. */
 	const ACTS = array( 'block', 'unlock', 'allow', 'signout', 'settings', 'undo', 'letter', 'repair', 'cant', 'chat', 'frustrated' );
 
+	/** Option: who an admin helped from the Brain, and when (for "how did it go?"). */
+	const HELPED = 'dfls_brain_helped';
+
 	/**
 	 * Real words that are also everyday slips of a word the Brain knows. Each is fixed
 	 * only where the slip is plain: "this weak" is "this week", "a weak password" is not.
@@ -192,6 +195,7 @@ class DFLS_Assistant {
 				'diary'     => array( 'what did you do', 'what have you done', 'by yourself', 'on your own', 'diary', 'what have you been doing', 'wat het jy gedoen', 'self gedoen' ),
 				'letter'    => array( 'weekly email', 'weekly report', 'email me', 'send me', 'every monday', 'weekly letter', 'weekly story', 'weeklikse', 'e-pos my' ),
 				'undo'      => array( 'undo', 'take that back', 'take it back', 'revert' ),
+				'trouble'   => array( 'trouble', 'struggling' ),
 			);
 		}
 		return $map;
@@ -411,6 +415,9 @@ class DFLS_Assistant {
 	 * @return WP_User|null
 	 */
 	private static function find_user( $raw, $q ) {
+		self::$people_found = array();
+		self::$people_word  = '';
+		$sets               = array();
 		if ( preg_match( '/[\w.+-]+@[\w-]+\.[\w.-]+/', $raw, $m ) ) {
 			$u = get_user_by( 'email', $m[0] );
 			if ( $u ) {
@@ -432,18 +439,30 @@ class DFLS_Assistant {
 				$u = get_user_by( 'slug', sanitize_title( $w ) );
 			}
 			if ( ! $u && strlen( $w ) >= 3 && ! isset( self::vocabulary()[ $w ] ) ) {
-				$found = get_users(
-					array(
-						'search'         => '*' . $w . '*',
-						'search_columns' => array( 'display_name', 'user_login', 'user_nicename' ),
-						'number'         => 2,
-					)
-				);
-				$u     = ( 1 === count( $found ) ) ? $found[0] : null;
+				$found = self::people_named( $w );
+				if ( 1 === count( $found ) ) {
+					$u = $found[0];
+				} elseif ( $found ) {
+					$sets[ $w ] = $found;
+				}
 			}
 			if ( $u ) {
 				return $u;
 			}
+		}
+		if ( $sets ) {
+			// Several people fit a word: let the other words decide ("Rene Swanepoel"), else ask which.
+			$ids = null;
+			foreach ( $sets as $set ) {
+				$these = wp_list_pluck( $set, 'ID' );
+				$ids   = null === $ids ? $these : array_values( array_intersect( $ids, $these ) );
+			}
+			if ( 1 === count( $ids ) ) {
+				return get_userdata( (int) $ids[0] );
+			}
+			self::$people_found = array_slice( reset( $sets ), 0, 5 );
+			self::$people_word  = (string) key( $sets );
+			return null;
 		}
 		// One letter off a real person's name ("Sarha" → Sarah).
 		$cands = array();
@@ -501,6 +520,15 @@ class DFLS_Assistant {
 			}
 		}
 		// Sentences that keywords alone miss.
+		// "Is anyone stuck?", "who never finished signing in?": people who need a hand. A pattern,
+		// not keywords, so these words never teach the typo-fixer to "correct" hard into hand.
+		// Only about other people: "I'm stuck, I can't get in" is the admin's own lock-out.
+		if ( ! preg_match( '/\b(i|me|my|myself|ek|my eie)\b/', $q )
+			&& ( $e['user'] || preg_match( '/\b(who|anyone|anybody|someone|somebody|people|users|members|customers|clients|breeders|staff|they|them)\b/', $q ) )
+			&& preg_match( '/\b(stuck|struggling|trouble|need(s|ing)? (a )?hand|need(s|ing)? help|never finish(ed)?|did not finish|not finished|(having|have|has) problems?|problems? (signing|logging|getting)|(cannot|can not|could not|did not|never) (get|got|getting) in|not getting in)\b/', $q ) ) {
+			$score['trouble'] = ( isset( $score['trouble'] ) ? $score['trouble'] : 0 ) + 4
+				+ ( preg_match( '/\b(sign|log)(ging|ed)? ?in\b|\blogin\b/', $q ) ? 3 : 0 );
+		}
 		if ( preg_match( '/\b(sign|kick|throw) (\w+ ){1,2}out\b|\bteken (\S+ ){1,4}uit\b/', $q ) ) {
 			$score['signout'] = ( isset( $score['signout'] ) ? $score['signout'] : 0 ) + 3;
 		}
@@ -666,6 +694,12 @@ class DFLS_Assistant {
 
 	/** How strongly the keyword rules matched the last question (0 when they found nothing). */
 	private static $rule_best = 0.0;
+
+	/** People one word could mean, when it fitted more than one ("Rene"). @var WP_User[] */
+	private static $people_found = array();
+
+	/** The word that fitted them. @var string */
+	private static $people_word = '';
 
 	/** The language of the question being answered ('en' or 'af'). */
 	private static $lang_now = 'en';
@@ -987,6 +1021,18 @@ class DFLS_Assistant {
 		if ( 'unknown' === $intent ) {
 			$intent = $e['user'] ? 'user' : ( $e['ips'] ? 'why' : 'unknown' );
 		}
+		// A named person with "can't sign in", "stuck", "help", "what happened": the diagnosis
+		// answers that. Only a plain "unlock them / let them back in" stays an unlock.
+		$plain_unlock = preg_match( '/\b(unlock|unblock|release|let (\S+ ){0,2}(in|back)|ontsluit|deblokkeer|laat (\S+ ){0,3}in)\b/', $q );
+		$trouble_talk = preg_match( '/\b(why|cannot|can not|unable|trouble|struggling|stuck|problems?|help|happened|wrong|ok|okay|fine|hoekom|waarom|kan nie|sukkel)\b/', $q );
+		if ( $e['user'] && ! $plain_unlock
+			&& ( in_array( $intent, array( 'trouble', 'status', 'people', 'summary' ), true ) || ( 'unlock' === $intent && $trouble_talk ) ) ) {
+			$intent = 'user';
+		}
+		// One word fitted several people ("Rene"): ask which one.
+		if ( ! $e['user'] && self::$people_found && in_array( $intent, array( 'why', 'user', 'unlock', 'trouble', 'unknown' ), true ) ) {
+			$intent = 'which';
+		}
 
 		switch ( $intent ) {
 			case 'help':
@@ -1093,6 +1139,12 @@ class DFLS_Assistant {
 				break;
 			case 'guess':
 				$r = self::did_you_mean( $guess );
+				break;
+			case 'trouble':
+				$r = self::people_in_trouble( 2 );
+				break;
+			case 'which':
+				$r = self::which_person( self::$people_found, self::$people_word );
 				break;
 			default:
 				$r = self::reply( __( 'I did not quite catch that. I know about sign-ins, lockouts, attacks, your people and everything this plugin does. Try one of these:', 'dadsfam-login-security' ), array(), self::starters() );
@@ -1763,9 +1815,484 @@ class DFLS_Assistant {
 			/* translators: %s: name. */
 			$actions[] = self::button( sprintf( __( 'Forget %s’s browsers', 'dadsfam-login-security' ), $name ), 'forget_browsers', (string) $user->ID, __( 'Forget every browser this person has signed in with? Use this if a phone or laptop was lost.', 'dadsfam-login-security' ) );
 		}
+		// The diagnosis: one plain sentence on top saying what is really going on, then the
+		// two-factor facts and fixes Pro adds. These new parts are English only, so an answer
+		// in Afrikaans keeps exactly the lines it always had (no English leaks in).
+		if ( 'af' !== self::$lang_now ) {
+			$story = self::story( $user, $p, $locked );
+			if ( '' !== $story['verdict'] ) {
+				array_unshift( $lines, $story['verdict'] );
+			}
+			// Closing the loop: how it went after you last helped them. A help that did not work
+			// always shows; "Sorted" only while nothing is wrong now. The lock-out or verdict leads.
+			$helped = self::help_outcome( $user );
+			if ( $helped && ( ! $helped['sorted'] || ( ! $locked && empty( $story['trouble'] ) ) ) ) {
+				array_splice( $lines, min( 1, count( $lines ) ), 0, array( $helped['line'] ) );
+			}
+			$lines   = array_merge( $lines, $story['lines'] );
+			$actions = array_merge( $story['actions'], $actions );
+		}
 		/* translators: %s: name. */
 		$suggest = array( sprintf( __( 'Is %s signed in right now?', 'dadsfam-login-security' ), $name ), __( 'Which accounts are being targeted?', 'dadsfam-login-security' ) );
 		return self::reply( implode( "\n", $lines ), $actions, $suggest, array( 'focus' => array( 'user' => (int) $user->ID ) ) );
+	}
+
+	/**
+	 * What is really going on with one person's sign-ins, in one plain sentence (what an admin
+	 * means by "why can't Rene sign in?"), plus the fix that fits. Pro adds the two-factor side.
+	 *
+	 * @param WP_User $user   Person.
+	 * @param array   $p      Their sign-in profile.
+	 * @param array   $locked Their addresses that are locked out now.
+	 * @return array verdict, lines, actions
+	 */
+	private static function story( $user, array $p, array $locked ) {
+		global $wpdb;
+		$name    = $user->display_name ? $user->display_name : $user->user_login;
+		$since   = gmdate( 'Y-m-d H:i:s', strtotime( current_time( 'mysql' ) ) - 7 * DAY_IN_SECONDS );
+		$rows    = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table, only when asked about a person.
+			$wpdb->prepare(
+				"SELECT ip, status, label, score, user_agent, log_time FROM {$wpdb->prefix}dfls_log WHERE ( username = %s OR username = %s ) AND status IN ('failed','lockout','success','rescued') AND log_time >= %s ORDER BY id ASC",
+				$user->user_login,
+				$user->user_email,
+				$since
+			)
+		);
+		$last_ok = null;
+		$after   = array();
+		foreach ( (array) $rows as $r ) {
+			if ( in_array( (string) $r->status, array( 'success', 'rescued' ), true ) ) {
+				$last_ok = $r;
+				$after   = array();
+			} else {
+				$after[] = $r;
+			}
+		}
+		$c    = self::classify( $after );
+		$mine = array();
+		foreach ( $after as $r ) {
+			if ( 'failed' === (string) $r->status && isset( $c['theirs'][ (string) $r->ip ] ) ) {
+				$mine[] = $r;
+			}
+		}
+		// Someone brand new has no "own" browser yet, and a new network or email sign-in can
+		// score them like a bot. Their wrong tries from a real phone or computer, never marked
+		// as an attack, are still worth naming - carefully.
+		$maybe = array();
+		if ( ! $mine && ! $last_ok ) {
+			foreach ( $after as $r ) {
+				if ( 'failed' === (string) $r->status && 'a' !== (string) $r->label && 0 !== strpos( DFLS_Brain::ua_family( (string) $r->user_agent ), 'other' ) ) {
+					$maybe[] = $r;
+				}
+			}
+		}
+		$blank = array(
+			'verdict' => '',
+			'lines'   => array(),
+			'actions' => array(),
+		);
+		$pro   = apply_filters( 'dfls_person_report', $blank, $user, $last_ok ? (string) $last_ok->log_time : '' );
+		$pro   = wp_parse_args( is_array( $pro ) ? $pro : array(), $blank );
+		// Pro saw them type the right password (a code screen): wrong tries before that do not count.
+		$pw_ok = isset( $pro['password_ok'] ) ? (string) $pro['password_ok'] : '';
+		if ( '' !== $pw_ok ) {
+			$later = static function ( $r ) use ( $pw_ok ) {
+				return (string) $r->log_time > $pw_ok;
+			};
+			$mine  = array_values( array_filter( $mine, $later ) );
+			$maybe = array_values( array_filter( $maybe, $later ) );
+		}
+		$reset = self::button(
+			/* translators: %s: name. */
+			sprintf( __( 'Email %s a link to choose a new password', 'dadsfam-login-security' ), $name ),
+			'reset_link',
+			(string) $user->ID,
+			/* translators: 1: name, 2: email address. */
+			sprintf( __( 'Send %1$s an email (to %2$s) with a link to choose a new password?', 'dadsfam-login-security' ), $name, $user->user_email )
+		);
+		$verdict = '';
+		$actions = array();
+		$trouble = false;
+		if ( $locked ) {
+			$verdict = ''; // The lock-out line already leads, with its button.
+		} elseif ( '' !== (string) $pro['verdict'] ) {
+			$verdict = (string) $pro['verdict'];
+			$trouble = true;
+		} elseif ( $mine ) {
+			$trouble = true;
+			$first   = reset( $mine );
+			$verdict = sprintf(
+				/* translators: 1: name, 2: e.g. "3 wrong tries", 3: browser, 4: time ago. */
+				__( 'In short: %1$s’s password is not working: %2$s from their own %3$s, the first %4$s, and no successful sign-in since. A link to choose a new password will sort it.', 'dadsfam-login-security' ),
+				$name,
+				/* translators: %s: number. */
+				sprintf( _n( '%s wrong try', '%s wrong tries', count( $mine ), 'dadsfam-login-security' ), number_format_i18n( count( $mine ) ) ),
+				DFLS_Brain::family_label( DFLS_Brain::ua_family( (string) $first->user_agent ) ),
+				self::ago( (string) $first->log_time )
+			);
+			$actions[] = $reset;
+		} elseif ( $maybe ) {
+			$trouble = true;
+			$first   = reset( $maybe );
+			$verdict = sprintf(
+				/* translators: 1: name, 2: e.g. "3 wrong tries", 3: browser, 4: time ago. */
+				__( 'In short: %1$s has not got in yet: %2$s on their account from a %3$s, the first %4$s. If that was them, a link to choose a new password will sort it.', 'dadsfam-login-security' ),
+				$name,
+				/* translators: %s: number. */
+				sprintf( _n( '%s wrong try', '%s wrong tries', count( $maybe ), 'dadsfam-login-security' ), number_format_i18n( count( $maybe ) ) ),
+				DFLS_Brain::family_label( DFLS_Brain::ua_family( (string) $first->user_agent ) ),
+				self::ago( (string) $first->log_time )
+			);
+			$actions[] = $reset;
+		} elseif ( $last_ok ) {
+			$verdict = $c['strangers']
+				/* translators: 1: name, 2: time ago. */
+				? sprintf( __( 'In short: %1$s is fine. They signed in %2$s; the wrong passwords since came from strangers guessing, not from them.', 'dadsfam-login-security' ), $name, self::ago( (string) $last_ok->log_time ) )
+				/* translators: 1: name, 2: time ago, 3: browser. */
+				: sprintf( __( 'In short: %1$s is fine. They signed in %2$s from their %3$s, and nothing has gone wrong since.', 'dadsfam-login-security' ), $name, self::ago( (string) $last_ok->log_time ), DFLS_Brain::family_label( DFLS_Brain::ua_family( (string) $last_ok->user_agent ) ) );
+		} elseif ( '' !== $pw_ok ) {
+			$trouble = true;
+			/* translators: 1: name, 2: time ago. */
+			$verdict = sprintf( __( 'In short: %1$s knows their password (they got it right %2$s) but has not finished signing in yet.', 'dadsfam-login-security' ), $name, self::ago( $pw_ok ) );
+		} elseif ( (int) $p['logins'] > 0 ) {
+			/* translators: %s: name. */
+			$verdict = sprintf( __( 'In short: %s has not tried to sign in this week, so nothing is wrong on this side.', 'dadsfam-login-security' ), $name );
+		} else {
+			$trouble = true;
+			$verdict = sprintf(
+				/* translators: 1: name, 2: time ago, 3: email address. */
+				__( 'In short: %1$s’s account was made %2$s and they have not signed in yet. If they say it does not work, check they use this email: %3$s, or send them a link to choose a password.', 'dadsfam-login-security' ),
+				$name,
+				self::ago( get_date_from_gmt( (string) $user->user_registered ) ),
+				$user->user_email
+			);
+			$actions[] = $reset;
+		}
+		return array(
+			'verdict' => $verdict,
+			'trouble' => $trouble,
+			'lines'   => (array) $pro['lines'],
+			'actions' => array_merge( $actions, (array) $pro['actions'] ),
+		);
+	}
+
+	/**
+	 * Everyone one word could mean: their name, username, email, first or last name. A word
+	 * that is a whole part of someone's name beats a word that only appears inside it.
+	 *
+	 * @param string $w Lower-case word from the question.
+	 * @return WP_User[]
+	 */
+	private static function people_named( $w ) {
+		$by_id = array();
+		$named = get_users(
+			array(
+				'search'         => '*' . $w . '*',
+				'search_columns' => array( 'display_name', 'user_login', 'user_nicename', 'user_email' ),
+				'number'         => 8,
+			)
+		);
+		$meta  = get_users(
+			array(
+				'number'     => 8,
+				'meta_query' => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- only when the Brain is asked about a person.
+					'relation' => 'OR',
+					array(
+						'key'     => 'first_name',
+						'value'   => $w,
+						'compare' => 'LIKE',
+					),
+					array(
+						'key'     => 'last_name',
+						'value'   => $w,
+						'compare' => 'LIKE',
+					),
+				),
+			)
+		);
+		foreach ( array_merge( $named, $meta ) as $u ) {
+			$by_id[ (int) $u->ID ] = $u;
+		}
+		$whole = array();
+		foreach ( $by_id as $id => $u ) {
+			$local = strstr( (string) $u->user_email, '@', true );
+			$text  = implode( ' ', array( $u->display_name, $u->user_login, (string) $local, (string) get_user_meta( $id, 'first_name', true ), (string) get_user_meta( $id, 'last_name', true ) ) );
+			if ( in_array( $w, preg_split( '/[^a-z0-9]+/', strtolower( $text ) ), true ) ) {
+				$whole[] = $u;
+			}
+		}
+		return $whole ? $whole : array_values( $by_id );
+	}
+
+	/**
+	 * "Rene" fitted more than one person: ask which.
+	 *
+	 * @param WP_User[] $users People it could be.
+	 * @param string    $word  The word that fitted them.
+	 * @return array
+	 */
+	private static function which_person( array $users, $word ) {
+		$suggest = array();
+		foreach ( $users as $u ) {
+			/* translators: 1: name, 2: email address. */
+			$suggest[] = sprintf( __( 'Tell me about %1$s (%2$s)', 'dadsfam-login-security' ), $u->display_name ? $u->display_name : $u->user_login, $u->user_email );
+		}
+		return self::reply(
+			/* translators: 1: number of people, 2: the word. */
+			sprintf( __( 'I found %1$s people who could be “%2$s”. Which one do you mean?', 'dadsfam-login-security' ), number_format_i18n( count( $users ) ), $word ),
+			array(),
+			$suggest
+		);
+	}
+
+	/**
+	 * Everyone who seems stuck: wrong passwords of their own and no sign-in since, or locked
+	 * out. Bots guessing a password do not count. Pro adds people who never finish the code.
+	 *
+	 * @param int $days How far back to look.
+	 * @return array
+	 */
+	private static function people_in_trouble( $days = 2 ) {
+		global $wpdb;
+		$days  = max( 1, (int) $days );
+		$found = self::people_stuck( $days );
+		if ( ! $found ) {
+			$sorted = self::people_sorted( $days );
+			return self::reply(
+				/* translators: %s: e.g. "2 days". */
+				sprintf( __( 'Nobody seems stuck: everyone who tried to sign in over the last %s got in, apart from bots guessing.', 'dadsfam-login-security' ), sprintf( _n( '%s day', '%s days', $days, 'dadsfam-login-security' ), number_format_i18n( $days ) ) )
+					. ( $sorted ? "\n" . __( 'Sorted since you helped:', 'dadsfam-login-security' ) . ' ' . implode( '; ', $sorted ) . '.' : '' ),
+				array(),
+				array( __( 'Who signed in today?', 'dadsfam-login-security' ) )
+			);
+		}
+		$lines   = array( __( 'These people may need a hand signing in:', 'dadsfam-login-security' ) );
+		$suggest = array();
+		foreach ( array_slice( $found, 0, 8, true ) as $uid => $why ) {
+			$u = get_userdata( (int) $uid );
+			if ( ! $u ) {
+				continue;
+			}
+			$name    = $u->display_name ? $u->display_name : $u->user_login;
+			$helped  = self::help_outcome( $u );
+			$lines[] = '• ' . $name . ' — ' . $why . ( $helped && ! $helped['sorted'] ? ' · ' . $helped['short'] : '' );
+			if ( count( $suggest ) < 4 ) {
+				/* translators: 1: name, 2: email address. */
+				$suggest[] = sprintf( __( 'Tell me about %1$s (%2$s)', 'dadsfam-login-security' ), $name, $u->user_email );
+			}
+		}
+		$sorted = self::people_sorted( $days );
+		if ( $sorted ) {
+			$lines[] = __( 'Sorted since you helped:', 'dadsfam-login-security' ) . ' ' . implode( '; ', $sorted ) . '.';
+		}
+		return self::reply( implode( "\n", $lines ), array(), $suggest );
+	}
+
+	/**
+	 * A button under an answer, for Pro's answers (pressing it comes back through the
+	 * dfls_brain_perform filter).
+	 *
+	 * @param string $label   Button text.
+	 * @param string $act     Action.
+	 * @param string $arg     Argument.
+	 * @param string $confirm Optional "are you sure" question.
+	 * @return array
+	 */
+	public static function action_button( $label, $act, $arg = '', $confirm = '' ) {
+		return self::button( $label, $act, $arg, $confirm );
+	}
+
+	/**
+	 * Everyone who seems stuck signing in, as uid => reason, for the Brain and the Dashboard.
+	 *
+	 * @param int $days How far back to look.
+	 * @return array
+	 */
+	public static function people_stuck( $days = 2 ) {
+		global $wpdb;
+		$days   = max( 1, (int) $days );
+		$since  = gmdate( 'Y-m-d H:i:s', strtotime( current_time( 'mysql' ) ) - $days * DAY_IN_SECONDS );
+		$rows   = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table, on request.
+			$wpdb->prepare(
+				"SELECT username, ip, status, label, score, user_agent, log_time FROM {$wpdb->prefix}dfls_log WHERE status IN ('failed','lockout','success','rescued') AND username <> '' AND log_time >= %s ORDER BY id ASC LIMIT 5000",
+				$since
+			)
+		);
+		$who    = array();
+		$people = array();
+		foreach ( (array) $rows as $r ) {
+			$key = strtolower( (string) $r->username );
+			if ( ! array_key_exists( $key, $who ) ) {
+				$who[ $key ] = DFLS_Brain::user_for( (string) $r->username );
+			}
+			$u = $who[ $key ];
+			if ( ! $u ) {
+				continue;
+			}
+			if ( in_array( (string) $r->status, array( 'success', 'rescued' ), true ) ) {
+				$people[ (int) $u->ID ] = array(); // They got in: only what came after counts.
+				continue;
+			}
+			$people[ (int) $u->ID ][] = $r;
+		}
+		$protection = DFLS_Plugin::instance()->protection;
+		$found      = array();
+		foreach ( $people as $uid => $after ) {
+			if ( ! $after ) {
+				continue;
+			}
+			$c    = self::classify( $after );
+			$mine = 0;
+			$last = '';
+			foreach ( $after as $r ) {
+				if ( 'failed' === (string) $r->status && isset( $c['theirs'][ (string) $r->ip ] ) ) {
+					++$mine;
+					$last = (string) $r->log_time;
+				}
+			}
+			$locked = false;
+			foreach ( array_keys( $c['theirs'] ) as $ip ) {
+				$locked = $locked || $protection->is_locked( (string) $ip );
+			}
+			// A brand-new member who never got in: their wrong tries from a real browser count,
+			// even if the Brain scored them high (new network, signing in by email).
+			$new_user = get_userdata( (int) $uid );
+			if ( ! $mine && $new_user && (int) DFLS_Brain::profile( $uid )['logins'] < 1 && strtotime( (string) $new_user->user_registered . ' UTC' ) > time() - 14 * DAY_IN_SECONDS ) {
+				foreach ( $after as $r ) {
+					if ( 'failed' === (string) $r->status && 'a' !== (string) $r->label && 0 !== strpos( DFLS_Brain::ua_family( (string) $r->user_agent ), 'other' ) ) {
+						++$mine;
+						$last = (string) $r->log_time;
+					}
+				}
+			}
+			if ( $locked ) {
+				$found[ $uid ] = __( 'locked out after too many wrong passwords', 'dadsfam-login-security' );
+			} elseif ( $mine ) {
+				$found[ $uid ] = sprintf(
+					/* translators: 1: e.g. "3 wrong passwords", 2: time ago. */
+					__( '%1$s, the last %2$s, and not in since', 'dadsfam-login-security' ),
+					/* translators: %s: number. */
+					sprintf( _n( '%s wrong password', '%s wrong passwords', $mine, 'dadsfam-login-security' ), number_format_i18n( $mine ) ),
+					self::ago( $last )
+				);
+			}
+		}
+		$found = (array) apply_filters( 'dfls_people_in_trouble', $found, $since );
+		return $found;
+	}
+
+	/**
+	 * Remember that an admin helped someone from the Brain, so it can say later how it went.
+	 *
+	 * @param int    $uid Person helped.
+	 * @param string $act reset, unlock or clear.
+	 */
+	private static function remember_help( $uid, $act ) {
+		$list = array();
+		foreach ( (array) get_option( self::HELPED, array() ) as $h ) {
+			if ( is_array( $h ) && isset( $h['t'] ) && (int) $h['t'] > time() - 14 * DAY_IN_SECONDS ) {
+				$list[] = $h;
+			}
+		}
+		$list[] = array(
+			'u' => (int) $uid,
+			'a' => (string) $act,
+			't' => time(),
+		);
+		update_option( self::HELPED, array_slice( $list, -50 ), false );
+	}
+
+	/**
+	 * How it went after the last time an admin helped this person (last 14 days), or null.
+	 *
+	 * @param WP_User $user Person.
+	 * @return array|null sorted, line, short
+	 */
+	private static function help_outcome( $user ) {
+		global $wpdb;
+		$last = null;
+		foreach ( (array) get_option( self::HELPED, array() ) as $h ) {
+			if ( is_array( $h ) && isset( $h['u'], $h['a'], $h['t'] ) && (int) $h['u'] === (int) $user->ID && (int) $h['t'] > time() - 14 * DAY_IN_SECONDS ) {
+				$last = $h;
+			}
+		}
+		if ( ! $last ) {
+			return null;
+		}
+		$name  = $user->display_name ? $user->display_name : $user->user_login;
+		$since = wp_date( 'Y-m-d H:i:s', (int) $last['t'] );
+		$what  = array(
+			'reset'  => __( 'sent them a link to choose a new password', 'dadsfam-login-security' ),
+			'unlock' => __( 'let them back in', 'dadsfam-login-security' ),
+			'clear'  => __( 'cleared their waiting sign-in', 'dadsfam-login-security' ),
+		);
+		$did   = isset( $what[ $last['a'] ] ) ? $what[ $last['a'] ] : __( 'helped them', 'dadsfam-login-security' );
+		/* translators: %s: time span. */
+		$ago = sprintf( __( '%s ago', 'dadsfam-login-security' ), human_time_diff( (int) $last['t'], time() ) );
+		$in  = $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table, on request.
+			$wpdb->prepare( "SELECT log_time FROM {$wpdb->prefix}dfls_log WHERE ( username = %s OR username = %s ) AND status IN ('success','rescued') AND log_time >= %s ORDER BY id ASC LIMIT 1", $user->user_login, $user->user_email, $since )
+		);
+		if ( $in ) {
+			$later = human_time_diff( (int) $last['t'], (int) strtotime( get_gmt_from_date( (string) $in ) . ' UTC' ) );
+			return array(
+				'sorted' => true,
+				/* translators: 1: what you did, 2: time ago, 3: name, 4: time span. */
+				'line'   => sprintf( __( 'Sorted: you %1$s %2$s, and %3$s signed in %4$s later.', 'dadsfam-login-security' ), $did, $ago, $name, $later ),
+				/* translators: 1: name, 2: time span, 3: what you did. */
+				'short'  => sprintf( __( '%1$s signed in %2$s after you %3$s', 'dadsfam-login-security' ), $name, $later, $did ),
+			);
+		}
+		$tries = (int) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table, on request.
+			$wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}dfls_log WHERE ( username = %s OR username = %s ) AND status = 'failed' AND log_time > %s", $user->user_login, $user->user_email, $since )
+		);
+		return array(
+			'sorted' => false,
+			'line'   => $tries
+				/* translators: 1: what you did, 2: time ago, 3: name, 4: e.g. "2 times". */
+				? sprintf( __( 'You %1$s %2$s; since then %3$s tried %4$s without getting in.', 'dadsfam-login-security' ), $did, $ago, $name, sprintf( /* translators: %s: number. */ _n( '%s time', '%s times', $tries, 'dadsfam-login-security' ), number_format_i18n( $tries ) ) )
+				/* translators: 1: what you did, 2: time ago, 3: name. */
+				: sprintf( __( 'You %1$s %2$s; %3$s has not tried since.', 'dadsfam-login-security' ), $did, $ago, $name ),
+			/* translators: 1: what you did, 2: time ago. */
+			'short'  => sprintf( __( 'you %1$s %2$s', 'dadsfam-login-security' ), $did, $ago ),
+		);
+	}
+
+	/**
+	 * What an admin already did for someone that has not worked yet ("you sent them a link
+	 * 2 hours ago"), or '' - so nobody gets helped twice without knowing.
+	 *
+	 * @param WP_User $user Person.
+	 * @return string
+	 */
+	public static function help_note( $user ) {
+		$outcome = $user ? self::help_outcome( $user ) : null;
+		return ( $outcome && ! $outcome['sorted'] ) ? $outcome['short'] : '';
+	}
+
+	/**
+	 * People an admin helped lately who have since signed in (uid => sentence), newest first.
+	 *
+	 * @param int $days How far back.
+	 * @return array
+	 */
+	public static function people_sorted( $days = 2 ) {
+		$seen = array();
+		$out  = array();
+		foreach ( array_reverse( (array) get_option( self::HELPED, array() ) ) as $h ) {
+			if ( ! is_array( $h ) || ! isset( $h['u'], $h['t'] ) || (int) $h['t'] < time() - max( 1, (int) $days ) * DAY_IN_SECONDS || isset( $seen[ (int) $h['u'] ] ) ) {
+				continue;
+			}
+			$seen[ (int) $h['u'] ] = true;
+			$user                  = get_userdata( (int) $h['u'] );
+			$outcome               = $user ? self::help_outcome( $user ) : null;
+			if ( $outcome && $outcome['sorted'] ) {
+				$out[ (int) $h['u'] ] = $outcome['short'];
+			}
+			if ( count( $out ) >= 5 ) {
+				break;
+			}
+		}
+		return $out;
 	}
 
 	/**
@@ -2566,7 +3093,33 @@ class DFLS_Assistant {
 			case 'block_range':
 				return self::block_range( $arg );
 			case 'unlock_user':
-				return self::unlock_user( (int) $arg );
+				$done = self::unlock_user( (int) $arg );
+				if ( ! is_wp_error( $done ) ) {
+					self::remember_help( (int) $arg, 'unlock' );
+				}
+				return $done;
+			case 'reset_link':
+				$who = get_userdata( (int) $arg );
+				if ( ! $who ) {
+					return new WP_Error( 'dfls_no_user', __( 'That person no longer exists.', 'dadsfam-login-security' ) );
+				}
+				// An administrator pressed this on purpose: the anonymous flood guard (five
+				// reset requests per address per half hour) steps aside for this one call.
+				$guard = array( DFLS_Plugin::instance()->protection, 'guard_lost_password' );
+				$prio  = has_action( 'lostpassword_post', $guard );
+				if ( false !== $prio ) {
+					remove_action( 'lostpassword_post', $guard, $prio );
+				}
+				$sent = retrieve_password( $who->user_login );
+				if ( false !== $prio ) {
+					add_action( 'lostpassword_post', $guard, $prio, 2 );
+				}
+				if ( is_wp_error( $sent ) ) {
+					return $sent;
+				}
+				self::remember_help( (int) $who->ID, 'reset' );
+				/* translators: 1: name, 2: email address. */
+				return sprintf( __( 'Sent. %1$s has an email at %2$s with a link to choose a new password.', 'dadsfam-login-security' ), $who->display_name ? $who->display_name : $who->user_login, $who->user_email );
 			case 'signout_user':
 				return self::signout_user( (int) $arg );
 			case 'undo_list':
@@ -2627,6 +3180,14 @@ class DFLS_Assistant {
 					$out[] = '• ' . __( 'Needs you:', 'dadsfam-login-security' ) . ' ' . $a;
 				}
 				return implode( "\n", $out );
+		}
+		// Pro's own buttons (two-factor) are answered here too.
+		$more = apply_filters( 'dfls_brain_perform', null, $act, $arg );
+		if ( null !== $more ) {
+			if ( 'clear_waiting' === $act && ! is_wp_error( $more ) ) {
+				self::remember_help( (int) $arg, 'clear' );
+			}
+			return $more;
 		}
 		return new WP_Error( 'dfls_unknown', __( 'I do not know how to do that.', 'dadsfam-login-security' ) );
 	}

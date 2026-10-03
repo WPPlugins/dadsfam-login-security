@@ -24,6 +24,30 @@ final class DFLS_Changelog {
 	public static function versions() {
 		return array(
 			array(
+				'2.8.0',
+				__( '3 October 2026', 'dadsfam-login-security' ),
+				__( 'The Brain closes the loop', 'dadsfam-login-security' ),
+				array(
+					__( 'When you help someone from the Brain (a link to choose a new password, letting them back in, clearing a waiting sign-in), it remembers and tells you how it went: “Sorted: you sent them a link 2 hours ago, and Rene signed in 10 minutes later”, or that they have not tried since.', 'dadsfam-login-security' ),
+					__( 'A new “Needs a hand” card on the Dashboard shows anyone stuck signing in right now, with the reason, before they have to phone you, and who got sorted since you helped.', 'dadsfam-login-security' ),
+					__( '“Ask the Brain” buttons open the Brain with the question already answered.', 'dadsfam-login-security' ),
+				),
+				array(),
+			),
+			array(
+				'2.7.0',
+				__( '3 October 2026', 'dadsfam-login-security' ),
+				__( 'The Brain helps one person sign in', 'dadsfam-login-security' ),
+				array(
+					__( 'Ask “Why can’t Rene sign in?” and the Brain looks at that one person and says, in one plain sentence, what is really going on (locked out, password not working, someone else guessing, account never used, or simply fine) and offers the fix. With Pro it also sees the two-factor side.', 'dadsfam-login-security' ),
+					__( 'It finds people the way you ask: first name, surname, username or part of their email. When two people fit, it asks which one.', 'dadsfam-login-security' ),
+					__( 'A new button emails someone a link to choose a new password, straight from the answer.', 'dadsfam-login-security' ),
+					__( 'Ask “Who is having trouble signing in?” for everyone stuck right now, with the reason for each. Bots guessing passwords are left out.', 'dadsfam-login-security' ),
+					__( 'The Sign in button can’t be pressed twice: after the first tap it says “Signing you in…”.', 'dadsfam-login-security' ),
+				),
+				array(),
+			),
+			array(
 				'2.6.2',
 				__( '3 October 2026', 'dadsfam-login-security' ),
 				__( 'Usernames stay hidden', 'dadsfam-login-security' ),

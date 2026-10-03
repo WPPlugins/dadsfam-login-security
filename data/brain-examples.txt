@@ -338,3 +338,15 @@ help: give me ideas
 help: what should i ask
 help: instructions
 help: menu
+trouble: who is having trouble signing in
+trouble: is anyone stuck
+trouble: who cannot log in
+trouble: is anyone struggling to sign in
+trouble: who needs help signing in
+trouble: are people having problems logging in
+trouble: who keeps getting their password wrong
+trouble: who never finished signing in
+trouble: who did not get in
+trouble: anyone having problems with the login
+trouble: who is stuck on the code
+trouble: which people need a hand

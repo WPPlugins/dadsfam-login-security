@@ -13,6 +13,8 @@ defined( 'ABSPATH' ) || exit;
 class DFLS_Hardening {
 
 	public function __construct() {
+		// The Sign in button can't be pressed twice (one tap, one sign-in, one emailed code).
+		add_action( 'login_enqueue_scripts', array( $this, 'enqueue_login_guard' ) );
 
 		// Block ?author=N enumeration + REST /wp/v2/users scraping.
 		if ( DFLS_Plugin::get( 'block_user_enum' ) ) {
@@ -49,6 +51,12 @@ class DFLS_Hardening {
 	/* ──────────────────────────────────────────────────────────────────
 		User enumeration
 		────────────────────────────────────────────────────────────────── */
+
+	/** The sign-in page's one-tap guard: after the first tap the button says "Signing you in…". */
+	public function enqueue_login_guard() {
+		wp_enqueue_script( 'dfls-login-guard', DFLS_URL . 'assets/js/login-guard.js', array(), DFLS_VERSION, true );
+		wp_localize_script( 'dfls-login-guard', 'dflsLoginGuard', array( 'busy' => __( 'Signing you in…', 'dadsfam-login-security' ) ) );
+	}
 
 	/**
 	 * Keep usernames out of reach. ?author=N probes and author pages (whose address is the

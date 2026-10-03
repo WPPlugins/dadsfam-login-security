@@ -254,6 +254,18 @@
 		if ( first ) {
 			message( 'brain', first );
 		}
+
+		// "Ask the Brain" buttons elsewhere (the Dashboard's "Needs a hand" card) open this
+		// page with the question in the address: ask it once, then tidy the address.
+		var preset = ( new window.URLSearchParams( window.location.search ) ).get( 'ask' );
+		if ( preset && window.history && window.history.replaceState && window.URL ) {
+			var here = new window.URL( window.location.href );
+			here.searchParams.delete( 'ask' );
+			window.history.replaceState( null, '', here.toString() );
+			window.setTimeout( function () {
+				ask( preset );
+			}, 350 );
+		}
 	}
 
 	Array.prototype.forEach.call( document.querySelectorAll( '.dfls-ask' ), setup );

@@ -2318,3 +2318,17 @@
 	.dfls-heat { grid-template-columns: 26px repeat(24, minmax(0, 1fr)); gap: 2px; }
 	.dfls-heat i { border-radius: 2px; }
 }
+
+/* 2.8.0: "Needs a hand" - people stuck signing in, spotted before they phone you. */
+.dfls-hand-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 8px; }
+.dfls-hand-list li { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 14px; border-radius: 12px;
+	background: linear-gradient(135deg, rgba(37, 99, 235, .07), rgba(99, 102, 241, .05)); border: 1px solid rgba(37, 99, 235, .16);
+	transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease; }
+.dfls-hand-list li:hover { border-color: rgba(37, 99, 235, .45); box-shadow: 0 8px 22px rgba(37, 99, 235, .14); transform: translateY(-1px); }
+.dfls-hand-who { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.dfls-hand-who strong { font-size: 14px; }
+.dfls-hand-who span { font-size: 12.5px; color: #5b6470; }
+.dfls-hand-list .dfls-btn { white-space: nowrap; }
+.dfls-hand-sorted { margin: 12px 0 0; font-size: 13px; color: #047857; display: flex; gap: 6px; align-items: flex-start; }
+.dfls-hand-sorted .dashicons { color: #059669; }
+@media (prefers-reduced-motion: reduce) { .dfls-hand-list li { transition: none; } .dfls-hand-list li:hover { transform: none; } }

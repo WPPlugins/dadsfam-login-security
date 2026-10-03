@@ -305,6 +305,7 @@ class DFLS_Admin {
 		echo '<div class="dfls-cols">';
 		echo '<div class="dfls-col-main">';
 		$this->chart_card();
+		$this->needs_hand_card();
 		$this->lockouts_card( $locks );
 		echo '</div>';
 		echo '<div class="dfls-col-side">';
@@ -609,6 +610,42 @@ class DFLS_Admin {
 			echo '</div>';
 		}
 		echo '</div>';
+		echo '</section>';
+	}
+
+	/** People who tried to sign in and did not get in, spotted before they have to phone you. */
+	private function needs_hand_card() {
+		if ( ! class_exists( 'DFLS_Assistant' ) ) {
+			return;
+		}
+		$stuck  = DFLS_Assistant::people_stuck( 2 );
+		$sorted = DFLS_Assistant::people_sorted( 2 );
+		echo '<section class="dfls-card dfls-card-hand">';
+		echo '<div class="dfls-card-head"><h2><span class="dashicons dashicons-sos"></span>' . esc_html__( 'Needs a hand', 'dadsfam-login-security' ) . '</h2>';
+		echo '<a class="dfls-card-more" href="' . esc_url( self::page_url( 'dfls-brain', array( 'ask' => rawurlencode( __( 'Who is having trouble signing in?', 'dadsfam-login-security' ) ) ) ) ) . '">' . esc_html__( 'Ask the Brain', 'dadsfam-login-security' ) . '</a>';
+		echo '</div>';
+		echo '<p class="dfls-muted">' . esc_html__( 'People who tried to sign in over the last two days and did not get in. Bots guessing passwords are left out.', 'dadsfam-login-security' ) . '</p>';
+		if ( ! $stuck ) {
+			echo '<div class="dfls-empty"><span class="dashicons dashicons-smiley"></span>' . esc_html__( 'Nobody needs a hand right now.', 'dadsfam-login-security' ) . '</div>';
+		} else {
+			echo '<ul class="dfls-hand-list">';
+			foreach ( array_slice( $stuck, 0, 5, true ) as $uid => $why ) {
+				$who = get_userdata( (int) $uid );
+				if ( ! $who ) {
+					continue;
+				}
+				$name = $who->display_name ? $who->display_name : $who->user_login;
+				/* translators: 1: name, 2: email address. */
+				$q    = sprintf( __( 'Tell me about %1$s (%2$s)', 'dadsfam-login-security' ), $name, $who->user_email );
+				$note = DFLS_Assistant::help_note( $who );
+				echo '<li><span class="dfls-hand-who"><strong>' . esc_html( $name ) . '</strong><span>' . esc_html( $why . ( '' !== $note ? ' · ' . $note : '' ) ) . '</span></span>';
+				echo '<a class="dfls-btn dfls-btn-soft" href="' . esc_url( self::page_url( 'dfls-brain', array( 'ask' => rawurlencode( $q ) ) ) ) . '">' . esc_html__( 'Ask the Brain', 'dadsfam-login-security' ) . '</a></li>';
+			}
+			echo '</ul>';
+		}
+		if ( $sorted ) {
+			echo '<p class="dfls-hand-sorted"><span class="dashicons dashicons-yes-alt"></span><span>' . esc_html( __( 'Sorted since you helped:', 'dadsfam-login-security' ) . ' ' . implode( '; ', $sorted ) . '.' ) . '</span></p>';
+		}
 		echo '</section>';
 	}
 
