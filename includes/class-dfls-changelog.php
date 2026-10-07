@@ -24,6 +24,17 @@ final class DFLS_Changelog {
 	public static function versions() {
 		return array(
 			array(
+				'3.1.0',
+				__( '6 October 2026', 'dadsfam-login-security' ),
+				__( 'The Brain learns from you', 'dadsfam-login-security' ),
+				array(
+					__( 'Ask about a whole network (“Why is 146.70.255.0/24 trying to sign in?”) and get its story: tries, addresses, accounts targeted, first and last seen, whether the Brain blocked it by itself and why, with Block or Undo.', 'dadsfam-login-security' ),
+					__( 'When a first name fits several people and you say which one, it remembers who you meant and does not ask again. The others stay one tap away.', 'dadsfam-login-security' ),
+					__( 'It learns from your Undo: each self-made block you undo makes it wait for more tries from more addresses before blocking a slow guesser again, and it tells you so.', 'dadsfam-login-security' ),
+				),
+				array(),
+			),
+			array(
 				'3.0.1',
 				__( '3 October 2026', 'dadsfam-login-security' ),
 				__( 'Never mistakes an attacker for the owner', 'dadsfam-login-security' ),

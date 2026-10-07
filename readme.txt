@@ -4,7 +4,7 @@ Tags: login, security, brute force, lockout, limit login attempts
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.0.1
+Stable tag: 3.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -118,6 +118,12 @@ Only apps that still use XML-RPC, such as the old WordPress mobile app or some r
 7. Ask the Brain in Afrikaans — how many attacks this month, why an account is locked out, unlock it — and it answers in Afrikaans, with the numbers and the fix.
 
 == Changelog ==
+
+= 3.1.0 =
+The Brain learns from you.
+* New: ask about a whole network ("Why is 146.70.255.0/24 trying to sign in?", "who is 146.70.255.x?") and get its story - tries, addresses, accounts targeted, first and last seen, whether it blocked it by itself and why - with Block or Undo.
+* New: when a first name fits several people and you say which one, it remembers who you meant and does not ask again (the others stay one tap away).
+* New: it learns from your Undo - each self-made block you undo makes it wait for more tries from more addresses before blocking a slow guesser again, and it tells you so.
 
 = 3.0.1 =
 Found on a live site: the Brain must never mistake an attacker for the account's owner.
@@ -235,6 +241,9 @@ Security release — every fix below was proven with a real attack against a tes
 Older versions are listed in changelog.txt.
 
 == Upgrade Notice ==
+
+= 3.1.0 =
+The Brain answers about whole networks, remembers who you meant by a first name, and learns from your Undo.
 
 = 3.0.1 =
 The Brain no longer mistakes an attacker for the account owner, and blocks slow unscored guessing by itself.

@@ -34,13 +34,16 @@ defined( 'ABSPATH' ) || exit;
  */
 class DFLS_Autopilot {
 
-	const OPT_STATE  = 'dfls_ap_state';
-	const OPT_BANS   = 'dfls_ap_bans';
-	const OPT_LOG    = 'dfls_ap_journal';
-	const OPT_PASSES = 'dfls_ap_passes';
-	const CRON       = 'dfls_autopilot_tick';
-	const MAX_BANS   = 300;
-	const MAX_LOG    = 60;
+	const OPT_STATE = 'dfls_ap_state';
+	const OPT_BANS  = 'dfls_ap_bans';
+	const OPT_LOG   = 'dfls_ap_journal';
+
+	/** Option: when the admin undid one of its slow-guessing blocks (it then waits for more). */
+	const OPT_CAUTION = 'dfls_ap_caution';
+	const OPT_PASSES  = 'dfls_ap_passes';
+	const CRON        = 'dfls_autopilot_tick';
+	const MAX_BANS    = 300;
+	const MAX_LOG     = 60;
 
 	/** @var int|null */
 	private static $level = null;
@@ -617,7 +620,8 @@ class DFLS_Autopilot {
 			// Enough addresses and tries; and when unscored tries are needed to get there, only a slow
 			// pattern (spread over 6 hours or more) counts - never a real person's frustrated minutes.
 			$slow = strtotime( $n['last'] ) - strtotime( $n['first'] ) >= 6 * HOUR_IN_SECONDS;
-			if ( count( $n['ips'] ) < 4 || $n['total'] < 10 || ( $n['strong'] < 10 && ! $slow ) ) {
+			$care = self::caution(); // Each block the admin undid lately raises the bar.
+			if ( count( $n['ips'] ) < 4 + $care || $n['total'] < 10 + 4 * $care || ( $n['strong'] < 10 + 4 * $care && ! $slow ) ) {
 				continue;
 			}
 			$out[ $cidr ] = array(
@@ -655,14 +659,53 @@ class DFLS_Autopilot {
 		return $out;
 	}
 
+	/**
+	 * How many of its own slow-guessing blocks the admin undid lately: each one makes it wait
+	 * for more before blocking a slow guesser again (it learns from being overruled).
+	 *
+	 * @return int 0-3
+	 */
+	public static function caution() {
+		$n = 0;
+		foreach ( (array) get_option( self::OPT_CAUTION, array() ) as $t ) {
+			if ( (int) $t > time() - 30 * DAY_IN_SECONDS ) {
+				++$n;
+			}
+		}
+		return min( 3, $n );
+	}
+
 	public static function lift( $cidr ) {
 		$bans = self::bans_raw();
 		if ( ! isset( $bans[ $cidr ] ) ) {
 			return false;
 		}
+		$overruled               = ! empty( $bans[ $cidr ]['why'] ) && (int) $bans[ $cidr ]['at'] > time() - 2 * DAY_IN_SECONDS;
 		$bans[ $cidr ]['until']  = time() - 1;
 		$bans[ $cidr ]['pardon'] = time() + WEEK_IN_SECONDS;
 		self::save_bans( $bans );
+		if ( $overruled ) {
+			$care = array();
+			foreach ( (array) get_option( self::OPT_CAUTION, array() ) as $t ) {
+				if ( (int) $t > time() - 30 * DAY_IN_SECONDS ) {
+					$care[] = (int) $t;
+				}
+			}
+			$care[] = time();
+			update_option( self::OPT_CAUTION, array_slice( $care, -10 ), false );
+			$n = self::caution();
+			self::journal(
+				'lift',
+				sprintf(
+					/* translators: 1: network, 2: number of tries, 3: number of addresses. */
+					__( 'You undid my block on %1$s. I will wait for %2$s tries from %3$s addresses before blocking a slow guesser again, and this network is safe from me for a week.', 'dadsfam-login-security' ),
+					$cidr,
+					number_format_i18n( 10 + 4 * $n ),
+					number_format_i18n( 4 + $n )
+				)
+			);
+			return true;
+		}
 		/* translators: %s: network. */
 		self::journal( 'lift', sprintf( __( 'You lifted the block on %s. It will not be blocked again for a week.', 'dadsfam-login-security' ), $cidr ) );
 		return true;
