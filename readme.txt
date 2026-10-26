@@ -4,7 +4,7 @@ Tags: login, security, brute force, lockout, limit login attempts
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.1.0
+Stable tag: 3.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -118,6 +118,12 @@ Only apps that still use XML-RPC, such as the old WordPress mobile app or some r
 7. Ask the Brain in Afrikaans — how many attacks this month, why an account is locked out, unlock it — and it answers in Afrikaans, with the numbers and the fix.
 
 == Changelog ==
+
+= 3.1.1 =
+Found on a live site: Login Security must never stop the rest of the admin from opening.
+* Fixed: a short server glitch made one small check inside Login Security fail. That check ran on every admin screen, so for a few minutes every admin page of the site stopped with an error, not only Login Security's own. Login Security now does nothing at all on admin screens that are not its own, so a problem inside it can no longer affect another plugin's screens.
+* Fixed: the Ask the Brain helper and the Login Security box on the WordPress Dashboard now step aside quietly if they ever cannot load. The screen still opens, just without them.
+* Nothing about how sign-ins are protected has changed.
 
 = 3.1.0 =
 The Brain learns from you.
@@ -241,6 +247,9 @@ Security release — every fix below was proven with a real attack against a tes
 Older versions are listed in changelog.txt.
 
 == Upgrade Notice ==
+
+= 3.1.1 =
+A problem inside Login Security can no longer stop the rest of your admin screens from opening. Recommended for every site.
 
 = 3.1.0 =
 The Brain answers about whole networks, remembers who you meant by a first name, and learns from your Undo.

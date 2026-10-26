@@ -24,6 +24,17 @@ final class DFLS_Changelog {
 	public static function versions() {
 		return array(
 			array(
+				'3.1.1',
+				__( '26 October 2026', 'dadsfam-login-security' ),
+				__( 'Never in the way of the rest of your admin', 'dadsfam-login-security' ),
+				array(),
+				array(
+					__( 'A short server glitch made one small check inside Login Security fail. That check ran on every admin screen, so for a few minutes every admin page of the site stopped with an error, not only Login Security’s own. Login Security now does nothing at all on admin screens that are not its own, so a problem inside it can no longer affect another plugin’s screens.', 'dadsfam-login-security' ),
+					__( 'The Ask the Brain helper and the Login Security box on the WordPress Dashboard now step aside quietly if they ever cannot load. The screen still opens, just without them.', 'dadsfam-login-security' ),
+					__( 'Nothing about how sign-ins are protected has changed.', 'dadsfam-login-security' ),
+				),
+			),
+			array(
 				'3.1.0',
 				__( '6 October 2026', 'dadsfam-login-security' ),
 				__( 'The Brain learns from you', 'dadsfam-login-security' ),

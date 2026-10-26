@@ -32,18 +32,37 @@ class DFLS_Admin_Brain {
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
 	}
 
-	/** Ask the Brain's script, on the Brain page only. */
+	/**
+	 * The Ask the Brain script: on the Brain page, our Dashboard tab and the
+	 * WordPress Dashboard.
+	 *
+	 * This hook fires on every admin screen of the site. It decides with what
+	 * it has to hand (the screen address and this plugin's own slug) before it
+	 * touches anything else, and borrows nothing from another class to decide.
+	 * Found on a live site: a server glitch once made a value this check used
+	 * to borrow from DFLS_Admin unreadable, and every admin screen stopped with
+	 * an error, not just ours.
+	 *
+	 * @param string $hook Admin screen hook.
+	 */
 	public static function assets( $hook = '' ) {
+		$wpd = ( 'index.php' === $hook );
+		if ( ! $wpd && ! self::own_screen() ) {
+			return; // Not the WordPress Dashboard and not one of our screens: touch nothing.
+		}
 		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only choosing which script to load.
-		$wpd  = ( 'index.php' === $hook );
-		if ( ! ( $wpd || in_array( $page, array( self::PAGE_BRAIN, DFLS_Admin::PARENT ), true ) ) || ! current_user_can( 'manage_options' ) ) {
+		if ( ! $wpd && ! in_array( $page, array( self::PAGE_BRAIN, DFLS_SLUG ), true ) ) {
 			return;
 		}
-		wp_enqueue_script( 'dfls-assistant', DFLS_URL . 'assets/js/assistant.js', array(), DFLS_VERSION, true );
-		wp_localize_script(
-			'dfls-assistant',
-			'dflsAssistant',
-			array(
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
+		// The helper is a nice extra. If it cannot be prepared, the screen still
+		// opens without it. Everything is prepared before anything is queued, so
+		// a failure never leaves a script on the page without its settings.
+		try {
+			$settings = array(
 				'ajax'     => admin_url( 'admin-ajax.php' ),
 				'nonce'    => wp_create_nonce( DFLS_Assistant::NONCE ),
 				'greeting' => $wpd ? null : DFLS_Assistant::answer( '' ),
@@ -53,8 +72,24 @@ class DFLS_Admin_Brain {
 					'error'   => __( 'Something went wrong. Please try again.', 'dadsfam-login-security' ),
 					'working' => __( 'Working…', 'dadsfam-login-security' ),
 				),
-			)
-		);
+			);
+		} catch ( \Throwable $e ) {
+			return;
+		}
+		wp_enqueue_script( 'dfls-assistant', DFLS_URL . 'assets/js/assistant.js', array(), DFLS_VERSION, true );
+		wp_localize_script( 'dfls-assistant', 'dflsAssistant', $settings );
+	}
+
+	/**
+	 * Is this one of Login Security's own screens? Answered from the address
+	 * alone. A deliberate twin of DFLS_Admin::own_screen(): this class does
+	 * not lean on another one for a check that runs on every admin screen.
+	 *
+	 * @return bool
+	 */
+	private static function own_screen() {
+		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only reading which screen this is.
+		return '' !== $page && ( DFLS_SLUG === $page || 0 === strpos( $page, 'dfls' ) );
 	}
 
 	/**

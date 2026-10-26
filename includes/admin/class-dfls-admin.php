@@ -76,6 +76,9 @@ class DFLS_Admin {
 		/**
 		 * Filter the admin tabs. The Pro add-on appends its own.
 		 *
+		 * A tab's page slug must start with "dfls" (or be this plugin's own
+		 * slug): own_screen() recognises our screens by that alone.
+		 *
 		 * @param array $tabs slug => array( 'label', 'page', 'icon' ).
 		 */
 		return (array) apply_filters( 'dfls_admin_tabs', $tabs );
@@ -126,8 +129,29 @@ class DFLS_Admin {
 
 	/** Is the current admin request one of our pages? Returns the page slug or ''. */
 	public static function current_page() {
+		if ( ! self::own_screen() ) {
+			return '';
+		}
 		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		return in_array( $page, self::page_slugs(), true ) ? $page : '';
+	}
+
+	/**
+	 * A cheap first look at the screen, before anything else runs.
+	 *
+	 * Every page of ours, and of the Pro add-on, is this plugin's slug or
+	 * starts with "dfls". On any other admin screen (another plugin's, the
+	 * site's own) this says "not ours" from the address alone, so Login
+	 * Security builds no tabs, runs no filters and borrows nothing from its
+	 * other classes there. Whatever goes wrong inside Login Security can then
+	 * only ever affect its own screens, never the rest of the admin.
+	 * DFLS_Admin_Brain keeps its own copy of this check on purpose.
+	 *
+	 * @return bool
+	 */
+	private static function own_screen() {
+		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only reading which screen this is.
+		return '' !== $page && ( DFLS_SLUG === $page || 0 === strpos( $page, 'dfls' ) );
 	}
 
 	public function assets( $hook ) {
@@ -1594,7 +1618,27 @@ class DFLS_Admin {
 		wp_add_dashboard_widget( 'dfls_widget', __( 'Login Security', 'dadsfam-login-security' ), array( $this, 'render_widget' ) );
 	}
 
+	/**
+	 * The Login Security box on the WordPress Dashboard.
+	 *
+	 * The Dashboard belongs to the whole site, so this box must never be the
+	 * reason it fails to open. It is built off-screen first; if anything in it
+	 * goes wrong, one calm line with a link takes its place.
+	 */
 	public function render_widget() {
+		ob_start();
+		try {
+			$this->render_widget_body();
+		} catch ( \Throwable $e ) {
+			ob_end_clean();
+			echo '<p>' . esc_html__( 'The Login Security summary could not load just now.', 'dadsfam-login-security' ) . ' <a href="' . esc_url( self::page_url( DFLS_SLUG ) ) . '">' . esc_html__( 'Open Login Security', 'dadsfam-login-security' ) . '</a></p>';
+			return;
+		}
+		echo ob_get_clean(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every piece is escaped in render_widget_body().
+	}
+
+	/** What the Dashboard box shows. Always called through render_widget(). */
+	private function render_widget_body() {
 		$plugin = DFLS_Plugin::instance();
 		$stats  = $plugin->logger->stats();
 		$active = $plugin->protection->active_count();
