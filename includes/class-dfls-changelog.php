@@ -24,6 +24,24 @@ final class DFLS_Changelog {
 	public static function versions() {
 		return array(
 			array(
+				'3.2.0',
+				__( '28 November 2026', 'dadsfam-login-security' ),
+				__( 'The Brain stands guard', 'dadsfam-login-security' ),
+				array(
+					__( 'Break-in watch. When the right password is used from a browser and a network the person has never used, and something else points at a stranger (someone was guessing that password, the same address was trying other accounts, it got the password wrong like a bot first, or the sign-in looked automated), you get a “Possible break-in” email and a red card on the Dashboard. “That was them” teaches the Brain their new place; “Lock it down” signs them out of every device, emails a new-password link and blocks the address.', 'dadsfam-login-security' ),
+					__( 'Until you say it was them, the Brain learns nothing from a sign-in like that, so an intruder can never teach it that their bot was a person. Sign-ins that passed a second check with the Pro add-on are noted and left alone.', 'dadsfam-login-security' ),
+					__( 'It learns from your answers: each “that was them” this month makes the watch ask for a little more before it worries.', 'dadsfam-login-security' ),
+					__( 'The Brain spots leaked-password lists being worked through: many usernames from many addresses, and how many match real accounts.', 'dadsfam-login-security' ),
+					__( '“Did someone get into my account?” now leads with what the break-in watch concluded, and a new “Possible break-ins” ability lets your Plugin Manager hub check it remotely.', 'dadsfam-login-security' ),
+					__( 'Login Security has its own animated mark: a shield with a glowing keyhole mind that draws itself in, scans, and thinks faster while the Brain works on an answer. The admin menu has a matching icon, and everything stands still for anyone who has switched off animations.', 'dadsfam-login-security' ),
+					__( 'A fresh coat of paint: a slow aurora in the header, a shimmering top edge, glowing active tabs and cards.', 'dadsfam-login-security' ),
+					__( 'Faster answers about a person on sites with a big activity log, and the Brain’s own observations are worked out once and reused for two minutes.', 'dadsfam-login-security' ),
+				),
+				array(
+					__( 'In 3.1, “who you meant by a first name” was saved in the same place as the Brain’s learned bot usernames. A daily tidy-up quietly forgot your name picks, saving a pick could trim the list of bot usernames, “Forget what you taught me” also wiped that list, and a bot trying one of those first names as a username could make that sign-in attempt fail with an error. Each now has its own place; your picks are moved over on update.', 'dadsfam-login-security' ),
+				),
+			),
+			array(
 				'3.1.1',
 				__( '26 October 2026', 'dadsfam-login-security' ),
 				__( 'Never in the way of the rest of your admin', 'dadsfam-login-security' ),

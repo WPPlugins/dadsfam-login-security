@@ -577,7 +577,7 @@ class DFLS_Protection {
 		$now = current_time( 'mysql' );
 		$hit = $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}dfls_lockouts SET retries = CASE WHEN retry_reset IS NOT NULL AND retry_reset < %s THEN %d ELSE retries + %d END, retry_reset = %s, updated_at = %s WHERE ip = %s", $now, $weight, $weight, $window_until, $now, $key ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table.
 		if ( ! $hit ) {
-			$made = $wpdb->insert(
+			$made = $wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- custom table.
 				$wpdb->prefix . 'dfls_lockouts',
 				array(
 					'ip'          => $key,

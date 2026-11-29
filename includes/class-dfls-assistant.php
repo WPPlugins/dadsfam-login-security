@@ -51,7 +51,7 @@ class DFLS_Assistant {
 	const PHRASES = 'dfls_brain_phrases';
 
 	/** Option: who the admin meant by a first name that fits several people. */
-	const NAMES = 'dfls_brain_names';
+	const NAMES = 'dfls_brain_meant';
 
 	/** The other people a learned first name could have meant, for this one answer. */
 	private static $name_alternates = array();
@@ -620,7 +620,7 @@ class DFLS_Assistant {
 			$score['blocked'] = ( isset( $score['blocked'] ) ? $score['blocked'] : 0 ) + 5;
 		}
 		// "Any suspicious sign-ins?": who actually got in.
-		if ( preg_match( '/\b(suspicious|strange|unknown|odd|weird)\b.{0,20}\b(sign ins?|devices?)\b|\bsign ins?\b.{0,20}\b(suspicious|strange|odd|weird)\b/', $q ) ) {
+		if ( preg_match( '/\bbreak ?ins?\b|\bbroken in(to)?\b|\b(was|were|am|are|is|has|have) (i|we|my site|the site|anyone|someone|somebody|my account)( been)? (hacked|compromised|breached)\b|\b(anyone|somebody|someone) (hacked|compromised)\b|\b(suspicious|strange|unknown|odd|weird)\b.{0,20}\b(sign ins?|devices?)\b|\bsign ins?\b.{0,20}\b(suspicious|strange|odd|weird)\b/', $q ) ) {
 			$score['breach'] = ( isset( $score['breach'] ) ? $score['breach'] : 0 ) + 6;
 		}
 		// "Thanks", "ok", "bye": a friendly word back, not "I did not catch that".
@@ -1326,16 +1326,21 @@ class DFLS_Assistant {
 	 * @param string     $act     Action.
 	 * @param string|int $arg     Argument.
 	 * @param string     $confirm Question to confirm, '' for none.
+	 * @param string     $tone    'danger' for a button that undoes someone's access.
 	 * @return array
 	 */
-	private static function button( $label, $act, $arg = '', $confirm = '' ) {
-		return array(
+	private static function button( $label, $act, $arg = '', $confirm = '', $tone = '' ) {
+		$b = array(
 			'label'   => $label,
 			'act'     => $act,
 			'arg'     => (string) $arg,
 			'confirm' => $confirm,
 			'url'     => '',
 		);
+		if ( 'danger' === $tone ) {
+			$b['tone'] = 'danger';
+		}
+		return $b;
 	}
 
 	/**
@@ -1517,6 +1522,9 @@ class DFLS_Assistant {
 				$text .= "\n• " . $n['text'];
 				if ( ! empty( $n['button'] ) ) {
 					$actions[] = $n['button'];
+				}
+				if ( ! empty( $n['buttons'] ) ) {
+					$actions = array_merge( $actions, $n['buttons'] );
 				}
 				if ( ! empty( $n['ask'] ) ) {
 					array_unshift( $suggest, $n['ask'] );
@@ -1969,6 +1977,12 @@ class DFLS_Assistant {
 			}
 			$lines   = array_merge( $lines, $story['lines'] );
 			$actions = array_merge( $story['actions'], $actions );
+			// The break-in watch leads when it is worried about this person.
+			$watch = DFLS_Watch::open( (int) $user->ID );
+			if ( $watch ) {
+				array_unshift( $lines, __( 'Possible break-in:', 'dadsfam-login-security' ) . ' ' . DFLS_Watch::describe( $watch[0] ) );
+				$actions = array_merge( self::watch_buttons( $watch[0] ), $actions );
+			}
 		}
 		/* translators: %s: name. */
 		$suggest = array( sprintf( __( 'Is %s signed in right now?', 'dadsfam-login-security' ), $name ), __( 'Which accounts are being targeted?', 'dadsfam-login-security' ) );
@@ -2460,8 +2474,59 @@ class DFLS_Assistant {
 	 * @return array
 	 */
 	public static function insights() {
+		// Cached for two minutes, but anything that changes what it would say (a new log row,
+		// the watch, your help, a block) makes a fresh one at once.
+		global $wpdb;
+		$stamp = (int) $wpdb->get_var( "SELECT MAX(id) FROM {$wpdb->prefix}dfls_log" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table, primary key, cheap.
+		$key   = 'dfls_insights_' . md5( $stamp . '|' . wp_json_encode( array( get_option( DFLS_Watch::OPT ), get_option( self::HELPED ), get_option( 'dfls_ap_bans' ), get_option( 'dfls_ap_journal' ) ) ) );
+		$hit   = get_transient( $key );
+		if ( is_array( $hit ) ) {
+			return $hit;
+		}
+		$out = (array) apply_filters( 'dfls_brain_insights', self::insights_fresh() );
+		set_transient( $key, $out, 2 * MINUTE_IN_SECONDS );
+		return $out;
+	}
+
+	/**
+	 * Buttons that settle a worrying sign-in.
+	 *
+	 * @param array $w Watch entry.
+	 * @return array
+	 */
+	private static function watch_buttons( array $w ) {
+		$who  = get_userdata( (int) $w['u'] );
+		$name = $who ? ( $who->display_name ? $who->display_name : $who->user_login ) : '';
+		return array(
+			/* translators: %s: name. */
+			self::button( sprintf( __( 'That was %s', 'dadsfam-login-security' ), $name ), 'watch_ok', (string) $w['id'] ),
+			self::button(
+				/* translators: %s: name. */
+				sprintf( __( 'Lock %s’s account down', 'dadsfam-login-security' ), $name ),
+				'watch_lock',
+				(string) $w['id'],
+				/* translators: %s: name. */
+				sprintf( __( 'Sign %s out of every device, email them a link to choose a new password, and block the address it came from?', 'dadsfam-login-security' ), $name ),
+				'danger'
+			),
+		);
+	}
+
+	/**
+	 * What the Brain noticed, worked out now.
+	 *
+	 * @return array
+	 */
+	private static function insights_fresh() {
 		global $wpdb;
 		$out = array();
+		foreach ( array_slice( DFLS_Watch::open(), 0, 3 ) as $w ) {
+			$out[] = array(
+				'text'    => __( 'Possible break-in:', 'dadsfam-login-security' ) . ' ' . DFLS_Watch::describe( $w ),
+				'buttons' => self::watch_buttons( $w ),
+				'ask'     => __( 'Did someone get into my account?', 'dadsfam-login-security' ),
+			);
+		}
 		foreach ( array_slice( DFLS_Autopilot::by_myself( 7 ), 0, 2, true ) as $cidr => $ban ) {
 			$out[] = array(
 				/* translators: 1: what it did and why, 2: time ago. */
@@ -2572,7 +2637,27 @@ class DFLS_Assistant {
 				}
 			}
 		}
-		return (array) apply_filters( 'dfls_brain_insights', $out );
+		// A leaked-password list being worked through: many usernames from many addresses.
+		$day   = gmdate( 'Y-m-d H:i:s', strtotime( current_time( 'mysql' ) ) - DAY_IN_SECONDS );
+		$names = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(DISTINCT username) FROM {$wpdb->prefix}dfls_log WHERE status = 'failed' AND username <> '' AND log_time >= %s", $day ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table, cached above.
+		if ( $names >= 20 ) {
+			$ips  = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(DISTINCT ip) FROM {$wpdb->prefix}dfls_log WHERE status = 'failed' AND username <> '' AND log_time >= %s", $day ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table, cached above.
+			$real = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(DISTINCT l.username) FROM {$wpdb->prefix}dfls_log l INNER JOIN {$wpdb->users} u ON ( u.user_login = l.username OR u.user_email = l.username ) WHERE l.status = 'failed' AND l.log_time >= %s", $day ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table joined to users, cached above.
+			if ( $ips >= 5 ) {
+				$out[] = array(
+					'text' => sprintf(
+						/* translators: 1: number of usernames, 2: number of addresses, 3: percent, 4: number of real accounts. */
+						__( 'Someone is working through a list of usernames, the way leaked-password lists are used: %1$s different names from %2$s addresses today. %3$s%% of them do not exist here; %4$s match real accounts, and the break-in watch is keeping an eye on those.', 'dadsfam-login-security' ),
+						number_format_i18n( $names ),
+						number_format_i18n( $ips ),
+						number_format_i18n( (int) round( 100 * ( $names - min( $real, $names ) ) / max( 1, $names ) ) ),
+						number_format_i18n( $real )
+					),
+					'ask'  => __( 'Which accounts are being targeted?', 'dadsfam-login-security' ),
+				);
+			}
+		}
+		return $out;
 	}
 
 	/**
@@ -2583,7 +2668,7 @@ class DFLS_Assistant {
 	private static function noticed() {
 		$seen = self::insights();
 		if ( ! $seen ) {
-			return self::reply( __( 'Nothing needs you right now: no real account is under slow attack, nobody is stuck signing in, and every bit of help you gave worked.', 'dadsfam-login-security' ), array(), array( __( 'Is my site safe?', 'dadsfam-login-security' ) ) );
+			return self::reply( __( 'Nothing needs you right now: no sign-in looks like a break-in, no real account is under slow attack, nobody is stuck signing in, and every bit of help you gave worked.', 'dadsfam-login-security' ), array(), array( __( 'Is my site safe?', 'dadsfam-login-security' ) ) );
 		}
 		$lines   = array( __( 'What I noticed:', 'dadsfam-login-security' ) );
 		$actions = array();
@@ -2592,6 +2677,9 @@ class DFLS_Assistant {
 			$lines[] = '• ' . $n['text'];
 			if ( ! empty( $n['button'] ) ) {
 				$actions[] = $n['button'];
+			}
+			if ( ! empty( $n['buttons'] ) ) {
+				$actions = array_merge( $actions, $n['buttons'] );
 			}
 			if ( ! empty( $n['ask'] ) ) {
 				$suggest[] = $n['ask'];
@@ -3938,6 +4026,10 @@ class DFLS_Assistant {
 				return sprintf( __( 'Sent. %1$s has an email at %2$s with a link to choose a new password.', 'dadsfam-login-security' ), $who->display_name ? $who->display_name : $who->user_login, $who->user_email );
 			case 'signout_user':
 				return self::signout_user( (int) $arg );
+			case 'watch_ok':
+				return DFLS_Watch::it_was_them( (string) $arg );
+			case 'watch_lock':
+				return DFLS_Watch::lock_down( (string) $arg );
 			case 'undo_list':
 				$parts = explode( '|', $arg, 2 );
 				$list  = sanitize_key( $parts[0] );
@@ -4135,6 +4227,37 @@ class DFLS_Assistant {
 	 * @return array
 	 */
 	private static function breach() {
+		$r       = self::breach_list();
+		$lead    = array();
+		$actions = array();
+		$found   = DFLS_Watch::entries( 14 );
+		$proved  = 0;
+		foreach ( $found as $w ) {
+			if ( 'open' === $w['st'] && count( $actions ) < 6 ) {
+				$lead[]  = __( 'Possible break-in:', 'dadsfam-login-security' ) . ' ' . DFLS_Watch::describe( $w );
+				$actions = array_merge( $actions, self::watch_buttons( $w ) );
+			} elseif ( 'proved' === $w['st'] ) {
+				++$proved;
+			}
+		}
+		if ( ! $actions ) {
+			$lead[] = __( 'My break-in watch found nothing worrying: no account was signed into from a new browser and network while anything pointed at a stranger.', 'dadsfam-login-security' );
+		}
+		if ( $proved ) {
+			/* translators: %s: number of sign-ins. */
+			$lead[] = sprintf( _n( '%s unusual sign-in proved it was the real person with a second check.', '%s unusual sign-ins proved it was the real person with a second check.', $proved, 'dadsfam-login-security' ), number_format_i18n( $proved ) );
+		}
+		$r['text']    = implode( "\n", $lead ) . "\n" . $r['text'];
+		$r['actions'] = array_merge( $actions, isset( $r['actions'] ) ? (array) $r['actions'] : array() );
+		return $r;
+	}
+
+	/**
+	 * Everyone who actually signed in lately.
+	 *
+	 * @return array
+	 */
+	private static function breach_list() {
 		global $wpdb;
 		$since   = gmdate( 'Y-m-d H:i:s', strtotime( current_time( 'mysql' ) ) - ( 14 * DAY_IN_SECONDS ) );
 		$rows    = $wpdb->get_results( $wpdb->prepare( "SELECT username, ip, user_agent, log_time FROM {$wpdb->prefix}dfls_log WHERE status = 'success' AND log_time >= %s ORDER BY id DESC LIMIT 30", $since ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table, on request.

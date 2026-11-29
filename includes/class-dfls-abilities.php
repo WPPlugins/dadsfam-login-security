@@ -22,7 +22,7 @@ class DFLS_Abilities {
 	const NS       = 'dadsfam-login-security/';
 
 	/** Settings that may be changed remotely. */
-	const WRITABLE = array( 'max_retries', 'lockout_duration', 'max_lockouts', 'extended_duration', 'retry_window', 'generic_errors', 'honeypot', 'block_user_enum', 'disable_xmlrpc', 'disable_pingback', 'notify_admin', 'notify_new_login', 'notify_email', 'log_retention_days', 'block_bad_usernames', 'brain_enabled', 'brain_act', 'trusted_browsers', 'autopilot', 'self_repair', 'rescue_email', 'weekly_letter' );
+	const WRITABLE = array( 'max_retries', 'lockout_duration', 'max_lockouts', 'extended_duration', 'retry_window', 'generic_errors', 'honeypot', 'block_user_enum', 'disable_xmlrpc', 'disable_pingback', 'notify_admin', 'notify_new_login', 'watch_email', 'notify_email', 'log_retention_days', 'block_bad_usernames', 'brain_enabled', 'brain_act', 'trusted_browsers', 'autopilot', 'self_repair', 'rescue_email', 'weekly_letter' );
 
 	public static function init() {
 		if ( ! function_exists( 'wp_register_ability' ) ) {
@@ -107,6 +107,7 @@ class DFLS_Abilities {
 				'read',
 			),
 			'list-lockouts'   => array( __( 'Who is locked out', 'dadsfam-login-security' ), __( 'Addresses serving a time-out right now, and networks the Autopilot is holding back.', 'dadsfam-login-security' ), self::obj(), 'read' ),
+			'break-in-watch'  => array( __( 'Possible break-ins', 'dadsfam-login-security' ), __( 'Sign-ins the break-in watch worried about in the last 14 days: the right password from a browser and network the person had never used while something pointed at a stranger, and how each was settled.', 'dadsfam-login-security' ), self::obj(), 'read' ),
 			'brain-report'    => array( __( 'What the Brain has learned', 'dadsfam-login-security' ), __( 'People and browsers it recognises, the signals it weighs most, and how many bots it stopped early.', 'dadsfam-login-security' ), self::obj(), 'read' ),
 			'unlock-address'  => array( __( 'Let an address back in', 'dadsfam-login-security' ), __( 'Ends the lockout for one address.', 'dadsfam-login-security' ), self::obj( array( 'ip' => $ip ), array( 'ip' ) ), 'manage' ),
 			'unlock-everyone' => array( __( 'Let everyone back in', 'dadsfam-login-security' ), __( 'Ends every lockout and lifts every Autopilot network block.', 'dadsfam-login-security' ), self::obj(), 'manage' ),
@@ -283,6 +284,27 @@ class DFLS_Abilities {
 			);
 		}
 		return array( 'attempts' => $out );
+	}
+
+	public static function run_break_in_watch() {
+		$out = array();
+		foreach ( DFLS_Watch::entries( 14 ) as $w ) {
+			$who   = get_userdata( (int) $w['u'] );
+			$out[] = array(
+				'id'      => (string) $w['id'],
+				'person'  => $who ? (string) $who->user_login : '',
+				'when'    => wp_date( 'Y-m-d H:i:s', (int) $w['t'] ),
+				'address' => (string) $w['ip'],
+				'browser' => (string) $w['ua'],
+				'status'  => (string) $w['st'],
+				'proof'   => (string) $w['proof'],
+				'story'   => DFLS_Watch::describe( $w ),
+			);
+		}
+		return array(
+			'open'    => count( DFLS_Watch::open() ),
+			'entries' => $out,
+		);
 	}
 
 	public static function run_list_lockouts() {

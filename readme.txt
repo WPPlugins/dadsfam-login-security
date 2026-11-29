@@ -4,7 +4,7 @@ Tags: login, security, brute force, lockout, limit login attempts
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.1.1
+Stable tag: 3.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -118,6 +118,18 @@ Only apps that still use XML-RPC, such as the old WordPress mobile app or some r
 7. Ask the Brain in Afrikaans — how many attacks this month, why an account is locked out, unlock it — and it answers in Afrikaans, with the numbers and the fix.
 
 == Changelog ==
+
+= 3.2.0 =
+The Brain stands guard.
+* New: break-in watch. When the right password is used from a browser and a network the person has never used, and something else points at a stranger (someone was guessing that password, the same address was trying other accounts, it got the password wrong like a bot first, or the sign-in looked automated), you get a "Possible break-in" email and a red card on the Dashboard. Two buttons settle it: "That was them" (the Brain learns their new place) or "Lock it down" (signed out of every device, a new-password link emailed, the address blocked).
+* New: until you say it was them, the Brain learns nothing from a sign-in like that, so an intruder can never teach it that their bot was a person. Sign-ins that passed a second check with the Pro add-on (code, authenticator app, passkey, emailed link or trusted device) are noted and left alone.
+* New: it learns from your answers: each "that was them" this month makes the watch ask for a little more before it worries.
+* New: the Brain spots leaked-password lists being worked through: many usernames from many addresses, with how many match real accounts.
+* New: "Did someone get into my account?" now leads with what the break-in watch concluded. A new "Possible break-ins" ability lets your Plugin Manager hub check it remotely.
+* New: Login Security has its own animated mark: a shield with a glowing keyhole mind. It draws itself in, a light sweeps across it, and its network pulses; while the Brain is thinking about an answer, everything quickens. The admin menu has a matching icon. It all stands still for anyone who has switched off animations.
+* Improved: a fresh coat of paint: a slow aurora in the header, a shimmering top edge, glowing active tabs and cards.
+* Improved: faster answers about a person on sites with a big activity log (a new database index), and the Brain's own observations are worked out once and reused for two minutes.
+* Fixed: in 3.1, "who you meant by a first name" was saved in the same place as the Brain's learned bot usernames. A daily tidy-up quietly forgot your name picks, saving a pick could trim the list of bot usernames, "Forget what you taught me" also wiped that list, and a bot trying one of those first names as a username could make that sign-in attempt fail with an error. Each now has its own place; your picks are moved over on update.
 
 = 3.1.1 =
 Found on a live site: Login Security must never stop the rest of the admin from opening.
@@ -247,6 +259,9 @@ Security release — every fix below was proven with a real attack against a tes
 Older versions are listed in changelog.txt.
 
 == Upgrade Notice ==
+
+= 3.2.0 =
+Break-in watch: an email and a one-tap fix when the right password is used the way a stranger would, plus an important fix for the Brain's memory. Recommended for every site.
 
 = 3.1.1 =
 A problem inside Login Security can no longer stop the rest of your admin screens from opening. Recommended for every site.

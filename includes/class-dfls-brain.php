@@ -802,6 +802,19 @@ class DFLS_Brain {
 			'unusual' => self::judge_unusual( $user, $ip, $tokens ),
 		);
 
+		// An unusual sign-in (new browser AND new network) that something else points at a
+		// stranger, and that nobody proved with a second check, teaches the Brain nothing:
+		// no trust for that network, no forgiving the wrong tries before it, no remembered
+		// browser. The break-in watch tells the admin; "That was them" teaches it later.
+		if ( self::$last['unusual'] && class_exists( 'DFLS_Watch' ) ) {
+			$score               = self::score( $tokens );
+			self::$last['watch'] = DFLS_Watch::suspect( $user, $ip, (int) $score['p'] );
+			if ( self::$last['watch']['why'] && '' === self::$last['watch']['proof'] ) {
+				self::bump( 'watched' );
+				return $tokens;
+			}
+		}
+
 		self::learn( $tokens, 'h' );
 		self::bump( 'learned_h' );
 		self::trust_net( $ip );
@@ -813,6 +826,46 @@ class DFLS_Brain {
 	/** What was learned about the sign-in that just succeeded. */
 	public static function last_success() {
 		return self::$last;
+	}
+
+	/**
+	 * Does this address belong to one of the networks this person signs in from?
+	 *
+	 * @param int    $uid Person.
+	 * @param string $ip  Address.
+	 * @return bool
+	 */
+	public static function is_their_net( $uid, $ip ) {
+		$p = self::profile( (int) $uid );
+		foreach ( self::net_keys( $ip ) as $k ) {
+			if ( isset( $p['nets'][ $k ] ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * The admin vouched for a sign-in the break-in watch worried about: learn it
+	 * now, the way a normal sign-in would have been learned.
+	 *
+	 * @param WP_User $user Person.
+	 * @param string  $ip   Address it came from.
+	 */
+	public static function vouch( WP_User $user, $ip ) {
+		if ( ! self::enabled() || ! filter_var( $ip, FILTER_VALIDATE_IP ) ) {
+			return;
+		}
+		self::trust_net( $ip );
+		$p   = self::profile( (int) $user->ID );
+		$now = time();
+		foreach ( self::net_keys( $ip ) as $k ) {
+			$p['nets'][ $k ] = $now;
+		}
+		$p['logins'] = (int) $p['logins'] + 1;
+		$p['last']   = max( (int) $p['last'], $now );
+		update_user_meta( (int) $user->ID, self::META, $p );
+		self::bump( 'vouched' );
 	}
 
 	/**
@@ -1458,7 +1511,21 @@ class DFLS_Brain {
 		);
 		$nets   = self::nets();
 		$people = array();
+		// Sign-ins the break-in watch is still worried about teach nothing, here either.
+		$doubt = array();
+		if ( class_exists( 'DFLS_Watch' ) ) {
+			foreach ( DFLS_Watch::open() as $w ) {
+				$who = get_userdata( (int) $w['u'] );
+				if ( $who ) {
+					$doubt[ strtolower( $who->user_login ) . '|' . $w['ip'] ] = true;
+					$doubt[ strtolower( $who->user_email ) . '|' . $w['ip'] ] = true;
+				}
+			}
+		}
 		foreach ( (array) $rows as $r ) {
+			if ( isset( $doubt[ strtolower( (string) $r->username ) . '|' . (string) $r->ip ] ) ) {
+				continue;
+			}
 			$ts = (int) strtotime( (string) $r->log_time );
 			foreach ( self::net_keys( (string) $r->ip ) as $k ) {
 				$prev       = isset( $nets[ $k ] ) ? (int) $nets[ $k ][0] : 0;
@@ -1652,16 +1719,20 @@ class DFLS_Brain {
 		if ( '' === $name || strlen( $name ) > 60 ) {
 			return;
 		}
-		$all = get_option( self::OPT_NAMES, array() );
-		$all = is_array( $all ) ? $all : array();
-		$now = time();
-		$row = isset( $all[ $name ] ) && is_array( $all[ $name ] ) ? $all[ $name ] : array(
-			'n'       => 0,
-			'ips'     => array(),
-			'first'   => $now,
-			'last'    => 0,
-			'learned' => 0,
+		$all        = get_option( self::OPT_NAMES, array() );
+		$all        = is_array( $all ) ? $all : array();
+		$now        = time();
+		$row        = wp_parse_args(
+			isset( $all[ $name ] ) && is_array( $all[ $name ] ) ? $all[ $name ] : array(),
+			array(
+				'n'       => 0,
+				'ips'     => array(),
+				'first'   => $now,
+				'last'    => 0,
+				'learned' => 0,
+			)
 		);
+		$row['ips'] = is_array( $row['ips'] ) ? $row['ips'] : array();
 		++$row['n'];
 		$row['last'] = $now;
 		if ( count( $row['ips'] ) < 12 ) {

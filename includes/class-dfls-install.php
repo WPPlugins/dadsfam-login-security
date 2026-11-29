@@ -38,6 +38,7 @@ class DFLS_Install {
 			// Notifications.
 			'notify_admin'        => 1,
 			'notify_new_login'    => 0,
+			'watch_email'         => 1,
 			'notify_email'        => '',
 
 			// IP access control (newline separated, CIDR supported).
@@ -122,6 +123,42 @@ class DFLS_Install {
 		if ( '' !== $installed && version_compare( $installed, '2.0.0', '<' ) ) {
 			self::upgrade_to_2();
 		}
+		if ( '' !== $installed && version_compare( $installed, '3.2.0', '<' ) ) {
+			self::upgrade_names();
+		}
+	}
+
+	/**
+	 * Version 3.2: in 3.1, "who you meant by a first name" was saved in the same
+	 * place as the Brain's learned bot usernames. Each now has its own: name
+	 * picks move to dfls_brain_meant, bot usernames stay where they were.
+	 */
+	private static function upgrade_names() {
+		$all = get_option( 'dfls_brain_names', array() );
+		if ( ! is_array( $all ) || ! $all ) {
+			return;
+		}
+		$meant = get_option( 'dfls_brain_meant', array() );
+		$meant = is_array( $meant ) ? $meant : array();
+		$bots  = array();
+		foreach ( $all as $name => $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
+			if ( isset( $row['u'] ) ) {
+				$meant[ $name ] = array(
+					'u' => (int) $row['u'],
+					't' => isset( $row['t'] ) ? (int) $row['t'] : time(),
+					'n' => isset( $row['n'] ) ? (int) $row['n'] : 0,
+				);
+			}
+			if ( isset( $row['ips'] ) || ! empty( $row['learned'] ) ) {
+				unset( $row['u'], $row['t'] );
+				$bots[ $name ] = $row;
+			}
+		}
+		update_option( 'dfls_brain_meant', array_slice( $meant, -100, null, true ), false );
+		update_option( 'dfls_brain_names', $bots, false );
 	}
 
 	/**
@@ -216,7 +253,8 @@ class DFLS_Install {
 			KEY ip (ip),
 			KEY status (status),
 			KEY log_time (log_time),
-			KEY status_time (status,log_time)
+			KEY status_time (status,log_time),
+			KEY username (username)
 		) {$charset};";
 
 		dbDelta( $sql_lockouts );

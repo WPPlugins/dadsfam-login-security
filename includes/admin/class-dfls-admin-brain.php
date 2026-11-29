@@ -425,7 +425,9 @@ class DFLS_Admin_Brain {
 	 */
 	public static function ask_card( $mini = false ) {
 		echo '<section class="dfls-card dfls-ask' . ( $mini ? ' is-mini' : '' ) . '" id="' . esc_attr( $mini ? 'dfls-ask-mini' : 'dfls-ask' ) . '" data-greeting="' . esc_attr( $mini ? 'short' : 'full' ) . '" aria-label="' . esc_attr__( 'Ask the Brain', 'dadsfam-login-security' ) . '">';
-		echo '<div class="dfls-ask-head"><span class="dfls-ask-orb" aria-hidden="true"></span><div><h2>' . esc_html__( 'Ask the Brain', 'dadsfam-login-security' ) . '</h2>';
+		echo '<div class="dfls-ask-head"><span class="dfls-ask-avatar" aria-hidden="true">';
+		DFLS_Mark::render( $mini ? 30 : 46 );
+		echo '</span><div><h2>' . esc_html__( 'Ask the Brain', 'dadsfam-login-security' ) . '</h2>';
 		if ( ! $mini ) {
 			echo '<p>' . esc_html__( 'Ask in plain English or Afrikaans — typos welcome. It answers from what it knows about your site, remembers what you were talking about, and offers the fix as one button. It runs right here on your site, not on an AI service.', 'dadsfam-login-security' ) . '</p>';
 		}

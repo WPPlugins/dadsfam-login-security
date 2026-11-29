@@ -31,6 +31,7 @@ class DFLS_Admin {
 		add_action( 'admin_post_dfls_block_ip', array( $this, 'handle_block_ip' ) );
 		add_action( 'admin_post_dfls_allow_me', array( $this, 'handle_allow_me' ) );
 		add_action( 'admin_post_dfls_apply_preset', array( $this, 'handle_apply_preset' ) );
+		add_action( 'admin_post_dfls_watch', array( $this, 'handle_watch' ) );
 
 		// AJAX (nicer UX; every action has a non-JS fallback above).
 		add_action( 'wp_ajax_dfls_unblock', array( $this, 'ajax_unblock' ) );
@@ -107,7 +108,7 @@ class DFLS_Admin {
 			$cap,
 			self::PARENT,
 			array( $this, 'render_dashboard' ),
-			'dashicons-shield',
+			DFLS_Mark::MENU_ICON,
 			76
 		);
 		add_submenu_page( self::PARENT, __( 'Dashboard', 'dadsfam-login-security' ), __( 'Dashboard', 'dadsfam-login-security' ), $cap, self::PARENT, array( $this, 'render_dashboard' ) );
@@ -244,7 +245,9 @@ class DFLS_Admin {
 
 		echo '<div class="dfls-header">';
 		echo '<div class="dfls-header-main">';
-		echo '<span class="dfls-logo" aria-hidden="true"><span class="dashicons dashicons-shield"></span></span>';
+		echo '<span class="dfls-logo" aria-hidden="true">';
+		DFLS_Mark::render( 46 );
+		echo '</span>';
 		echo '<div><div class="dfls-title">' . esc_html__( 'DadsFam Login Security', 'dadsfam-login-security' ) . '</div>';
 		echo '<p class="dfls-subtitle">' . esc_html__( 'Keeps the wrong people out of your sign-in page — and tells you what it did.', 'dadsfam-login-security' ) . '</p></div>';
 		echo '</div>';
@@ -292,6 +295,9 @@ class DFLS_Admin {
 			'blocked'       => array( 'ok', __( 'Blocked. That IP can no longer reach the sign-in page.', 'dadsfam-login-security' ) ),
 			'allowed'       => array( 'ok', __( 'Done — your current IP can never be locked out.', 'dadsfam-login-security' ) ),
 			'allow_noip'    => array( 'err', __( 'Could not work out your IP address, so nothing was changed.', 'dadsfam-login-security' ) ),
+			'watch_ok'      => array( 'ok', __( 'Thanks — the Brain now knows that network belongs to them.', 'dadsfam-login-security' ) ),
+			'watch_locked'  => array( 'ok', __( 'Locked down: signed out of every device, a new-password link emailed, and the address blocked.', 'dadsfam-login-security' ) ),
+			'watch_gone'    => array( 'err', __( 'That sign-in is no longer on the list.', 'dadsfam-login-security' ) ),
 		);
 		/**
 		 * Filter the inline result messages so add-ons can add their own.
@@ -329,6 +335,7 @@ class DFLS_Admin {
 		echo '<div class="dfls-cols">';
 		echo '<div class="dfls-col-main">';
 		$this->chart_card();
+		$this->watch_card();
 		$this->needs_hand_card();
 		$this->lockouts_card( $locks );
 		echo '</div>';
@@ -1295,6 +1302,7 @@ class DFLS_Admin {
 		echo '<section class="dfls-card" id="alerts">';
 		echo '<div class="dfls-card-head"><h2><span class="dashicons dashicons-email-alt"></span>' . esc_html__( 'Emails', 'dadsfam-login-security' ) . '</h2></div>';
 		$this->toggle_field( 'notify_admin', __( 'Email me when someone is locked out', 'dadsfam-login-security' ), $s['notify_admin'], __( 'At most one email per address every 15 minutes, so an attack cannot flood your inbox.', 'dadsfam-login-security' ) );
+		$this->toggle_field( 'watch_email', __( 'Email me about possible break-ins', 'dadsfam-login-security' ), ! empty( $s['watch_email'] ), __( 'When the right password is used from a browser and a network the person has never used, while something points at a stranger. At most one email an hour per person.', 'dadsfam-login-security' ) );
 		$this->toggle_field( 'notify_new_login', __( 'Email people when their account is used from a new place', 'dadsfam-login-security' ), $s['notify_new_login'], __( 'Each user gets a heads-up the first time their account signs in from an address it has not seen before.', 'dadsfam-login-security' ) );
 		$this->text_field( 'notify_email', __( 'Send my alerts to', 'dadsfam-login-security' ), $s['notify_email'], get_option( 'admin_email' ), __( 'Leave blank to use the site admin email.', 'dadsfam-login-security' ), 'email' );
 		echo '</section>';
@@ -1390,7 +1398,7 @@ class DFLS_Admin {
 			$out = array_merge( $out, $presets[ $pick ]['values'] );
 		}
 
-		foreach ( array( 'generic_errors', 'honeypot', 'block_user_enum', 'disable_xmlrpc', 'disable_pingback', 'notify_admin', 'notify_new_login', 'block_bad_usernames', 'brain_enabled', 'trusted_browsers', 'brain_act', 'autopilot', 'rescue_email', 'self_repair', 'weekly_letter' ) as $flag ) {
+		foreach ( array( 'generic_errors', 'honeypot', 'block_user_enum', 'disable_xmlrpc', 'disable_pingback', 'notify_admin', 'notify_new_login', 'watch_email', 'block_bad_usernames', 'brain_enabled', 'trusted_browsers', 'brain_act', 'autopilot', 'rescue_email', 'self_repair', 'weekly_letter' ) as $flag ) {
 			$out[ $flag ] = empty( $in[ $flag ] ) ? 0 : 1;
 		}
 
@@ -1584,6 +1592,41 @@ class DFLS_Admin {
 		exit;
 	}
 
+	/**
+	 * "That was them" / "Lock it down" from the break-in card.
+	 */
+	public function handle_watch() {
+		$this->guard( DFLS_Watch::NONCE );
+		$id  = isset( $_GET['id'] ) ? sanitize_key( wp_unslash( $_GET['id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- nonce verified by guard() on the previous line.
+		$do  = isset( $_GET['do'] ) ? sanitize_key( wp_unslash( $_GET['do'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- nonce verified by guard() above.
+		$res = 'lock' === $do ? DFLS_Watch::lock_down( $id ) : DFLS_Watch::it_was_them( $id );
+		$this->redirect_back( self::PARENT, is_wp_error( $res ) ? 'watch_gone' : ( 'lock' === $do ? 'watch_locked' : 'watch_ok' ) );
+	}
+
+	/** The red card on the Dashboard while a worrying sign-in waits for you. */
+	private function watch_card() {
+		$open = DFLS_Watch::open();
+		if ( ! $open ) {
+			return;
+		}
+		echo '<section class="dfls-card dfls-card-watch" role="alert">';
+		echo '<div class="dfls-card-head"><h2><span class="dashicons dashicons-warning"></span>' . esc_html( _n( 'Possible break-in', 'Possible break-ins', count( $open ), 'dadsfam-login-security' ) ) . '</h2></div>';
+		echo '<p class="dfls-muted">' . esc_html__( 'The right password was used from a browser and a network the person has never used, and something else points at a stranger. Until you decide, the Brain learns nothing from it.', 'dadsfam-login-security' ) . '</p>';
+		echo '<ul class="dfls-watch-list">';
+		foreach ( array_slice( $open, 0, 5 ) as $w ) {
+			$who  = get_userdata( (int) $w['u'] );
+			$name = $who ? ( $who->display_name ? $who->display_name : $who->user_login ) : '';
+			$ok   = wp_nonce_url( admin_url( 'admin-post.php?action=dfls_watch&do=ok&id=' . rawurlencode( (string) $w['id'] ) ), DFLS_Watch::NONCE );
+			$lock = wp_nonce_url( admin_url( 'admin-post.php?action=dfls_watch&do=lock&id=' . rawurlencode( (string) $w['id'] ) ), DFLS_Watch::NONCE );
+			echo '<li><p>' . esc_html( DFLS_Watch::describe( $w ) ) . '</p><span class="dfls-watch-actions">';
+			/* translators: %s: name. */
+			echo '<a class="dfls-btn dfls-btn-soft" href="' . esc_url( $ok ) . '"><span class="dashicons dashicons-yes" aria-hidden="true"></span>' . esc_html( sprintf( __( 'That was %s', 'dadsfam-login-security' ), $name ) ) . '</a>';
+			/* translators: %s: name. */
+			echo '<a class="dfls-btn dfls-btn-danger is-solid" href="' . esc_url( $lock ) . '" data-dfls-confirm="' . esc_attr( sprintf( __( 'Sign %s out of every device, email them a link to choose a new password, and block the address it came from?', 'dadsfam-login-security' ), $name ) ) . '"><span class="dashicons dashicons-lock" aria-hidden="true"></span>' . esc_html__( 'Lock it down', 'dadsfam-login-security' ) . '</a></span></li>';
+		}
+		echo '</ul></section>';
+	}
+
 	/* ──────────────────────────────────────────────────────────────────
 		Notices
 		────────────────────────────────────────────────────────────────── */
@@ -1655,7 +1698,9 @@ class DFLS_Admin {
 		}
 
 		echo '<div class="dfls-widget">';
-		echo '<div class="dfls-widget-line"><span class="dfls-widget-dot" style="background:' . esc_attr( $dot ) . '"></span><strong>' . esc_html( $line ) . '</strong></div>';
+		echo '<div class="dfls-widget-line"><span class="dfls-widget-dot" style="background:' . esc_attr( $dot ) . '"></span><strong>' . esc_html( $line ) . '</strong><span class="dfls-widget-mark" aria-hidden="true">';
+		DFLS_Mark::render( 30 );
+		echo '</span></div>';
 		echo '<ul class="dfls-widget-stats">';
 		echo '<li><strong>' . esc_html( number_format_i18n( $failed ) ) . '</strong><span>' . esc_html( DFLS_Plugin::one_or_many( $failed, __( 'wrong password, 24h', 'dadsfam-login-security' ), __( 'wrong passwords, 24h', 'dadsfam-login-security' ), 'rong password' ) ) . '</span></li>';
 		echo '<li><strong>' . esc_html( number_format_i18n( $active ) ) . '</strong><span>' . esc_html__( 'locked out now', 'dadsfam-login-security' ) . '</span></li>';

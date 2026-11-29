@@ -39,6 +39,7 @@ class DFLS_Plugin {
 		DFLS_Rescue::init();
 		DFLS_Abilities::init();
 		DFLS_Assistant::init();
+		DFLS_Watch::init();
 		add_action( 'dfsas_logged', array( 'DFLS_Brain', 'note_spam_source' ), 10, 2 );
 
 		if ( is_admin() ) {

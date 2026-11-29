@@ -59,6 +59,34 @@
 		return fig;
 	}
 
+	/* The Login Security mark in flat colours, as the Brain's face (PHP draws the full-colour one). */
+	var SHIELD = 'M32 4.5C39 8.2 46 10.2 53 10.8V29C53 43.2 44 53.6 32 59.5C20 53.6 11 43.2 11 29V10.8C18 10.2 25 8.2 32 4.5Z';
+	var KEYHOLE = 'M30.6 32.42A5.6 5.6 0 1 1 33.4 32.42L35.4 41.5Q32 43 28.6 41.5Z';
+	var NODES = [ [ 21, 19, 2.3 ], [ 43, 19, 2.3 ], [ 17, 33, 2.1 ], [ 47, 33, 2.1 ], [ 32, 12.6, 2 ] ];
+	var LINKS = [ 'M21 19L28.4 24.2', 'M43 19L35.6 24.2', 'M17 33L26.6 28.6', 'M47 33L37.4 28.6', 'M32 12.6V21.3' ];
+
+	function avatar() {
+		var wrap = el( 'span', 'dfls-msg-avatar' );
+		var m = svg( 'svg', { 'class': 'dfls-mark is-flat', viewBox: '0 0 64 64', width: '30', height: '30', 'aria-hidden': 'true', focusable: 'false' } );
+		var links = svg( 'g', { 'class': 'dfm-links', fill: 'none', stroke: '#8ec8ff', 'stroke-width': '1.5', 'stroke-linecap': 'round' } );
+		var nodes = svg( 'g', { 'class': 'dfm-nodes', fill: '#cfe7ff' } );
+		m.appendChild( svg( 'path', { 'class': 'dfm-body', d: SHIELD, fill: '#13305d' } ) );
+		LINKS.forEach( function ( d ) {
+			links.appendChild( svg( 'path', { 'class': 'dfm-link', d: d } ) );
+		} );
+		m.appendChild( links );
+		NODES.forEach( function ( n, i ) {
+			nodes.appendChild( svg( 'circle', { 'class': 'dfm-node dfm-n' + ( i + 1 ), cx: n[ 0 ], cy: n[ 1 ], r: n[ 2 ] } ) );
+		} );
+		m.appendChild( nodes );
+		m.appendChild( svg( 'circle', { 'class': 'dfm-halo', cx: '32', cy: '27', r: '7.4', fill: 'none', stroke: '#fbbf24', 'stroke-width': '1.3' } ) );
+		m.appendChild( svg( 'path', { 'class': 'dfm-key', d: KEYHOLE, fill: '#fbbf24' } ) );
+		m.appendChild( svg( 'circle', { 'class': 'dfm-core', cx: '32', cy: '27', r: '2.3', fill: '#fffbeb' } ) );
+		m.appendChild( svg( 'path', { 'class': 'dfm-rim', d: SHIELD, fill: 'none', stroke: '#5aa2ff', 'stroke-width': '2.8', 'stroke-linejoin': 'round', pathLength: '100' } ) );
+		wrap.appendChild( m );
+		return wrap;
+	}
+
 	function stats( list ) {
 		var wrap = el( 'div', 'dfls-msg-stats' );
 		list.forEach( function ( st ) {
@@ -139,7 +167,7 @@
 			var chips;
 			var sp;
 			if ( 'brain' === who ) {
-				row.appendChild( el( 'span', 'dfls-msg-orb' ) );
+				row.appendChild( avatar() );
 			}
 			renderText( body, data.text );
 			if ( data.stats && data.stats.length ) {
@@ -166,7 +194,7 @@
 						acts.appendChild( b );
 						return;
 					}
-					b = el( 'button', 'dfls-btn dfls-btn-primary', a.label );
+					b = el( 'button', 'dfls-btn ' + ( 'danger' === a.tone ? 'dfls-btn-danger is-solid' : 'dfls-btn-primary' ), a.label );
 					b.type = 'button';
 					b.addEventListener( 'click', function () {
 						if ( a.confirm && ! window.confirm( a.confirm ) ) {
@@ -210,7 +238,7 @@
 		function thinking() {
 			var row = el( 'div', 'dfls-msg is-brain is-thinking' );
 			var dots = el( 'div', 'dfls-msg-body dfls-dots' );
-			row.appendChild( el( 'span', 'dfls-msg-orb' ) );
+			row.appendChild( avatar() );
 			dots.appendChild( el( 'i' ) );
 			dots.appendChild( el( 'i' ) );
 			dots.appendChild( el( 'i' ) );
@@ -228,16 +256,19 @@
 				return;
 			}
 			busy = true;
+			box.classList.add( 'is-thinking' );
 			message( 'you', { text: q } );
 			t = thinking();
 			post( 'dfls_ask', { q: q, ctx: JSON.stringify( ctx ) } ).then( function ( d ) {
 				window.setTimeout( function () {
 					t.remove();
+					box.classList.remove( 'is-thinking' );
 					message( 'brain', d );
 					busy = false;
 				}, Math.max( 0, 450 - ( Date.now() - started ) ) );
 			} ).catch( function ( err ) {
 				t.remove();
+				box.classList.remove( 'is-thinking' );
 				message( 'brain', { text: err.message } );
 				busy = false;
 			} );
